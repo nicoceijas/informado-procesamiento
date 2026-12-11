@@ -17,6 +17,7 @@ acepta un «ahora» fijo para poder comparar corridas.
 """
 import hashlib
 import json
+import os
 import math
 import re
 from collections import Counter, defaultdict
@@ -57,7 +58,24 @@ PARAMS = {
     "poda_max_grupo": 6,
     "poda_cero": 0.01,
     "poda_margen": 0.05,
+    # Iteración de los temas (11/12, ARQUITECTURA.md sección 6): unión por promedio en lugar de cadena.
+    "metodo": "promedio",          # «cadena» = el de antes
+    "umbral_promedio": 0.08,       # similitud promedio mínima entre dos grupos para unirlos
+    "peso_comun": 0.7,             # cuánto pesa la similitud sin nombres propios (asunto ≠ protagonista)
+    "umbral_centroide": 0.0,       # segunda pasada: une los grupos cuyos centros se parecen (0 = no)
+    "centroide_con_nombres": 0,    # 1 = la segunda pasada compara con nombres propios (texto completo)
+    "hoy_ventana_horas": 24,        # «Hoy» = las últimas N horas (Nico, 11/12: 24); 0 = el día de calendario
+    "factor_internacional": 0.5,   # multiplica la similitud entre una nota internacional y una que no lo es
+    "centro_nombres": 0.3,         # segunda pasada doble: similitud mínima de nombres propios entre centros
+    "centro_comun": 0.15,           # … y de lo que se habla (sin nombres). 0 = no se usa
 }
+_VECTORES_NOMBRES = None
+_VECTORES_COMUN = None
+_VECTORES_COMPLETOS = None
+_VECTORES = None                   # vectores de las notas de la semana, para la segunda pasada
+
+if os.environ.get("PARAMS_EXTRA"):
+    PARAMS.update(json.loads(os.environ["PARAMS_EXTRA"]))
 
 # "Afecta tu día": una palabra de afectación + un servicio o un lugar del AMBA.
 AFECTA = ["paro", "paros", "cortes", "corte de", "corte total", "corte parcial", "corte de luz", "corte de agua",
@@ -94,6 +112,40 @@ def texto_nota(n):
     return " ".join([n["titulo"], n["titulo"], n.get("bajada", ""), " ".join(claves), " ".join(claves)])
 
 
+_PUNTO = (".", ":", "?", "!", "¿", "¡")
+
+
+def sin_nombres(texto):
+    """El texto sin las palabras con mayúscula que no empiezan una oración: lo que queda es de qué se
+    habla, no a quién se nombra («León XIV condenó los ataques…» → «condenó los ataques…»)."""
+    out, inicio = [], True
+    for w in texto.split():
+        limpia = w.lstrip("“\"'«(¿¡-—")
+        if inicio or not limpia[:1].isupper():
+            if not (limpia[:1].isupper() and not inicio):
+                out.append(w)
+        inicio = w.endswith(_PUNTO)
+    return " ".join(out)
+
+
+def solo_nombres(texto):
+    out, inicio = [], True
+    for w in texto.split():
+        limpia = w.lstrip("“\"'«(¿¡-—")
+        if not inicio and limpia[:1].isupper():
+            out.append(limpia)
+        inicio = w.endswith(_PUNTO)
+    return " ".join(out)
+
+
+def texto_nombres(n):
+    return " ".join([solo_nombres(n["titulo"]), solo_nombres(n.get("bajada", "")), " ".join(n.get("palabras_clave", []))])
+
+
+def texto_comun(n):
+    return " ".join([sin_nombres(n["titulo"]), sin_nombres(n["titulo"]), sin_nombres(n.get("bajada", ""))])
+
+
 def nombre_termino(t):
     partes = t.split("_")
     return " ".join(_superficie[p].most_common(1)[0][0] if _superficie[p] else p for p in partes)
@@ -128,6 +180,79 @@ def componentes(indices, sim, tiempos, umbral):
     return list(grupos.values())
 
 
+def grupos_promedio(indices, sim, tiempos, umbral):
+    """Une por promedio (UPGMA): dos grupos se unen si la similitud promedio entre todas sus notas
+    llega al umbral. Una nota sola no alcanza para unir dos asuntos, como pasaba con la cadena."""
+    from scipy.cluster.hierarchy import fcluster, linkage
+    from scipy.spatial.distance import squareform
+    if len(indices) < 2:
+        return [list(indices)]
+    sub = sim[np.ix_(indices, indices)].astype(float)
+    t = np.array([tiempos[i] for i in indices])
+    lejos = np.abs(t[:, None] - t[None, :]) > PARAMS["ventana_horas"] * 3600
+    sub[lejos] = 0.0
+    dist = 1.0 - np.clip(sub, 0.0, 1.0)
+    np.fill_diagonal(dist, 0.0)
+    etiquetas = fcluster(linkage(squareform(dist, checks=False), method="average"),
+                         t=1.0 - umbral, criterion="distance")
+    grupos = defaultdict(list)
+    for g, e in zip(indices, etiquetas):
+        grupos[e].append(g)
+    grupos = list(grupos.values())
+    if PARAMS.get("centro_nombres") and _VECTORES_NOMBRES is not None and len(grupos) > 1:
+        grupos = unir_por_nombres_y_asunto(grupos, tiempos)
+    elif PARAMS.get("umbral_centroide") and _VECTORES is not None and len(grupos) > 1:
+        grupos = unir_por_centro(grupos, tiempos, PARAMS["umbral_centroide"])
+    return grupos
+
+
+def unir_por_nombres_y_asunto(grupos, tiempos):
+    """Segunda pasada doble (11/12): une dos grupos solo si sus centros comparten los nombres propios Y
+    lo que cuentan. Así un asunto que evoluciona se junta (Santucho, la Carta Orgánica con Redrado), pero
+    un mismo protagonista con asuntos distintos no (el Papa)."""
+    from scipy.cluster.hierarchy import fcluster, linkage
+    from scipy.spatial.distance import squareform
+    from sklearn.preprocessing import normalize
+    def centros(V):
+        return normalize(np.vstack([np.asarray(V[g].mean(axis=0)) for g in grupos]))
+    Cn, Cc = centros(_VECTORES_NOMBRES), centros(_VECTORES_COMUN)
+    s = np.minimum((Cn @ Cn.T) / PARAMS["centro_nombres"], (Cc @ Cc.T) / PARAMS["centro_comun"])
+    ini = np.array([min(tiempos[i] for i in g) for g in grupos])
+    fin = np.array([max(tiempos[i] for i in g) for g in grupos])
+    ventana = PARAMS["ventana_horas"] * 3600
+    s[(ini[:, None] - fin[None, :] > ventana) | (ini[None, :] - fin[:, None] > ventana)] = 0.0
+    dist = 1.0 - np.clip(s, 0.0, 1.0)
+    np.fill_diagonal(dist, 0.0)
+    etiquetas = fcluster(linkage(squareform(dist, checks=False), method="complete"), t=1e-9, criterion="distance")
+    unidos = defaultdict(list)
+    for g, e in zip(grupos, etiquetas):
+        unidos[e].extend(g)
+    return list(unidos.values())
+
+
+def unir_por_centro(grupos, tiempos, umbral):
+    """Segunda pasada (11/12): un asunto que evoluciona se parte en pedazos parecidos entre sí. Se unen
+    los grupos cuyos centros (promedio de sus notas) se parecen, por promedio y dentro de la ventana."""
+    from scipy.cluster.hierarchy import fcluster, linkage
+    from scipy.spatial.distance import squareform
+    from sklearn.preprocessing import normalize
+    V = _VECTORES_COMPLETOS if PARAMS.get("centroide_con_nombres") else _VECTORES
+    C = normalize(np.vstack([np.asarray(V[g].mean(axis=0)) for g in grupos]))
+    sim_c = C @ C.T
+    ini = np.array([min(tiempos[i] for i in g) for g in grupos])
+    fin = np.array([max(tiempos[i] for i in g) for g in grupos])
+    ventana = PARAMS["ventana_horas"] * 3600
+    separados = (ini[:, None] - fin[None, :] > ventana) | (ini[None, :] - fin[:, None] > ventana)
+    sim_c[separados] = 0.0
+    dist = 1.0 - np.clip(sim_c, 0.0, 1.0)
+    np.fill_diagonal(dist, 0.0)
+    etiquetas = fcluster(linkage(squareform(dist, checks=False), method="average"), t=1.0 - umbral, criterion="distance")
+    unidos = defaultdict(list)
+    for g, e in zip(grupos, etiquetas):
+        unidos[e].extend(g)
+    return list(unidos.values())
+
+
 def podar(g, sim):
     """Saca las notas que entraron a un grupo chico por un solo lazo débil (encadenamiento).
     Ej.: «La política argentina ante la inteligencia artificial» se unía a «Tether invierte en Lemon…
@@ -147,6 +272,8 @@ def podar(g, sim):
 
 
 def agrupar(indices, sim, tiempos, umbral):
+    if PARAMS.get("metodo") == "promedio":
+        return grupos_promedio(indices, sim, tiempos, PARAMS["umbral_promedio"])
     salida = []
     for g in componentes(indices, sim, tiempos, umbral):
         if len(g) > PARAMS["max_grupo"] and umbral < 0.9:
@@ -437,6 +564,25 @@ def main(ahora=None):
     semana = [n for n in semana_todas if not n["_servicio"]]
     X = vec.transform([texto_nota(n) for n in semana])
     sim = (X @ X.T).toarray()
+    if PARAMS.get("peso_comun"):
+        # 11/12: la similitud sin nombres propios mide si dos notas hablan de lo mismo (el asunto).
+        vec_c = TfidfVectorizer(analyzer=tokens, sublinear_tf=True, min_df=2, max_df=0.25)
+        vec_c.fit([texto_comun(n) for n in todas])
+        Xc = vec_c.transform([texto_comun(n) for n in semana])
+        a = PARAMS["peso_comun"]
+        sim = (1 - a) * sim + a * (Xc @ Xc.T).toarray()
+        from scipy.sparse import hstack
+        global _VECTORES, _VECTORES_COMPLETOS
+        _VECTORES = hstack([X * np.sqrt(1 - a), Xc * np.sqrt(a)]).tocsr()
+        _VECTORES_COMPLETOS = X.tocsr()
+        global _VECTORES_NOMBRES, _VECTORES_COMUN
+        _VECTORES_COMUN = Xc.tocsr()
+        vec_n = TfidfVectorizer(analyzer=tokens, sublinear_tf=True, min_df=1, max_df=0.25)
+        vec_n.fit([texto_nombres(n) or "x" for n in todas])
+        _VECTORES_NOMBRES = vec_n.transform([texto_nombres(n) or "x" for n in semana]).tocsr()
+    if PARAMS.get("factor_internacional", 1.0) != 1.0:
+        inter = np.array([n["tema"] == "internacionales" for n in semana])
+        sim = np.where(inter[:, None] != inter[None, :], sim * PARAMS["factor_internacional"], sim)
     tiempos = [n["_t"] for n in semana]
     grupos = agrupar(list(range(len(semana))), sim, tiempos, PARAMS["umbral"])
     terminos = np.array(vec.get_feature_names_out())
@@ -483,7 +629,11 @@ def main(ahora=None):
         seccion = Counter(n["tema"] for n in notas).most_common(1)[0][0]
         puntaje, conv, jer = puntuar(notas)
         dias = Counter(n["dia"] for n in notas)
-        hoy_n = [n for n in notas if n["dia"] == hoy.isoformat()]
+        if PARAMS.get("hoy_ventana_horas"):
+            corte_hoy = (ahora - timedelta(hours=PARAMS["hoy_ventana_horas"])).timestamp()
+            hoy_n = [n for n in notas if n["_t"] >= corte_hoy]
+        else:
+            hoy_n = [n for n in notas if n["dia"] == hoy.isoformat()]
         notas.sort(key=lambda n: (-(peso_jerarquia(n)), n["_t"]))
         temas.append({
             "id": hashlib.sha1(min(n["id"] for n in notas).encode()).hexdigest()[:10],
