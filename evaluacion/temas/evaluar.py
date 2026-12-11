@@ -27,7 +27,7 @@ RAIZ = Path(__file__).resolve().parents[2]
 
 
 def correr(notas, config, ahora, tmp):
-    """actual.json del agrupador con las notas publicadas hasta `ahora`."""
+    """actual.json del agrupador con las notas publicadas hasta `ahora`, y los ids de esas notas."""
     hasta = datetime.fromisoformat(ahora)
     carpeta = Path(tmp) / "notas"
     carpeta.mkdir()
@@ -43,10 +43,14 @@ def correr(notas, config, ahora, tmp):
         r = subprocess.run([sys.executable, *args], cwd=RAIZ, capture_output=True, text=True)
         if r.returncode != 0:
             raise SystemExit(f"Falló {args[1]} con ahora={ahora}:\n{r.stderr[-2000:]}")
-    return json.loads((salida / "actual.json").read_text(encoding="utf-8"))
+    publicadas = {k for f in carpeta.glob("*.json") for k in json.loads(f.read_text(encoding="utf-8"))}
+    return json.loads((salida / "actual.json").read_text(encoding="utf-8")), publicadas
 
 
-def evaluar_caso(caso, actual):
+def evaluar_caso(caso, actual, publicadas):
+    # Las notas de la ficha que todavía no se habían publicado a esa hora no cuentan (11/12).
+    caso = {**caso, "notas": [i for i in caso["notas"] if i in publicadas],
+            "no_van": [i for i in caso.get("no_van", []) if i in publicadas]}
     tema_de = {n["id"]: t["id"] for t in actual["temas"] for n in t["notas"]}
     hoy = set(actual["hoy"]["temas"])
     presentes = [i for i in caso["notas"] if i in tema_de]
@@ -81,8 +85,8 @@ def main():
     resultados = []
     for ahora in sorted({c["ahora"] for c in casos}):
         with tempfile.TemporaryDirectory() as tmp:
-            actual = correr(a.notas, a.config, ahora, tmp)
-        resultados += [evaluar_caso(c, actual) for c in casos if c["ahora"] == ahora]
+            actual, publicadas = correr(a.notas, a.config, ahora, tmp)
+        resultados += [evaluar_caso(c, actual, publicadas) for c in casos if c["ahora"] == ahora]
     n = len(resultados)
     resumen = {
         "casos": n,
