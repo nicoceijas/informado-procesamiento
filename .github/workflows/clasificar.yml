@@ -37,8 +37,15 @@ jobs:
           repository: nicoceijas/informado
           path: informado
           fetch-depth: 30   # para saber si la configuración cambió después de la recolección
+          sparse-checkout: config
+
+      - name: Traer las notas del recolector
+        uses: actions/checkout@v4
+        with:
+          repository: nicoceijas/informado-recolector
+          path: recolector
+          fetch-depth: 1
           sparse-checkout: |
-            config
             datos/notas
             datos/ultima_recoleccion.json
           sparse-checkout-cone-mode: false
@@ -50,7 +57,7 @@ jobs:
           if [ "${{ github.event_name }}" != "workflow_run" ]; then echo "correr=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json
-          fin = json.load(open("informado/datos/ultima_recoleccion.json"))["fin"]
+          fin = json.load(open("recolector/datos/ultima_recoleccion.json"))["fin"]
           try:
               previo = json.load(open("verificacion/clasificador.json")).get("recoleccion_fin")
           except Exception:
@@ -73,7 +80,7 @@ jobs:
 
       - name: Clasificar
         if: steps.ver.outputs.correr == 'true'
-        run: python -m clasificador --notas informado/datos/notas --config informado/config --recoleccion informado/datos/ultima_recoleccion.json --salida salida/secciones.json
+        run: python -m clasificador --notas recolector/datos/notas --config informado/config --recoleccion recolector/datos/ultima_recoleccion.json --salida salida/secciones.json
 
       - name: Publicar en la rama «clasificado»
         if: steps.ver.outputs.correr == 'true'
@@ -88,7 +95,7 @@ jobs:
 
       - name: Comparar con lo que guardó el recolector
         if: steps.ver.outputs.correr == 'true'
-        run: python comparar_clasificador.py informado salida/secciones.json --salida verificacion/clasificador.json
+        run: python comparar_clasificador.py informado salida/secciones.json --datos recolector/datos --salida verificacion/clasificador.json
 
       - name: Guardar el resultado
         if: always() && steps.ver.outputs.correr == 'true'

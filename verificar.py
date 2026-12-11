@@ -29,15 +29,36 @@ def git(*args, cwd):
     return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True).stdout.strip()
 
 
+def secciones_de_la_corrida(publicado, aqui, tmp):
+    """secciones.json de la corrida publicada (11/12): Informado no lo copia, así que se toma de la rama
+    `publicado` de este repositorio, solo si es de la misma recolección que lo que muestra la app."""
+    if (publicado / "secciones.json").exists():
+        return publicado / "secciones.json"
+    texto = subprocess.run(["git", "show", "origin/publicado:secciones.json"], cwd=aqui,
+                           capture_output=True, text=True).stdout
+    try:
+        fin = json.loads((publicado / "origen.json").read_text(encoding="utf-8"))["recoleccion_fin"]
+        if not texto or json.loads(texto).get("recoleccion_fin") != fin:
+            return None
+    except (OSError, ValueError, KeyError):
+        return None
+    ruta = Path(tmp) / "secciones_publicado.json"
+    ruta.write_text(texto, encoding="utf-8")
+    return ruta
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("informado")
     ap.add_argument("--salida", default="verificacion/ultima.json")
+    ap.add_argument("--datos", help="carpeta con notas/ y ultima_recoleccion.json (11/12, paso 3: datos/ de "
+                    "informado-recolector); por defecto, datos/ de la carpeta de Informado")
     a = ap.parse_args()
     inf = Path(a.informado).resolve()
     aqui = Path(__file__).resolve().parent
 
     publicado = inf / "datos" / "temas"
+    datos = Path(a.datos).resolve() if a.datos else inf / "datos"
     generado = json.loads((publicado / "actual.json").read_text(encoding="utf-8"))["generado"]
     cambio_agrupador = git("log", "-1", "--format=%cI", "--", "agrupador", "requirements.txt", cwd=aqui)
     informe = {
@@ -53,14 +74,14 @@ def main():
                        motivo="El agrupador cambió después de la última corrida de Informado.")
     else:
         with tempfile.TemporaryDirectory() as tmp:
-            r = subprocess.run([sys.executable, "-m", "agrupador", "--notas", str(inf / "datos/notas"),
+            secciones = secciones_de_la_corrida(publicado, aqui, Path(tmp))
+            r = subprocess.run([sys.executable, "-m", "agrupador", "--notas", str(datos / "notas"),
                                 "--config", str(inf / "config"), "--salida", tmp, "--ahora", generado,
                                 # 4/12: los ids que heredó esa corrida (continuidad.py), si los hay.
                                 *(["--ids-anterior", str(publicado / "ids_anterior.json")]
                                   if (publicado / "ids_anterior.json").exists() else []),
                                 # 11/12: las secciones que usó esa corrida (paso 2 de la mudanza), si las hay.
-                                *(["--secciones", str(publicado / "secciones.json")]
-                                  if (publicado / "secciones.json").exists() else [])],
+                                *(["--secciones", str(secciones)] if secciones else [])],
                                cwd=aqui, capture_output=True, text=True)
             if r.returncode != 0:
                 sys.stderr.write(r.stdout + r.stderr)

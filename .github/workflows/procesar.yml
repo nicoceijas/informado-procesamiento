@@ -35,14 +35,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Traer las notas y la configuración de Informado
+      # 11/12 (paso 3 de la mudanza): las notas salen de informado-recolector; la configuración, de
+      # Informado hasta el paso 5.
+      - name: Traer la configuración de Informado
         uses: actions/checkout@v4
         with:
           repository: nicoceijas/informado
           path: informado
           fetch-depth: 1
+          sparse-checkout: config
+
+      - name: Traer las notas del recolector
+        uses: actions/checkout@v4
+        with:
+          repository: nicoceijas/informado-recolector
+          path: recolector
+          fetch-depth: 1
           sparse-checkout: |
-            config
             datos/notas
             datos/ultima_recoleccion.json
           sparse-checkout-cone-mode: false
@@ -64,7 +73,7 @@ jobs:
         run: |
           # Qué lanzó la corrida (4/12): el aviso de Informado llega como workflow_dispatch; el respaldo, por horario.
           DISPARO=$([ "${{ github.event_name }}" = "schedule" ] && echo respaldo || echo aviso)
-          python procesar.py informado salida --anterior /tmp/anterior.json --actual-anterior /tmp/actual_anterior.json --disparo "$DISPARO" ${{ inputs.forzar && '--forzar' || '' }}
+          python procesar.py informado salida --datos recolector/datos --anterior /tmp/anterior.json --actual-anterior /tmp/actual_anterior.json --disparo "$DISPARO" ${{ inputs.forzar && '--forzar' || '' }}
           echo "ESTADO=$(cat salida/estado)" >> "$GITHUB_ENV"
 
       - name: Publicar en la rama «publicado»

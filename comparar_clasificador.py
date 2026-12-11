@@ -33,10 +33,13 @@ def main():
     ap.add_argument("informado")
     ap.add_argument("secciones")
     ap.add_argument("--salida", default="verificacion/clasificador.json")
+    ap.add_argument("--datos", help="carpeta con notas/ y ultima_recoleccion.json (11/12, paso 3: datos/ de "
+                    "informado-recolector); por defecto, datos/ de la carpeta de Informado")
     a = ap.parse_args()
     inf = Path(a.informado).resolve()
     sec = json.loads(Path(a.secciones).read_text(encoding="utf-8"))
-    rec = json.loads((inf / "datos/ultima_recoleccion.json").read_text(encoding="utf-8"))
+    datos = Path(a.datos).resolve() if a.datos else inf / "datos"
+    rec = json.loads((datos / "ultima_recoleccion.json").read_text(encoding="utf-8"))
     fin = datetime.fromisoformat(rec["fin"])
     hoy = fin.astimezone(AR).date()
     ventana = {(hoy - timedelta(days=i)).isoformat() for i in range(VENTANA_DIAS + 1)}
@@ -50,7 +53,7 @@ def main():
     else:
         iguales, distintas, descartadas, ejemplos = 0, 0, 0, []
         fuera_total = fuera_distintas = 0
-        for f in sorted((inf / "datos/notas").glob("*.json")):
+        for f in sorted((datos / "notas").glob("*.json")):
             en_ventana = f.stem in ventana
             for nid, n in json.loads(f.read_text(encoding="utf-8")).items():
                 guardado = {"seccion": n.get("seccion"), "tema": n.get("tema"), "motivo": n.get("motivo")}

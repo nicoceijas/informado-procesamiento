@@ -55,14 +55,17 @@ def main():
     ap.add_argument("--anterior", help="origen.json de la última publicación, para no repetir")
     ap.add_argument("--actual-anterior", help="actual.json de la última publicación, para mantener los ids")
     ap.add_argument("--forzar", action="store_true", help="procesar aunque ya se haya hecho")
+    ap.add_argument("--datos", help="carpeta con notas/ y ultima_recoleccion.json (11/12, paso 3: datos/ de "
+                    "informado-recolector); por defecto, datos/ de la carpeta de Informado")
     ap.add_argument("--disparo", default="manual",
                     help="qué lanzó esta corrida: aviso (de Informado), respaldo (revisión cada 30 min) o manual")
     a = ap.parse_args()
     inf, sal = Path(a.informado).resolve(), Path(a.salida).resolve()
+    datos = Path(a.datos).resolve() if a.datos else inf / "datos"
     sal.mkdir(parents=True, exist_ok=True)
     aqui = Path(__file__).resolve().parent
 
-    recoleccion = json.loads((inf / "datos/ultima_recoleccion.json").read_text(encoding="utf-8"))
+    recoleccion = json.loads((datos / "ultima_recoleccion.json").read_text(encoding="utf-8"))
     fin = recoleccion["fin"]
     if a.anterior and Path(a.anterior).exists() and not a.forzar:
         previo = json.loads(Path(a.anterior).read_text(encoding="utf-8"))
@@ -84,13 +87,13 @@ def main():
     # 11/12 (paso 2 de la mudanza): primero el clasificador de este repositorio pone la sección de cada
     # nota; el agrupador usa esa y no la que guardó el recolector. secciones.json se publica con el resto,
     # para que la verificación repita la corrida.
-    r = subprocess.run([sys.executable, "-m", "clasificador", "--notas", str(inf / "datos/notas"),
-                        "--config", str(inf / "config"), "--recoleccion", str(inf / "datos/ultima_recoleccion.json"),
+    r = subprocess.run([sys.executable, "-m", "clasificador", "--notas", str(datos / "notas"),
+                        "--config", str(inf / "config"), "--recoleccion", str(datos / "ultima_recoleccion.json"),
                         "--salida", str(sal / "secciones.json")], cwd=aqui, capture_output=True, text=True)
     if r.returncode != 0:
         sys.stderr.write(r.stdout + r.stderr)
         raise SystemExit("Falló el clasificador: no se publica nada.")
-    r = subprocess.run([sys.executable, "-m", "agrupador", "--notas", str(inf / "datos/notas"),
+    r = subprocess.run([sys.executable, "-m", "agrupador", "--notas", str(datos / "notas"),
                         "--config", str(inf / "config"), "--salida", str(sal), "--ahora", fin,
                         "--secciones", str(sal / "secciones.json"), *extra],
                        cwd=aqui, capture_output=True, text=True)
@@ -108,6 +111,7 @@ def main():
         "recoleccion_inicio": recoleccion["inicio"],
         "recoleccion_fin": fin,
         "informado_commit": git("rev-parse", "HEAD", cwd=inf),
+        "recolector_commit": git("rev-parse", "HEAD", cwd=datos) if a.datos else None,   # 11/12, paso 3
         "procesamiento_commit": git("rev-parse", "HEAD", cwd=aqui),
         "estadisticas": actual.get("estadisticas"),
         "disparo": a.disparo,   # 4/12: para saber si el aviso de Informado llegó o actuó el respaldo
