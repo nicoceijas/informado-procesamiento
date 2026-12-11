@@ -1,0 +1,271 @@
+{
+ "medido": "2026-12-11T18:58:35+00:00",
+ "procesamiento_commit": "46d7074",
+ "resumen": {
+  "casos": 11,
+  "notas_bien_ubicadas_pct": 44.0,
+  "composicion_ok_pct": 9.1,
+  "asuntos_partidos": 5,
+  "vigencia_ok_pct": 80.0,
+  "vigentes_ocultos": 2
+ },
+ "resultados": [
+  {
+   "id": "santucho-homenaje-uba",
+   "ahora": "2026-11-24T18:00:00-03:00",
+   "tema": "aad5220674",
+   "titulo_del_tema": "Stornelli denunció a las autoridades de la UBA por el homenaje a Santucho",
+   "partido_en": 7,
+   "sin_tema": [
+    "3bd5de0fe301",
+    "438282f42590",
+    "f064ab1ca4dd",
+    "b64bed8703e4",
+    "30472861fa78",
+    "82433c573bd0",
+    "e968304b22cf",
+    "11a83f93a0fd",
+    "525ffc625b70",
+    "71ddb17593b9",
+    "b86ade90d9f9",
+    "d03395efeec1",
+    "bb56cbf14a47",
+    "38c543935172",
+    "d40a88bc7417",
+    "9a55910709bd",
+    "2e53714a69f7",
+    "153e095ab5ac",
+    "b2e4ef479d68",
+    "c90d9689d228",
+    "06a6c895f4e0",
+    "17689598ec53",
+    "16adfcfca322",
+    "a6ec224817e1",
+    "6e621aad2515",
+    "7dc32c48a19e",
+    "e5559c7d57f3",
+    "eab994b73a68",
+    "b2c264c1ce8e",
+    "b46274ca964a",
+    "db6efbecadef",
+    "3796aa5c332f",
+    "0eb2785e9c9a",
+    "39ff9389f6f3"
+   ],
+   "ajenas": [],
+   "notas_bien": 19,
+   "notas_total": 73,
+   "composicion_ok": false,
+   "vigente_esperado": true,
+   "vigente_obtenido": true,
+   "vigencia_ok": true,
+   "vigente_oculto": false
+  },
+  {
+   "id": "recesion-tecnica",
+   "ahora": "2026-11-25T12:00:00-03:00",
+   "tema": "86151ae817",
+   "titulo_del_tema": "Milei lo hizo: la economía argentina entró en “recesión técnica”",
+   "partido_en": 2,
+   "sin_tema": [
+    "2378a51cca70",
+    "28d24c2c72df",
+    "f5e2b7cda1da"
+   ],
+   "ajenas": [],
+   "notas_bien": 8,
+   "notas_total": 12,
+   "composicion_ok": false,
+   "vigente_esperado": true,
+   "vigente_obtenido": true,
+   "vigencia_ok": true,
+   "vigente_oculto": false
+  },
+  {
+   "id": "papa-cop31",
+   "ahora": "2026-11-25T20:00:00-03:00",
+   "tema": "c5729dcade",
+   "titulo_del_tema": "Alba tejedora",
+   "partido_en": 1,
+   "sin_tema": [
+    "5516a92b5519"
+   ],
+   "ajenas": [
+    "d14b7e57b637",
+    "2aa41ca31f7e",
+    "2afd5972cd46",
+    "53100a725f0a",
+    "aa4497415f50",
+    "83f68c19eb7e"
+   ],
+   "notas_bien": 4,
+   "notas_total": 11,
+   "composicion_ok": false,
+   "vigente_esperado": true,
+   "vigente_obtenido": true,
+   "vigencia_ok": true,
+   "vigente_oculto": false
+  },
+  {
+   "id": "caballito-deck",
+   "ahora": "2026-11-25T20:00:00-03:00",
+   "tema": "f652d20950",
+   "titulo_del_tema": "La Ciudad sancionó a los responsables del escándalo del deck en Caballito",
+   "partido_en": 2,
+   "sin_tema": [
+    "49c75b51daee",
+    "2c1a15d4490e",
+    "c596d5919d6f"
+   ],
+   "ajenas": [],
+   "notas_bien": 5,
+   "notas_total": 10,
+   "composicion_ok": false,
+   "vigente_esperado": true,
+   "vigente_obtenido": true,
+   "vigencia_ok": true,
+   "vigente_oculto": false
+  },
+  {
+   "id": "caballito-trambus-sentido",
+   "ahora": "2026-11-25T20:00:00-03:00",
+   "tema": "c667b08656",
+   "titulo_del_tema": "TramBus en Caballito: qué calles cambiarán de sentido desde el 25 de noviembre",
+   "partido_en": 2,
+   "sin_tema": [],
+   "ajenas": [],
+   "notas_bien": 2,
+   "notas_total": 3,
+   "composicion_ok": false,
+   "vigente_esperado": true,
+   "vigente_obtenido": false,
+   "vigencia_ok": false,
+   "vigente_oculto": true
+  },
+  {
+   "id": "papa-amenaza",
+   "ahora": "2026-11-27T12:00:00-03:00",
+   "tema": "43920aa25c",
+   "titulo_del_tema": "León XIV ve preocupante el fracaso de la COP31 y reclamó mayor responsabilidad de los gobiernos frente a la crisis climática",
+   "partido_en": 1,
+   "sin_tema": [
+    "38e447b5bb8c"
+   ],
+   "ajenas": [
+    "27a87887546f",
+    "d8e50c27b569"
+   ],
+   "notas_bien": 9,
+   "notas_total": 12,
+   "composicion_ok": false,
+   "vigente_esperado": false,
+   "vigente_obtenido": false,
+   "vigencia_ok": true,
+   "vigente_oculto": false
+  },
+  {
+   "id": "recesion-sin-francia",
+   "ahora": "2026-11-27T18:00:00-03:00",
+   "tema": "86151ae817",
+   "titulo_del_tema": "La actividad económica entró en \"recesión técnica\" luego de dos trimestres negativos",
+   "partido_en": 1,
+   "sin_tema": [
+    "2378a51cca70",
+    "88eb3934f2c5"
+   ],
+   "ajenas": [
+    "fbbb02f9408c"
+   ],
+   "notas_bien": 2,
+   "notas_total": 5,
+   "composicion_ok": false,
+   "vigente_esperado": null,
+   "vigente_obtenido": false,
+   "vigencia_ok": null,
+   "vigente_oculto": false
+  },
+  {
+   "id": "papa-garcia-cuerva",
+   "ahora": "2026-11-28T12:00:00-03:00",
+   "tema": "df94256183",
+   "titulo_del_tema": "Ascenso para García Cuerva: el papa León lo nombró al frente de la nueva Pastoral Penitenciaria del Vaticano",
+   "partido_en": 1,
+   "sin_tema": [
+    "ee264d7613e6"
+   ],
+   "ajenas": [],
+   "notas_bien": 11,
+   "notas_total": 12,
+   "composicion_ok": true,
+   "vigente_esperado": false,
+   "vigente_obtenido": false,
+   "vigencia_ok": true,
+   "vigente_oculto": false
+  },
+  {
+   "id": "papa-cisjordania",
+   "ahora": "2026-12-03T12:00:00-03:00",
+   "tema": "dd8b1d31cd",
+   "titulo_del_tema": "León XIV condenó los ataques contra iglesias en Cisjordania",
+   "partido_en": 1,
+   "sin_tema": [],
+   "ajenas": [
+    "f16dc604b91c",
+    "3568faf3f3e5",
+    "404ab43f2336"
+   ],
+   "notas_bien": 5,
+   "notas_total": 8,
+   "composicion_ok": false,
+   "vigente_esperado": true,
+   "vigente_obtenido": false,
+   "vigencia_ok": false,
+   "vigente_oculto": true
+  },
+  {
+   "id": "papa-lefebvrianos",
+   "ahora": "2026-12-03T12:00:00-03:00",
+   "tema": "dd8b1d31cd",
+   "titulo_del_tema": "León XIV condenó los ataques contra iglesias en Cisjordania",
+   "partido_en": 1,
+   "sin_tema": [
+    "0ed82b89c789"
+   ],
+   "ajenas": [
+    "a1853984c41f",
+    "65cfd4ec9ab2",
+    "c04898dc28bb",
+    "0433a809388a"
+   ],
+   "notas_bien": 3,
+   "notas_total": 8,
+   "composicion_ok": false,
+   "vigente_esperado": false,
+   "vigente_obtenido": false,
+   "vigencia_ok": true,
+   "vigente_oculto": false
+  },
+  {
+   "id": "bcra-carta-organica-redrado",
+   "ahora": "2026-12-11T18:00:00-03:00",
+   "tema": "d73b108053",
+   "titulo_del_tema": "Martín Redrado, economista: “La reforma del Banco Central es la más importante que se hizo en la era Milei”",
+   "partido_en": 3,
+   "sin_tema": [
+    "cf74335c3244",
+    "66a769ec9208",
+    "2e05ffc076b9",
+    "6090640d182c",
+    "4122b07d6bab"
+   ],
+   "ajenas": [],
+   "notas_bien": 6,
+   "notas_total": 14,
+   "composicion_ok": false,
+   "vigente_esperado": true,
+   "vigente_obtenido": true,
+   "vigencia_ok": true,
+   "vigente_oculto": false
+  }
+ ]
+}

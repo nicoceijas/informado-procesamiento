@@ -1,0 +1,301 @@
+{
+ "descripcion": "Casos de composición y vigencia de los temas (ARQUITECTURA.md, sección 6). Las fichas las arma Claude y Nico revisa una muestra. \"vigente\": null quiere decir que la vigencia de ese caso no se evalúa.",
+ "casos": [
+  {
+   "id": "papa-cisjordania",
+   "ahora": "2026-12-03T12:00:00-03:00",
+   "asunto": "León XIV condena los ataques de colonos a iglesias en Cisjordania",
+   "notas": [
+    "a1853984c41f",
+    "65cfd4ec9ab2",
+    "c04898dc28bb",
+    "0433a809388a"
+   ],
+   "no_van": [
+    "f16dc604b91c",
+    "0ed82b89c789",
+    "3568faf3f3e5",
+    "404ab43f2336"
+   ],
+   "vigente": true,
+   "origen": "Propuesta F (León XIV): un protagonista, varios asuntos",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "papa-lefebvrianos",
+   "ahora": "2026-12-03T12:00:00-03:00",
+   "asunto": "León XIV confirma la excomunión de los obispos lefebvrianos",
+   "notas": [
+    "f16dc604b91c",
+    "0ed82b89c789",
+    "3568faf3f3e5",
+    "404ab43f2336"
+   ],
+   "no_van": [
+    "a1853984c41f",
+    "65cfd4ec9ab2",
+    "c04898dc28bb",
+    "0433a809388a"
+   ],
+   "vigente": false,
+   "origen": "Propuesta F. Última nota el 1/12 a las 19:25: a la hora del caso pasaron más de 24 horas sin notas",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "papa-garcia-cuerva",
+   "ahora": "2026-11-28T12:00:00-03:00",
+   "asunto": "León XIV nombra a García Cuerva al frente de la pastoral carcelaria",
+   "notas": [
+    "d14b7e57b637",
+    "2aa41ca31f7e",
+    "2afd5972cd46",
+    "53100a725f0a",
+    "ee264d7613e6",
+    "cada8b076497"
+   ],
+   "no_van": [
+    "38e447b5bb8c",
+    "aa4497415f50",
+    "83f68c19eb7e",
+    "5516a92b5519",
+    "27a87887546f",
+    "d8e50c27b569"
+   ],
+   "vigente": false,
+   "origen": "Protagonista ≠ asunto. Última nota el 26/11 a las 20:06",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "papa-amenaza",
+   "ahora": "2026-11-27T12:00:00-03:00",
+   "asunto": "Procesan al hombre que amenazó con matar al Papa",
+   "notas": [
+    "38e447b5bb8c",
+    "aa4497415f50",
+    "83f68c19eb7e"
+   ],
+   "no_van": [
+    "d14b7e57b637",
+    "2aa41ca31f7e",
+    "2afd5972cd46",
+    "53100a725f0a",
+    "ee264d7613e6",
+    "cada8b076497",
+    "5516a92b5519",
+    "27a87887546f",
+    "d8e50c27b569"
+   ],
+   "vigente": false,
+   "origen": "Protagonista ≠ asunto. Última nota el 25/11 a las 19:14",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "papa-cop31",
+   "ahora": "2026-11-25T20:00:00-03:00",
+   "asunto": "León XIV critica el fracaso de la COP31",
+   "notas": [
+    "5516a92b5519",
+    "27a87887546f",
+    "d8e50c27b569"
+   ],
+   "no_van": [
+    "d14b7e57b637",
+    "2aa41ca31f7e",
+    "2afd5972cd46",
+    "53100a725f0a",
+    "ee264d7613e6",
+    "38e447b5bb8c",
+    "aa4497415f50",
+    "83f68c19eb7e"
+   ],
+   "vigente": true,
+   "origen": "Protagonista ≠ asunto: el mismo día hubo tres asuntos del Papa",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "santucho-homenaje-uba",
+   "ahora": "2026-11-24T18:00:00-03:00",
+   "asunto": "El homenaje a Mario Santucho en la UBA",
+   "notas": [
+    "f84a0ba56802",
+    "3bd5de0fe301",
+    "a1b87b0b17b0",
+    "438282f42590",
+    "33a6612b48a2",
+    "2fbb29b31626",
+    "f23a6bc64d1c",
+    "f064ab1ca4dd",
+    "87f1eeec7070",
+    "034d73c00139",
+    "18f31973fba8",
+    "6de8707f5acd",
+    "b64bed8703e4",
+    "a856cbad2b8a",
+    "1a6a35adc458",
+    "30472861fa78",
+    "82433c573bd0",
+    "5cecc425e689",
+    "a7b984b3f615",
+    "b18347d2a6ee",
+    "efcb2d151cb8",
+    "39e3614d4dfd",
+    "016fe3ba5bfc",
+    "772426ddcab0",
+    "e968304b22cf",
+    "11a83f93a0fd",
+    "29a7d0f1513b",
+    "4735d8aa0839",
+    "bc741eae3b4f",
+    "7cec5eb7e9f2",
+    "a5a7230b8712",
+    "525ffc625b70",
+    "71ddb17593b9",
+    "b86ade90d9f9",
+    "d03395efeec1",
+    "bb56cbf14a47",
+    "38c543935172",
+    "d40a88bc7417",
+    "9a55910709bd",
+    "4ac0a3753b3a",
+    "2e53714a69f7",
+    "153e095ab5ac",
+    "16eb97b05ae5",
+    "391401ff6643",
+    "32a511ab4ad4",
+    "5265326867fe",
+    "b2e4ef479d68",
+    "c90d9689d228",
+    "06a6c895f4e0",
+    "5b763e0f2abf",
+    "a22a2b9e9d57",
+    "8e70422210c8",
+    "5a9d42540eb5",
+    "1ecbff37d008",
+    "d816f35d1c69",
+    "17689598ec53",
+    "08f7681d3aaa",
+    "16adfcfca322",
+    "c53ee577c1eb",
+    "a6ec224817e1",
+    "fd70a8ac3841",
+    "6e621aad2515",
+    "264ee7a7160e",
+    "81e7ad13df8a",
+    "7dc32c48a19e",
+    "e5559c7d57f3",
+    "eab994b73a68",
+    "b2c264c1ce8e",
+    "b46274ca964a",
+    "db6efbecadef",
+    "3796aa5c332f",
+    "0eb2785e9c9a",
+    "39ff9389f6f3"
+   ],
+   "no_van": [],
+   "vigente": true,
+   "origen": "Propuesta 2 (dada de baja): la historia pasaba de 35 notas y se partía. Notas del 22 al 25/11 que nombran a Santucho: revisar una por una",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "recesion-tecnica",
+   "ahora": "2026-11-25T12:00:00-03:00",
+   "asunto": "La economía argentina entra en recesión técnica (dato del INDEC del 24/11)",
+   "notas": [
+    "9959b22f86ac",
+    "e73fa0f8374f",
+    "887fd8abf4eb",
+    "b541363499c8",
+    "2378a51cca70",
+    "9744b4b66fba",
+    "f44771810a54",
+    "28d24c2c72df",
+    "f5e2b7cda1da",
+    "945cac95a596",
+    "fdd85808000c",
+    "88eb3934f2c5"
+   ],
+   "no_van": [],
+   "vigente": true,
+   "origen": "Fusión: las notas que anticipaban el dato (23/11) van con las del resultado (24/11)",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "recesion-sin-francia",
+   "ahora": "2026-11-27T18:00:00-03:00",
+   "asunto": "Recesión técnica argentina, sin la recesión de Francia",
+   "notas": [
+    "2378a51cca70",
+    "945cac95a596",
+    "fdd85808000c",
+    "88eb3934f2c5"
+   ],
+   "no_van": [
+    "fbbb02f9408c"
+   ],
+   "vigente": null,
+   "origen": "Propuesta K (error #3). Vigencia sin ficha: dudosa",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "caballito-deck",
+   "ahora": "2026-11-25T20:00:00-03:00",
+   "asunto": "El operativo policial que desarmó el deck de un café en Caballito",
+   "notas": [
+    "49c75b51daee",
+    "2c1a15d4490e",
+    "828e55b527d7",
+    "c596d5919d6f",
+    "866c6b3b5912",
+    "18cb5d7a4689",
+    "f1d0bf3602b7",
+    "343702da373e",
+    "1f8c0e8ffbeb",
+    "aa07268d47b7"
+   ],
+   "no_van": [],
+   "vigente": true,
+   "origen": "Propuesta J: el asunto quedaba partido en dos historias",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "caballito-trambus-sentido",
+   "ahora": "2026-11-25T20:00:00-03:00",
+   "asunto": "Por el TramBus cambian de sentido calles de Caballito desde el 25/11",
+   "notas": [
+    "cbc8b0202656",
+    "a5150b26b904",
+    "38a196c0ca57"
+   ],
+   "no_van": [],
+   "vigente": true,
+   "origen": "Propuesta J: el TramBus también quedaba partido",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "bcra-carta-organica-redrado",
+   "ahora": "2026-12-11T18:00:00-03:00",
+   "asunto": "La reforma de la Carta Orgánica del BCRA, con la declaración de Redrado",
+   "notas": [
+    "c3a2c4ee8f52",
+    "44e1eac79ad0",
+    "4dce9bde152c",
+    "cf74335c3244",
+    "fee952dc435f",
+    "66a769ec9208",
+    "2e05ffc076b9",
+    "6090640d182c",
+    "4122b07d6bab",
+    "24f0abb68b43",
+    "f9096cb2a0be"
+   ],
+   "no_van": [
+    "b9e698fd990b",
+    "67193608845b",
+    "01c43d1752a1"
+   ],
+   "vigente": true,
+   "origen": "Caso de Nico (11/12): la nota de Redrado apareció como tema nuevo",
+   "revisado_por_nico": false
+  }
+ ]
+}
