@@ -200,3 +200,19 @@ def test_clima_solo_de_la_argentina():
     assert categoria_servicio("Alerta amarilla por vientos fuertes en el AMBA y tormentas en 11 provincias",
                               cats, "sociedad") == "clima"
     assert categoria_servicio("Ola de calor en Brasil y Argentina: alerta en Misiones", cats, "internacionales") == "clima"
+
+
+def test_secciones_del_clasificador(tmp_path):
+    """11/12 (paso 2 de la mudanza): con secciones.json, la sección de cada nota la pone el clasificador
+    de procesamiento, las descartadas no entran y las que no figuran conservan la suya."""
+    import json
+    from agrupador.agrupar import cargar_notas
+    dia = {f"n{i}": {"titulo": f"Nota {i}", "tema": "politica"} for i in range(4)}
+    (tmp_path / "2026-12-11.json").write_text(json.dumps(dia), encoding="utf-8")
+    secciones = {"notas": {"2026-12-11": {"n0": {"seccion": "politica", "tema": "economia", "motivo": "prueba"},
+                                          "n1": {"seccion": "politica", "tema": "politica", "motivo": "prueba"}}},
+                 "descartadas": {"2026-12-11": {"n2": "prueba"}}}
+    sin = cargar_notas(tmp_path)
+    assert [n["tema"] for n in sin] == ["politica"] * 4
+    con = {n["titulo"]: n["tema"] for n in cargar_notas(tmp_path, secciones)}
+    assert con == {"Nota 0": "economia", "Nota 1": "politica", "Nota 3": "politica"}

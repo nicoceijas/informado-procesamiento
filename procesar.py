@@ -81,8 +81,18 @@ def main():
             extra = ["--ids-anterior", str(sal / "ids_anterior.json")]
         except (ValueError, KeyError, TypeError) as e:
             print(f"No se pudo leer el actual.json anterior ({e}): esta corrida no hereda ids.")
+    # 11/12 (paso 2 de la mudanza): primero el clasificador de este repositorio pone la sección de cada
+    # nota; el agrupador usa esa y no la que guardó el recolector. secciones.json se publica con el resto,
+    # para que la verificación repita la corrida.
+    r = subprocess.run([sys.executable, "-m", "clasificador", "--notas", str(inf / "datos/notas"),
+                        "--config", str(inf / "config"), "--recoleccion", str(inf / "datos/ultima_recoleccion.json"),
+                        "--salida", str(sal / "secciones.json")], cwd=aqui, capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.stderr.write(r.stdout + r.stderr)
+        raise SystemExit("Falló el clasificador: no se publica nada.")
     r = subprocess.run([sys.executable, "-m", "agrupador", "--notas", str(inf / "datos/notas"),
-                        "--config", str(inf / "config"), "--salida", str(sal), "--ahora", fin, *extra],
+                        "--config", str(inf / "config"), "--salida", str(sal), "--ahora", fin,
+                        "--secciones", str(sal / "secciones.json"), *extra],
                        cwd=aqui, capture_output=True, text=True)
     if r.returncode != 0:
         sys.stderr.write(r.stdout + r.stderr)

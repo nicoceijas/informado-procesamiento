@@ -57,7 +57,10 @@ def main():
                                 "--config", str(inf / "config"), "--salida", tmp, "--ahora", generado,
                                 # 4/12: los ids que heredó esa corrida (continuidad.py), si los hay.
                                 *(["--ids-anterior", str(publicado / "ids_anterior.json")]
-                                  if (publicado / "ids_anterior.json").exists() else [])],
+                                  if (publicado / "ids_anterior.json").exists() else []),
+                                # 11/12: las secciones que usó esa corrida (paso 2 de la mudanza), si las hay.
+                                *(["--secciones", str(publicado / "secciones.json")]
+                                  if (publicado / "secciones.json").exists() else [])],
                                cwd=aqui, capture_output=True, text=True)
             if r.returncode != 0:
                 sys.stderr.write(r.stdout + r.stderr)

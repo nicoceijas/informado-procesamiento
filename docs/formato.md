@@ -19,7 +19,7 @@ servicios: tiempo, alertas del SMN, dólar, riesgo país, inflación ──▶ a
 | Pieza | Repositorio | Lee | Escribe |
 | --- | --- | --- | --- |
 | Recolector y clasificador | `informado` (`informado/recolectar.py` y `clasificar.py`) | RSS, sitemaps y portadas de 9 diarios; `config/fuentes.yaml`, `config/temas.yaml` | `datos/notas/AAAA-MM-DD.json`, con la sección de cada nota en el campo `tema` |
-| Agrupador | `informado-procesamiento` (paquete `agrupador/`, workflow «Procesar y publicar el JSON») | `datos/notas/`, `datos/ultima_recoleccion.json` y `config/` de Informado | rama `publicado`: `actual.json`, `notas_semana.json`, `origen.json` |
+| Agrupador | `informado-procesamiento` (paquete `agrupador/`, workflow «Procesar y publicar el JSON») | `datos/notas/`, `datos/ultima_recoleccion.json` y `config/` de Informado | rama `publicado`: `actual.json`, `notas_semana.json`, `origen.json`, `ids_anterior.json` y `secciones.json` |
 | Publicación | `informado` (workflow «Publicar», `informado/consumir.py`, `cadena.py`, `servicios.py`) | ramas `publicado` de `informado-procesamiento` y de `informado-servicios` | `datos/temas/` (copia revisada), `datos/cadena.jsonl` (sección 6) y la app en GitHub Pages (el único que publica) |
 | Servicios | `informado-servicios` (paquete `servicios/`, workflow «Servicios (cada 10 minutos)») | Open-Meteo, SMN, Banco Nación, ArgentinaDatos, BCRA, datos.gob.ar; el día del INDEC, las notas de Informado | rama `publicado`: `tiempo.json`, `alertas_smn.json`, `indicadores.json`, `estado.json` (sección 5) |
 | Titulador (prueba) | `informado-titulos` | `datos/temas/actual.json` | todavía no publica (formato propuesto abajo) |
@@ -138,9 +138,9 @@ Rama `publicado` de `informado-servicios`, un solo commit que se reemplaza en ca
 
 `datos/cadena.jsonl` en Informado: una línea por cada JSON de temas que «Publicar» consume o rechaza (los rechazos iguales seguidos no se repiten), 30 días. Campos: `registrado`, `resultado` (`nuevo` o `rechazado: motivo`), `publicar_disparo` (`workflow_dispatch` si llegó el aviso, `schedule` si fue el respaldo, `push`), `recoleccion_inicio`, `recoleccion_fin`, `notas_nuevas` (por diario), `errores_recoleccion`, `procesado`, `procesamiento_disparo`, `procesamiento_commit`, `demora_min` (de fin de recolección a la publicación), `pages` (`pendiente`, `ok` o `fallo`), `pages_hora` y `visibilidad` (`notas_semana`, `en_temas`, `en_hoy` —las 12 historias de Hoy—, `en_semana` —las 12 propuestas— y `por_diario`). Pages lleva las últimas 50 líneas en `datos/cadena.json`, para el panel del modo Nico.
 
-## 7. Secciones (clasificador → agrupador) · en sombra desde el 4/12
+## 7. Secciones (clasificador → agrupador) · en producción desde el 11/12
 
-Rama `clasificado` de `informado-procesamiento`, `secciones.json`, un solo commit que se reemplaza. Todavía no lo usa nadie: el agrupador sigue tomando la sección que guardó el recolector, hasta que la sombra dé idéntico y Nico apruebe el cambio.
+`secciones.json`. Desde el 11/12 (paso 2 de la mudanza), «Procesar» corre primero el clasificador y el agrupador toma de este archivo la sección de cada nota (`--secciones`), no la que guardó el recolector: las descartadas no entran y una nota que no figura conserva la suya. Se publica en la rama `publicado`, junto con `actual.json`, para que la verificación repita la corrida. La comparación con el clasificador del recolector sigue en la rama `clasificado` hasta que el recolector deje de clasificar.
 
 ```json
 {"generado": "...", "recoleccion_fin": "...",

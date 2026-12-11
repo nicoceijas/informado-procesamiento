@@ -22,6 +22,7 @@ def main():
     ap.add_argument("--salida", required=True, help="carpeta donde escribir actual.json y notas_semana.json")
     ap.add_argument("--ahora", help="hora fija de la corrida, en formato ISO con zona horaria")
     ap.add_argument("--ids-anterior", help="ids_anterior.json: ids de la corrida anterior, para que no cambien (continuidad.py)")
+    ap.add_argument("--secciones", help="secciones.json del clasificador: reemplaza la sección guardada en cada nota (11/12)")
     a = ap.parse_args()
 
     # La configuración se lee al importar los módulos: hay que fijarla antes.
@@ -33,6 +34,9 @@ def main():
     if a.ids_anterior and Path(a.ids_anterior).exists():
         import json
         agrupar.ANTERIOR = json.loads(Path(a.ids_anterior).read_text(encoding="utf-8"))
+    if a.secciones:
+        import json
+        agrupar.SECCIONES = json.loads(Path(a.secciones).read_text(encoding="utf-8"))
     agrupar.main(datetime.fromisoformat(a.ahora) if a.ahora else None)
 
 
