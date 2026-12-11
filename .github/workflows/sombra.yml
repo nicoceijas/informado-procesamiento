@@ -26,12 +26,23 @@ jobs:
         with:
           fetch-depth: 0   # verificar.py mira cuándo cambió el agrupador por última vez
 
-      - name: Traer Informado (código, configuración y notas)
+      - name: Traer Informado (configuración y lo publicado)
         uses: actions/checkout@v4
         with:
           repository: nicoceijas/informado
           path: informado
           fetch-depth: 1
+
+      - name: Traer las notas del recolector
+        uses: actions/checkout@v4
+        with:
+          repository: nicoceijas/informado-recolector
+          path: recolector
+          fetch-depth: 1
+          sparse-checkout: |
+            datos/notas
+            datos/ultima_recoleccion.json
+          sparse-checkout-cone-mode: false
 
       - uses: actions/setup-python@v5
         with:
@@ -44,7 +55,7 @@ jobs:
         run: python -m pytest -q tests
 
       - name: Comparar con lo publicado por Informado
-        run: python verificar.py informado --salida verificacion/ultima.json
+        run: python verificar.py informado --datos recolector/datos --salida verificacion/ultima.json
 
       - name: Guardar el resultado
         if: always()

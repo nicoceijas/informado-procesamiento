@@ -19,7 +19,7 @@ servicios: tiempo, alertas del SMN, dólar, riesgo país, inflación ──▶ a
 | Pieza | Repositorio | Lee | Escribe |
 | --- | --- | --- | --- |
 | Recolector y clasificador | `informado` (`informado/recolectar.py` y `clasificar.py`) | RSS, sitemaps y portadas de 9 diarios; `config/fuentes.yaml`, `config/temas.yaml` | `datos/notas/AAAA-MM-DD.json`, con la sección de cada nota en el campo `tema` |
-| Agrupador | `informado-procesamiento` (paquete `agrupador/`, workflow «Procesar y publicar el JSON») | `datos/notas/`, `datos/ultima_recoleccion.json` y `config/` de Informado | rama `publicado`: `actual.json`, `notas_semana.json`, `origen.json`, `ids_anterior.json` y `secciones.json` |
+| Agrupador | `informado-procesamiento` (paquete `agrupador/`, workflow «Procesar y publicar el JSON») | `datos/notas/` y `datos/ultima_recoleccion.json` de `informado-recolector` (desde el 11/12) y `config/` de Informado | rama `publicado`: `actual.json`, `notas_semana.json`, `origen.json`, `ids_anterior.json` y `secciones.json` |
 | Publicación | `informado` (workflow «Publicar», `informado/consumir.py`, `cadena.py`, `servicios.py`) | ramas `publicado` de `informado-procesamiento` y de `informado-servicios` | `datos/temas/` (copia revisada), `datos/cadena.jsonl` (sección 6) y la app en GitHub Pages (el único que publica) |
 | Servicios | `informado-servicios` (paquete `servicios/`, workflow «Servicios (cada 10 minutos)») | Open-Meteo, SMN, Banco Nación, ArgentinaDatos, BCRA, datos.gob.ar; el día del INDEC, las notas de Informado | rama `publicado`: `tiempo.json`, `alertas_smn.json`, `indicadores.json`, `estado.json` (sección 5) |
 | Titulador (prueba) | `informado-titulos` | `datos/temas/actual.json` | todavía no publica (formato propuesto abajo) |
