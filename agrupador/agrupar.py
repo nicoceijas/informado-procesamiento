@@ -39,6 +39,7 @@ from .texto import coincidencias, normalizar, quitar
 NOTAS = Path("datos") / "notas"   # lo fija __main__.py
 SALIDA = Path("datos") / "temas"  # lo fija __main__.py
 ANTERIOR = None                   # ids de la corrida anterior (continuidad.py); lo fija __main__.py
+SECCIONES = None                  # secciones.json del clasificador de procesamiento (11/12); lo fija __main__.py
 AR = timezone(timedelta(hours=-3))
 
 PARAMS = {
@@ -390,12 +391,32 @@ def deduplicar(notas, cfg_fuentes):
     return list(elegidas.values())
 
 
+def cargar_notas(carpeta, secciones=None):
+    """Las notas de los archivos diarios. Con `secciones` (secciones.json del clasificador de este
+    repositorio, paso 2 de la mudanza, 11/12), la sección de cada nota es la del clasificador y no la
+    que guardó el recolector, y las descartadas no entran. Una nota que no está en secciones.json
+    conserva la sección guardada."""
+    todas = []
+    for f in sorted(Path(carpeta).glob("*.json")):
+        del_dia = json.loads(f.read_text(encoding="utf-8"))
+        if secciones is None:
+            todas.extend(del_dia.values())
+            continue
+        clasificadas = secciones.get("notas", {}).get(f.stem, {})
+        descartadas = secciones.get("descartadas", {}).get(f.stem, {})
+        for nid, n in del_dia.items():
+            if nid in descartadas:
+                continue
+            if nid in clasificadas:
+                n["tema"] = clasificadas[nid]["tema"]
+            todas.append(n)
+    return todas
+
+
 def main(ahora=None):
     ahora = ahora or datetime.now(timezone.utc)
     hoy = ahora.astimezone(AR).date()
-    todas = []
-    for f in sorted(NOTAS.glob("*.json")):
-        todas.extend(json.loads(f.read_text(encoding="utf-8")).values())
+    todas = cargar_notas(NOTAS, SECCIONES)
     cfg_fuentes = yaml.safe_load((CONFIG / "fuentes.yaml").read_text(encoding="utf-8"))
     todas = deduplicar(todas, cfg_fuentes)
     for n in todas:
