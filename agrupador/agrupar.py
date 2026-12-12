@@ -65,12 +65,18 @@ PARAMS = {
     "umbral_centroide": 0.0,       # segunda pasada: une los grupos cuyos centros se parecen (0 = no)
     "centroide_con_nombres": 0,    # 1 = la segunda pasada compara con nombres propios (texto completo)
     "hoy_ventana_horas": 24,        # «Hoy» = las últimas N horas (Nico, 11/12: 24); 0 = el día de calendario
-    "factor_internacional": 0.5,   # multiplica la similitud entre una nota internacional y una que no lo es
+    "factor_internacional": 1.0,   # multiplica la similitud entre una nota internacional y una que no lo es
     "centro_nombres": 0.3,         # segunda pasada doble: similitud mínima de nombres propios entre centros
     "centro_comun": 0.15,           # … y de lo que se habla (sin nombres). 0 = no se usa
+    "umbral_adjuntar": 0.0,        # una nota suelta (o un grupo de un solo diario) se pega al grupo más parecido
+    "incluir_otros": 1,            # 1 = las notas de «otros» pueden sumarse a un tema (no forman tema solas)
+    "peso_significado": 0.0,       # cuánto pesa la similitud por significado (embeddings); 0 = no se usa
+    "modelo_significado": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "base_significado": 0.3,       # similitud de significado que se considera «nada en común» (se lleva a 0)
 }
 _VECTORES_NOMBRES = None
 _VECTORES_COMUN = None
+_DIARIOS = None                    # diario de cada nota de la semana (para adjuntar_sueltas)
 _VECTORES_COMPLETOS = None
 _VECTORES = None                   # vectores de las notas de la semana, para la segunda pasada
 
@@ -201,9 +207,43 @@ def grupos_promedio(indices, sim, tiempos, umbral):
     grupos = list(grupos.values())
     if PARAMS.get("centro_nombres") and _VECTORES_NOMBRES is not None and len(grupos) > 1:
         grupos = unir_por_nombres_y_asunto(grupos, tiempos)
+    if PARAMS.get("umbral_adjuntar") and _VECTORES is not None and len(grupos) > 1:
+        grupos = adjuntar_sueltas(grupos, tiempos, PARAMS["umbral_adjuntar"])
     elif PARAMS.get("umbral_centroide") and _VECTORES is not None and len(grupos) > 1:
         grupos = unir_por_centro(grupos, tiempos, PARAMS["umbral_centroide"])
     return grupos
+
+
+def adjuntar_sueltas(grupos, tiempos, umbral):
+    """Iteración 8 (12/12): un grupo de un solo diario no llega a ser tema y sus notas se pierden (las de
+    contexto de Santucho, las sueltas de la Carta Orgánica). Se pega al grupo de dos diarios o más cuyo
+    centro más se le parezca, si llega al umbral y está dentro de la ventana."""
+    from sklearn.preprocessing import normalize
+    diarios = [len({_DIARIOS[i] for i in g}) for g in grupos]
+    grandes = [k for k, d in enumerate(diarios) if d >= 2]
+    if not grandes:
+        return grupos
+    C = normalize(np.vstack([np.asarray(_VECTORES[grupos[k]].mean(axis=0)) for k in range(len(grupos))]))
+    ventana = PARAMS["ventana_horas"] * 3600
+    destino = {}
+    for k, d in enumerate(diarios):
+        if d >= 2:
+            continue
+        mejor, sim_mejor = None, umbral
+        t0, t1 = min(tiempos[i] for i in grupos[k]), max(tiempos[i] for i in grupos[k])
+        for j in grandes:
+            u0, u1 = min(tiempos[i] for i in grupos[j]), max(tiempos[i] for i in grupos[j])
+            if t0 - u1 > ventana or u0 - t1 > ventana:
+                continue
+            v = float(C[k] @ C[j])
+            if v >= sim_mejor:
+                mejor, sim_mejor = j, v
+        if mejor is not None:
+            destino[k] = mejor
+    salida = {j: list(grupos[j]) for j in range(len(grupos)) if j not in destino}
+    for k, j in destino.items():
+        salida[j].extend(grupos[k])
+    return list(salida.values())
 
 
 def unir_por_nombres_y_asunto(grupos, tiempos):
@@ -541,6 +581,7 @@ def cargar_notas(carpeta, secciones=None):
 
 
 def main(ahora=None):
+    global _VECTORES
     ahora = ahora or datetime.now(timezone.utc)
     hoy = ahora.astimezone(AR).date()
     todas = cargar_notas(NOTAS, SECCIONES)
@@ -562,6 +603,12 @@ def main(ahora=None):
     # Las notas de servicio (cotización del día, pronóstico) no forman temas; siguen en la búsqueda
     # y en «Afecta tu día».
     semana = [n for n in semana_todas if not n["_servicio"]]
+    if PARAMS.get("incluir_otros"):
+        # Iteración 9 (12/12): una nota que el clasificador manda a «otros» (columnas, notas de contexto,
+        # secciones que no son de Informado) puede ser parte de un asunto. Entra al agrupamiento, pero
+        # un grupo solo cuenta como tema por sus notas de las seis secciones.
+        semana = semana + [n for n in todas if n["tema"] == "otros" and n["_t"] >= desde.timestamp()
+                           and not n["_servicio"]]
     X = vec.transform([texto_nota(n) for n in semana])
     sim = (X @ X.T).toarray()
     if PARAMS.get("peso_comun"):
@@ -572,14 +619,27 @@ def main(ahora=None):
         a = PARAMS["peso_comun"]
         sim = (1 - a) * sim + a * (Xc @ Xc.T).toarray()
         from scipy.sparse import hstack
-        global _VECTORES, _VECTORES_COMPLETOS
+        global _VECTORES_COMPLETOS
         _VECTORES = hstack([X * np.sqrt(1 - a), Xc * np.sqrt(a)]).tocsr()
         _VECTORES_COMPLETOS = X.tocsr()
+        global _DIARIOS
+        _DIARIOS = [n["diario"] for n in semana]
         global _VECTORES_NOMBRES, _VECTORES_COMUN
         _VECTORES_COMUN = Xc.tocsr()
         vec_n = TfidfVectorizer(analyzer=tokens, sublinear_tf=True, min_df=1, max_df=0.25)
         vec_n.fit([texto_nombres(n) or "x" for n in todas])
         _VECTORES_NOMBRES = vec_n.transform([texto_nombres(n) or "x" for n in semana]).tocsr()
+    if PARAMS.get("peso_significado"):
+        # Iteración 10 (12/12): similitud por significado, con un modelo chico que corre en la máquina
+        # de GitHub (ARQUITECTURA.md, sección 6). Se mezcla con la de palabras.
+        from agrupador.significado import vectores
+        E = vectores(semana, PARAMS["modelo_significado"])
+        b = PARAMS["peso_significado"]
+        base = PARAMS["base_significado"]
+        sim = (1 - b) * sim + b * np.clip((E @ E.T - base) / (1 - base), 0.0, 1.0)
+        if _VECTORES is not None:
+            from scipy.sparse import csr_matrix, hstack
+            _VECTORES = hstack([_VECTORES * np.sqrt(1 - b), csr_matrix(E) * np.sqrt(b)]).tocsr()
     if PARAMS.get("factor_internacional", 1.0) != 1.0:
         inter = np.array([n["tema"] == "internacionales" for n in semana])
         sim = np.where(inter[:, None] != inter[None, :], sim * PARAMS["factor_internacional"], sim)
@@ -593,7 +653,7 @@ def main(ahora=None):
     temas = []
     for g in grupos:
         notas = [semana[i] for i in g]
-        diarios = {n["diario"] for n in notas}
+        diarios = {n["diario"] for n in notas if n["tema"] != "otros"}
         if len(diarios) < PARAMS["min_diarios_tema"]:
             continue
         sub = sim[np.ix_(g, g)]

@@ -21,7 +21,33 @@ Objetivo (Nico, 11/12): 95 % de notas bien ubicadas, ningún asunto partido, 95 
 - **5.** Cisjordania deja de quedar oculta: tenía notas de la noche anterior, y el día de calendario la sacaba a la medianoche.
 - **6.** Francia sale del tema de la recesión argentina. Con la segunda pasada doble (nombres y asunto), la Carta Orgánica con Redrado vuelve a estar vigente y la vigencia llega al 100 %.
 
-## Qué falta
+## Segunda serie (12/12): con casos de control
+
+Sumé 27 casos al azar: 26 temas que el agrupador de hoy arma bien (los controles) y uno que mezcla dos asuntos (jubilaciones docentes con el aguinaldo de los jubilados). Ahora son 38 casos. Con más casos, los números de la primera serie cambian.
+
+| # | Cambio | Notas bien | Composición bien | Partidos | Vigencia bien | Vigentes ocultos |
+|---|---|---|---|---|---|---|
+| 0 | El agrupador de `main` | 70,6 % | 27 de 38 | 5 | 80 % | 2 |
+| 6 | Lo mejor de la primera serie | 87,5 % | 32 de 38 | 5 | 100 % | 0 |
+| 7 | Sin castigo entre notas internacionales y nacionales | 87,5 % | 33 de 38 | 3 | 100 % | 0 |
+| 8 | Pegar los grupos de un solo diario al tema más parecido | 87,5 % | 33 de 38 | 3 | 100 % | 0 |
+| 9 | Las notas de «otros» pueden sumarse a un tema (no forman tema solas). El evaluador cuenta las copias de una nota como ubicadas | **92,5 %** | 33 de 38 | 4 | 100 % | 0 |
+
+- **6 → 7.** El castigo a la unión entre internacionales y nacionales partía temas que andaban bien: Michael Caine, el ICE y García Cuerva, porque cada diario los publica en una sección distinta. Sin el castigo se arreglan, pero Francia vuelve al tema de la recesión argentina y la brecha cambiaria se parte.
+- **8.** No cambió nada. Al revisar por qué, apareció la causa real: 7 de las 9 notas de Santucho «sin tema» eran notas que el clasificador manda a «otros» (columnas, notas de contexto, «Para Villarruel, el homenaje es un ataque a la democracia»), y esas notas nunca entraban en un tema.
+- **9.** Con «otros» adentro, Santucho baja de 9 a 3 notas sin tema y se arregla el caso de las jubilaciones. Lo que se pierde: Central-Gimnasia se parte en dos.
+
+### Qué queda y por qué
+
+Las 5 fallas que quedan son de sentido, no de palabras:
+- **Francia** dentro de la recesión argentina: los títulos comparten casi todas las palabras.
+- **Redrado y la Carta Orgánica:** hablan del mismo asunto con palabras distintas.
+- **Santucho:** sigue partido en 5.
+- **La brecha cambiaria y Central-Gimnasia:** se parten.
+
+**Iteración 10: agrupar por significado** (`agrupador/significado.py`). Un modelo multilingüe chico, que corre en la máquina de GitHub, traduce cada nota a un vector, y su similitud se mezcla con la de palabras. Como desde las sesiones de Claude no se puede bajar el modelo, el workflow «Experimento de temas» corre las variantes de `experimento.json` en GitHub y guarda el resultado en `resultados/experimento.txt`.
+
+## Qué faltaba después de la primera serie
 
 - **Santucho** (5 pedazos y 9 notas sin tema): las notas de contexto, como «Quién fue Santucho» o la columna de Larrabure, forman pares de un solo diario o de dos, y no se unen al tema principal. Hay además dos notas mal ubicadas: «La UBA canceló el homenaje» quedó en el tema de las sesiones extraordinarias.
 - **Redrado** (5 pedazos): las notas del 10 y el 11/12 sobre la Carta Orgánica quedan sueltas o pegadas a temas que no tienen nada que ver.

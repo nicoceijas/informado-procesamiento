@@ -1,0 +1,35 @@
+{
+ "variantes": [
+  {
+   "nombre": "palabras (iteración 9)",
+   "params": {}
+  },
+  {
+   "nombre": "significado 0,5",
+   "params": {
+    "peso_significado": 0.5
+   }
+  },
+  {
+   "nombre": "significado 0,7",
+   "params": {
+    "peso_significado": 0.7
+   }
+  },
+  {
+   "nombre": "significado 0,5 umbral 0,12",
+   "params": {
+    "peso_significado": 0.5,
+    "umbral_promedio": 0.12
+   }
+  },
+  {
+   "nombre": "significado 0,7 e5",
+   "params": {
+    "peso_significado": 0.7,
+    "modelo_significado": "intfloat/multilingual-e5-small",
+    "base_significado": 0.75
+   }
+  }
+ ]
+}

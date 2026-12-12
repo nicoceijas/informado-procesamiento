@@ -1,0 +1,69 @@
+name: Experimento de temas
+
+# 12/12: corre la evaluación de los temas con las variantes de evaluacion/temas/experimento.json en la
+# máquina de GitHub (donde se pueden bajar los modelos de significado) y guarda el resumen en la rama.
+# Solo en la rama de trabajo; no toca producción.
+
+on:
+  push:
+    branches: [iteracion-temas]
+    paths: ["evaluacion/temas/experimento.json", ".github/workflows/experimento_temas.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: experimento-temas
+  cancel-in-progress: true
+
+jobs:
+  experimento:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer las notas del recolector
+        uses: actions/checkout@v4
+        with:
+          repository: nicoceijas/informado-recolector
+          path: recolector
+          fetch-depth: 1
+          sparse-checkout: datos/notas
+          sparse-checkout-cone-mode: false
+      - name: Traer la configuración de Informado
+        uses: actions/checkout@v4
+        with:
+          repository: nicoceijas/informado
+          path: informado
+          fetch-depth: 1
+          sparse-checkout: config
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar
+        run: |
+          pip install -r requirements.txt
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install sentence-transformers
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .cache_significado
+            ~/.cache/huggingface
+          key: significado-${{ github.run_id }}
+          restore-keys: significado-
+      - name: Correr las variantes
+        run: python evaluacion/temas/experimento.py recolector/datos/notas informado/config evaluacion/temas/resultados/experimento.txt 2>&1 | tee experimento.log
+      - name: Guardar el resumen en la rama
+        if: always()
+        run: |
+          mkdir -p evaluacion/temas/resultados
+          tail -c 20000 experimento.log > evaluacion/temas/resultados/experimento.log 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evaluacion/temas/resultados/
+          git commit -q -m "Experimento de temas: resultados [skip ci]" || exit 0
+          git pull -q --rebase origin iteracion-temas
+          git push -q origin HEAD:iteracion-temas

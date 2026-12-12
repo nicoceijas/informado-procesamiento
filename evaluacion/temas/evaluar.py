@@ -43,8 +43,23 @@ def correr(notas, config, ahora, tmp):
         r = subprocess.run([sys.executable, *args], cwd=RAIZ, capture_output=True, text=True)
         if r.returncode != 0:
             raise SystemExit(f"Falló {args[1]} con ahora={ahora}:\n{r.stderr[-2000:]}")
-    publicadas = {k for f in carpeta.glob("*.json") for k in json.loads(f.read_text(encoding="utf-8"))}
-    return json.loads((salida / "actual.json").read_text(encoding="utf-8")), publicadas
+    publicadas, gemela = set(), {}
+    for f in carpeta.glob("*.json"):
+        for k, n in json.loads(f.read_text(encoding="utf-8")).items():
+            publicadas.add(k)
+            gemela.setdefault((n["diario"], n["titulo"].strip().lower()), []).append(k)
+    actual = json.loads((salida / "actual.json").read_text(encoding="utf-8"))
+    # 12/12: el agrupador descarta las copias de una misma nota (mismo diario y título). Si una copia
+    # quedó en un tema, las otras cuentan como ubicadas ahí.
+    tema_de = {n["id"]: t["id"] for t in actual["temas"] for n in t["notas"]}
+    copias = {}
+    for ids in gemela.values():
+        dentro = [i for i in ids if i in tema_de]
+        for i in ids:
+            if dentro and i not in tema_de:
+                copias[i] = tema_de[dentro[0]]
+    actual["_copias"] = copias
+    return actual, publicadas
 
 
 def evaluar_caso(caso, actual, publicadas):
@@ -52,6 +67,7 @@ def evaluar_caso(caso, actual, publicadas):
     caso = {**caso, "notas": [i for i in caso["notas"] if i in publicadas],
             "no_van": [i for i in caso.get("no_van", []) if i in publicadas]}
     tema_de = {n["id"]: t["id"] for t in actual["temas"] for n in t["notas"]}
+    tema_de.update(actual.get("_copias", {}))
     hoy = set(actual["hoy"]["temas"])
     presentes = [i for i in caso["notas"] if i in tema_de]
     cuenta = Counter(tema_de[i] for i in presentes)
