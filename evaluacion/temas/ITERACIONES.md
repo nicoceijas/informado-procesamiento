@@ -67,3 +67,14 @@ Las 5 fallas que quedan son de sentido, no de palabras:
 - **Redrado** (5 pedazos): las notas del 10 y el 11/12 sobre la Carta Orgánica quedan sueltas o pegadas a temas que no tienen nada que ver.
 - **García Cuerva** (2 pedazos): el castigo a la mezcla internacional y nacional lo parte, porque unos diarios lo publicaron en Internacionales y otros en Política.
 - **Riesgo de sobreajuste:** son 11 casos, elegidos porque fallaban. Faltan casos de control (temas que hoy están bien) para comprobar que los cambios no rompen lo que andaba.
+
+## Control general con los datos del 12/12 (procesar.py completo)
+
+| | Temas en la semana | Temas en «Hoy» | Temas de 2 notas | Temas de 6 notas o más |
+|---|---|---|---|---|
+| Agrupador de `main` | 430 | 19 | 200 | 76 |
+| Iteración 9 | 820 | 90 | 229 | 221 |
+| Iteración 9 sin «otros» | 881 | 77 | 386 | 157 |
+| Iteración 9 con «Hoy» de calendario | 820 | 54 | 229 | 221 |
+
+Con la unión por promedio, el agrupador arma casi el doble de temas y deja muchas más notas dentro de algún tema. Eso es lo buscado: antes, la cadena y la poda dejaban afuera muchas notas. Pero hay un efecto que los casos no medían: **«Hoy» pasa de 19 a 90 temas.** Como el titulador titula todo lo visible, incluido «Hoy», eso multiplicaría los títulos por día. **La iteración 9 no está lista para producción** hasta que haya un tope de lo que se titula y la evaluación mida también estos números generales.
