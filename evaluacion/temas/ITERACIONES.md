@@ -47,6 +47,20 @@ Las 5 fallas que quedan son de sentido, no de palabras:
 
 **Iteración 10: agrupar por significado** (`agrupador/significado.py`). Un modelo multilingüe chico, que corre en la máquina de GitHub, traduce cada nota a un vector, y su similitud se mezcla con la de palabras. Como desde las sesiones de Claude no se puede bajar el modelo, el workflow «Experimento de temas» corre las variantes de `experimento.json` en GitHub y guarda el resultado en `resultados/experimento.txt`.
 
+### Resultado de la iteración 10 (GitHub Actions, 12/12)
+
+| Variante | Notas bien | Composición bien | Partidos | Vigencia bien |
+|---|---|---|---|---|
+| Palabras (iteración 9) | 92,1 % | 33 de 38 | 4 | 100 % |
+| Palabras + significado (MiniLM) al 50 % | 91,7 % | 31 de 38 | 3 | 70 % |
+| Palabras + significado al 70 % | 92,1 % | 30 de 38 | 5 | 70 % |
+| Palabras + significado al 50 %, umbral 0,12 | 92,5 % | 32 de 38 | 3 | 80 % |
+| e5 (otro modelo) | falló por un error del armado, no del modelo | | | |
+
+**El significado de un modelo chico no ayuda: une por tema general, no por asunto.** Mejora Santucho (de 7 pedazos a 2 o 3), pero vuelve a juntar los asuntos del Papa, mete a Francia en un tema general sobre el dólar y empeora la vigencia. Estos modelos saben que dos notas hablan «de economía» o «del Papa», pero no si cuentan el mismo hecho.
+
+**Conclusión:** con palabras se llega a 92 %, y el significado de un modelo chico no lo supera. Lo que falta es juzgar como un editor si dos notas cuentan el mismo asunto. Eso lo hace bien un modelo de lenguaje, como el que ya usa el titulador. Es un cambio de tecnología y se le propone a Nico.
+
 ## Qué faltaba después de la primera serie
 
 - **Santucho** (5 pedazos y 9 notas sin tema): las notas de contexto, como «Quién fue Santucho» o la columna de Larrabure, forman pares de un solo diario o de dos, y no se unen al tema principal. Hay además dos notas mal ubicadas: «La UBA canceló el homenaje» quedó en el tema de las sesiones extraordinarias.
