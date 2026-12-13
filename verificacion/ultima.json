@@ -1,8 +1,8 @@
 {
- "verificado": "2026-12-12T14:54:59+00:00",
- "informado_commit": "77997ca",
- "procesamiento_commit": "79700da",
- "hora_de_la_corrida": "2026-12-12T13:49:32+00:00",
+ "verificado": "2026-12-13T06:30:08+00:00",
+ "informado_commit": "9b8bf9b",
+ "procesamiento_commit": "dbcafca",
+ "hora_de_la_corrida": "2026-12-13T05:51:33+00:00",
  "ultimo_cambio_del_agrupador": "2026-12-11T14:42:38-03:00",
  "estado": "idéntico",
  "identico": true,
@@ -10,5 +10,5 @@
   "actual.json": true,
   "notas_semana.json": true
  },
- "salida": "{\"notas_semana\": 4631, \"grupos\": 3123, \"temas\": 432, \"historias\": 363} propuestos: 12 hoy: 11 afecta: 8"
+ "salida": "{\"notas_semana\": 4753, \"grupos\": 3178, \"temas\": 438, \"historias\": 365} propuestos: 12 hoy: 0 afecta: 8"
 }
