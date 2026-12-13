@@ -1,14 +1,14 @@
 {
- "verificado": "2026-12-13T06:30:08+00:00",
- "informado_commit": "9b8bf9b",
- "procesamiento_commit": "dbcafca",
- "hora_de_la_corrida": "2026-12-13T05:51:33+00:00",
+ "verificado": "2026-12-13T23:54:33+00:00",
+ "informado_commit": "d439afd",
+ "procesamiento_commit": "c13fe09",
+ "hora_de_la_corrida": "2026-12-13T21:53:35+00:00",
  "ultimo_cambio_del_agrupador": "2026-12-11T14:42:38-03:00",
- "estado": "idéntico",
- "identico": true,
+ "estado": "distinto",
+ "identico": false,
  "archivos": {
-  "actual.json": true,
-  "notas_semana.json": true
+  "actual.json": false,
+  "notas_semana.json": false
  },
- "salida": "{\"notas_semana\": 4753, \"grupos\": 3178, \"temas\": 438, \"historias\": 365} propuestos: 12 hoy: 0 afecta: 8"
+ "salida": "{\"notas_semana\": 4864, \"grupos\": 3278, \"temas\": 429, \"historias\": 354} propuestos: 12 hoy: 26 afecta: 8"
 }
