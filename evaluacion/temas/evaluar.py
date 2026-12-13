@@ -43,6 +43,9 @@ def correr(notas, config, ahora, tmp):
         r = subprocess.run([sys.executable, *args], cwd=RAIZ, capture_output=True, text=True)
         if r.returncode != 0:
             raise SystemExit(f"Falló {args[1]} con ahora={ahora}:\n{r.stderr[-2000:]}")
+        for linea in r.stderr.splitlines():
+            if linea.startswith("editor:"):
+                print(f"[{ahora[:16]}] {linea}", file=sys.stderr)
     publicadas, gemela = set(), {}
     for f in carpeta.glob("*.json"):
         for k, n in json.loads(f.read_text(encoding="utf-8")).items():

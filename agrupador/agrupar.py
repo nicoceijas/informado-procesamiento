@@ -17,6 +17,7 @@ acepta un «ahora» fijo para poder comparar corridas.
 """
 import hashlib
 import json
+import sys
 import os
 import math
 import re
@@ -73,10 +74,15 @@ PARAMS = {
     "peso_significado": 0.0,       # cuánto pesa la similitud por significado (embeddings); 0 = no se usa
     "modelo_significado": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
     "base_significado": 0.3,       # similitud de significado que se considera «nada en común» (se lleva a 0)
+    "editor": 0,                   # 1 = el modelo decide los casos dudosos (agrupador/editor.py)
+    "editor_min": 0.20,            # similitud mínima entre centros para preguntar si dos grupos se unen
+    "editor_vecinos": 2,           # cuántos grupos parecidos se consultan por grupo
+    "editor_max_llamadas": 150,    # tope de preguntas nuevas al modelo por corrida
 }
 _VECTORES_NOMBRES = None
 _VECTORES_COMUN = None
 _DIARIOS = None                    # diario de cada nota de la semana (para adjuntar_sueltas)
+_NOTAS_SEMANA = None               # las notas de la semana (para el editor)
 _VECTORES_COMPLETOS = None
 _VECTORES = None                   # vectores de las notas de la semana, para la segunda pasada
 
@@ -207,11 +213,79 @@ def grupos_promedio(indices, sim, tiempos, umbral):
     grupos = list(grupos.values())
     if PARAMS.get("centro_nombres") and _VECTORES_NOMBRES is not None and len(grupos) > 1:
         grupos = unir_por_nombres_y_asunto(grupos, tiempos)
-    if PARAMS.get("umbral_adjuntar") and _VECTORES is not None and len(grupos) > 1:
-        grupos = adjuntar_sueltas(grupos, tiempos, PARAMS["umbral_adjuntar"])
     elif PARAMS.get("umbral_centroide") and _VECTORES is not None and len(grupos) > 1:
         grupos = unir_por_centro(grupos, tiempos, PARAMS["umbral_centroide"])
+    if PARAMS.get("umbral_adjuntar") and _VECTORES is not None and len(grupos) > 1:
+        grupos = adjuntar_sueltas(grupos, tiempos, PARAMS["umbral_adjuntar"])
+    if PARAMS.get("editor") and _VECTORES is not None and len(grupos) > 1:
+        grupos = editar(grupos, tiempos)
     return grupos
+
+
+def _solo_ids():
+    """En la evaluación, el editor pregunta solo por los grupos con notas de los casos."""
+    ruta = os.environ.get("EDITOR_SOLO_IDS")
+    return set(json.loads(Path(ruta).read_text(encoding="utf-8"))) if ruta else None
+
+
+def editar(grupos, tiempos):
+    """Iteración 11 (13/12): el modelo decide los casos dudosos (agrupador/editor.py)."""
+    from sklearn.preprocessing import normalize
+    from agrupador import editor
+    solo = _solo_ids()
+    notas = _NOTAS_SEMANA
+
+    def relevante(g):
+        return solo is None or any(notas[i]["id"] in solo for i in g)
+    tope = PARAMS["editor_max_llamadas"]
+    # 1. Separar: una nota internacional en un grupo mayormente nacional (o al revés).
+    nuevos = []
+    for g in grupos:
+        inter = [i for i in g if notas[i]["tema"] == "internacionales"]
+        resto = [i for i in g if notas[i]["tema"] != "internacionales"]
+        minoria = inter if 0 < len(inter) < len(resto) else resto if 0 < len(resto) < len(inter) else []
+        if minoria and len(g) >= 3 and relevante(g):
+            mayoria = [i for i in g if i not in minoria]
+            fuera = [i for i in minoria
+                     if editor.mismo_asunto([notas[i]], [notas[j] for j in mayoria], tope) is False]
+            if fuera:
+                nuevos.append([i for i in g if i not in fuera])
+                nuevos.extend([[i] for i in fuera])
+                continue
+        nuevos.append(g)
+    grupos = nuevos
+    # 2. Unir: pares de grupos parecidos dentro de la ventana.
+    C = normalize(np.vstack([np.asarray(_VECTORES[g].mean(axis=0)) for g in grupos]))
+    S = C @ C.T
+    np.fill_diagonal(S, 0.0)
+    ventana = PARAMS["ventana_horas"] * 3600
+    ini = [min(tiempos[i] for i in g) for g in grupos]
+    fin = [max(tiempos[i] for i in g) for g in grupos]
+    padre = list(range(len(grupos)))
+
+    def raiz(k):
+        while padre[k] != k:
+            padre[k] = padre[padre[k]]
+            k = padre[k]
+        return k
+    for k in range(len(grupos)):
+        if not relevante(grupos[k]):
+            continue
+        for j in np.argsort(-S[k])[:PARAMS["editor_vecinos"]]:
+            j = int(j)
+            if S[k, j] < PARAMS["editor_min"] or raiz(j) == raiz(k):
+                continue
+            if ini[k] - fin[j] > ventana or ini[j] - fin[k] > ventana:
+                continue
+            if editor.mismo_asunto([notas[i] for i in grupos[k]], [notas[i] for i in grupos[j]], tope):
+                padre[raiz(j)] = raiz(k)
+    unidos = defaultdict(list)
+    for k, g in enumerate(grupos):
+        unidos[raiz(k)].extend(g)
+    editor.guardar_cache()
+    print(f"editor: {editor.preguntas} preguntas, {editor.llamadas} al modelo", file=sys.stderr)
+    return list(unidos.values())
+
 
 
 def adjuntar_sueltas(grupos, tiempos, umbral):
@@ -622,8 +696,9 @@ def main(ahora=None):
         global _VECTORES_COMPLETOS
         _VECTORES = hstack([X * np.sqrt(1 - a), Xc * np.sqrt(a)]).tocsr()
         _VECTORES_COMPLETOS = X.tocsr()
-        global _DIARIOS
+        global _DIARIOS, _NOTAS_SEMANA
         _DIARIOS = [n["diario"] for n in semana]
+        _NOTAS_SEMANA = semana
         global _VECTORES_NOMBRES, _VECTORES_COMUN
         _VECTORES_COMUN = Xc.tocsr()
         vec_n = TfidfVectorizer(analyzer=tokens, sublinear_tf=True, min_df=1, max_df=0.25)
