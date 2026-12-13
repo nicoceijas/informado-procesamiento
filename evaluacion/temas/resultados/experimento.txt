@@ -1,9 +1,9 @@
-### editor v2 + componer (cohesión 0,12) {"editor": 1, "editor_componer": 1}
+### editor v3 «misma historia», similitud mínima 0,15, 3 vecinos {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3}
 {
  "casos": 38,
- "notas_bien_ubicadas_pct": 90.2,
- "composicion_ok_pct": 78.9,
- "asuntos_partidos": 8,
+ "notas_bien_ubicadas_pct": 92.8,
+ "composicion_ok_pct": 92.1,
+ "asuntos_partidos": 3,
  "vigencia_ok_pct": 100.0,
  "vigentes_ocultos": 0
 }
@@ -17,7 +17,7 @@ C✗ V· control-central-gimnasia: partido en 2, ajenas 0, sin tema 0, vigente F
 C✓ V· control-maximo-kirchner-pj: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Máximo Kirchner presidirá el Congreso del PJ bonaerense
 C✓ V· control-markle: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El padre de Meghan Markle, más complicado: un tribunal de EE.UU. lo acusó por la posesión de imágenes de abuso sexual infantil
 C✓ V· control-iran-grossi: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Fuerte condena del Gobierno a las amenazas de Irán contra Rafael Grossi
-C✗ V· control-brecha-cambiaria: partido en 2, ajenas 0, sin tema 0, vigente True (esperado None) · Dólar bajo presión: las causas detrás de la suba y las dudas sobre la estrategia del Gobierno para contenerla
+C✓ V· control-brecha-cambiaria: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · El MSCI Merval subió por tercera rueda gracias a las energéticas, aunque sin la referencia de Wall Street
 C✓ V· control-pelicot: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Editorial de hoy: Argenarnia
 C✓ V✓ papa-amenaza: partido en 1, ajenas 0, sin tema 1, vigente False (esperado False) · Procesaron al hombre acusado de llamar al 911 y amenazar con matar al Papa León XIV
 C✓ V· recesion-sin-francia: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · La actividad económica entró en "recesión técnica" luego de dos trimestres negativos
@@ -32,89 +32,29 @@ C✓ V✓ papa-cisjordania: partido en 1, ajenas 0, sin tema 0, vigente True (es
 C✓ V✓ papa-lefebvrianos: partido en 1, ajenas 0, sin tema 0, vigente False (esperado False) · León XIV cierra definitivamente la disputa con los lefebvrianos y confirma la excomunión de sus obispos, curas y diáconos
 C✓ V· control-armada-eeuu: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El Gobierno autorizó el despliegue de la Armada en Estados Unidos para ejercicios adiestramiento naval
 C✓ V· control-larreta-cfk: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Horacio Larreta dijo que se reuniría conversar con Cristina Kirchner: "No tendría problema"
-C✗ V· control-auh-diciembre: partido en 2, ajenas 0, sin tema 0, vigente False (esperado None) · ANSES oficializó lo montos de diciembre para jubilaciones y asignaciones
-C✗ V· control-menem-reelecto: partido en 2, ajenas 0, sin tema 0, vigente False (esperado None) · Menem fue reelecto en Diputados en medio de fuertes cruces por el reparto de cargos a aliados
+C✓ V· control-auh-diciembre: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Fernando Espinoza: "Hay que duplicar lo que cobra cada jubilada y jubilado"
+C✓ V· control-menem-reelecto: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Menem fue reelecto en Diputados en medio de fuertes cruces por el reparto de cargos a aliados
 C✓ V· control-camuzzi-vaca-muerta: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Camuzzi invertirá US$12 millones para llevar gas a los sets de fractura de Vaca Muerta
 C✓ V· control-vicuna-rigi: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · BHP y Lundin confirmaron una inversión de u$s8.700 millones para desarrollar el proyecto de cobre Vicuña en San Juan
 C✓ V· control-michael-caine: partido en 1, ajenas 0, sin tema 1, vigente False (esperado None) · Cómo Michael Caine se convirtió en el actor de cabecera de Christopher Nolan
 C✓ V· control-milei-medio-oriente: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Javier Milei reconoció que subestimó la duración de la guerra en Medio Oriente y atribuyó la recesión al conflicto
-C✗ V· control-final-river-central: partido en 2, ajenas 0, sin tema 0, vigente True (esperado None) · Fecha y horario confirmados para la final del Torneo Clausura entre River y Rosario Central
+C✓ V· control-final-river-central: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Yael Falcón Pérez será el árbitro de la final entre River y Rosario Central
 C✓ V· control-trump-cuba: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Trump habla de cambios políticos en Cuba "en los próximos dos años, quizás mucho antes"
 C✓ V· control-cia-cuba: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El director de la CIA reveló la advertencia que le hizo al gobierno cubano: “Podrían enfrentarse a una operación similar a la de Venezuela”
 C✓ V· control-monteoliva-racista: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Monteoliva echó a un funcionario por sus comentarios racistas y su “defensa” fue todavía más racista
 C✓ V· control-eriksen-retiro: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Christian Eriksen anunció su retiro del fútbol profesional a los 34 años
-C✗ V· control-ice-inmigrantes: partido en 2, ajenas 0, sin tema 0, vigente False (esperado None) · EE.UU.: demandan al ICE por “condiciones inhumanas” en un centro de detención de migrantes
+C✓ V· control-ice-inmigrantes: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Cientos de inmigrantes presos en Estados Unidos inician huelga de hambre
 C✗ V✓ bcra-carta-organica-redrado: partido en 5, ajenas 0, sin tema 1, vigente True (esperado True) · Martín Redrado, economista: “La reforma del Banco Central es la más importante que se hizo en la era Milei”
 
-[2026-11-24T18:00] editor: 14 preguntas, 3 al modelo
-[2026-11-25T12:00] editor: 20 preguntas, 3 al modelo
-[2026-11-25T20:00] editor: 18 preguntas, 0 al modelo
-[2026-11-26T18:00] editor: 35 preguntas, 10 al modelo
-[2026-11-27T12:00] editor: 33 preguntas, 8 al modelo
-[2026-11-27T18:00] editor: 42 preguntas, 4 al modelo
-[2026-11-28T12:00] editor: 37 preguntas, 5 al modelo
-[2026-12-01T18:00] editor: 41 preguntas, 5 al modelo
-[2026-12-03T12:00] editor: 26 preguntas, 6 al modelo
-[2026-12-05T18:00] editor: 21 preguntas, 7 al modelo
-[2026-12-09T18:00] editor: 13 preguntas, 4 al modelo
-[2026-12-11T18:00] editor: 22 preguntas, 15 al modelo
-### editor v2 + componer (cohesión 0,18) {"editor": 1, "editor_componer": 1, "editor_cohesion": 0.18}
-{
- "casos": 38,
- "notas_bien_ubicadas_pct": 90.6,
- "composicion_ok_pct": 78.9,
- "asuntos_partidos": 8,
- "vigencia_ok_pct": 100.0,
- "vigentes_ocultos": 0
-}
-C✗ V✓ santucho-homenaje-uba: partido en 3, ajenas 0, sin tema 4, vigente True (esperado True) · Stornelli denunció a las autoridades de la UBA por el homenaje a Santucho
-C✓ V✓ recesion-tecnica: partido en 1, ajenas 0, sin tema 1, vigente True (esperado True) · “Hay gente que está peor y gente que está mejor”: Caputo tuvo que salir a intentar explicar la recesión
-C✓ V✓ papa-cop31: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · León XIV ve preocupante el fracaso de la COP31 y reclamó mayor responsabilidad de los gobiernos frente a la crisis climática
-C✓ V✓ caballito-deck: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · La Ciudad sancionó a los policías responsables de remover el deck en Caballito y reconoció errores en el operativo
-C✓ V✓ caballito-trambus-sentido: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · Trambus en Caballito: cuáles son las calles que cambian de sentido desde hoy
-C✓ V· control-messi-balon-de-oro: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Los cuatro argentinos que Lionel Messi eligió en sus 11 votaciones del Balón de Oro y el Trofeo Kopa
-C✗ V· control-central-gimnasia: partido en 2, ajenas 0, sin tema 0, vigente False (esperado None) · Liga Profesional: Rosario Central batió a Gimnasia (M) y pasó a cuartos de final en los playoffs
-C✓ V· control-maximo-kirchner-pj: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Máximo Kirchner asumió la presidencia del Congreso del PJ bonaerense
-C✓ V· control-markle: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El padre de Meghan Markle, más complicado: un tribunal de EE.UU. lo acusó por la posesión de imágenes de abuso sexual infantil
-C✓ V· control-iran-grossi: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Fuerte condena del Gobierno a las amenazas de Irán contra Rafael Grossi
-C✗ V· control-brecha-cambiaria: partido en 2, ajenas 0, sin tema 0, vigente True (esperado None) · Dólar bajo presión: las causas detrás de la suba y las dudas sobre la estrategia del Gobierno para contenerla
-C✓ V· control-pelicot: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Editorial de hoy: Argenarnia
-C✓ V✓ papa-amenaza: partido en 1, ajenas 0, sin tema 1, vigente False (esperado False) · Procesaron al hombre acusado de llamar al 911 y amenazar con matar al Papa León XIV
-C✓ V· recesion-sin-francia: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · La actividad económica entró en "recesión técnica" luego de dos trimestres negativos
-C✓ V✓ papa-garcia-cuerva: partido en 1, ajenas 0, sin tema 0, vigente False (esperado False) · El papa León XIV nombró a García Cuerva en un nuevo cargo del Vaticano vinculado a la tarea pastoral en las cárceles
-C✓ V· control-belgrano-cargas: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Sáenz anunció fondos para los ramales C-14 y C-15, pero el acuerdo todavía debe concretarse
-C✓ V· control-mesa-politica-agenda: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Karina Milei reunió a la mesa política para ordenar la agenda legislativa
-C✓ V· control-lla-ucr-la-pampa: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El vocero Ravier impulsa un acuerdo electoral entre La Libertad Avanza y la UCR en La Pampa
-C✓ V· control-hotel-once: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · La Ciudad recuperó un hotel de ocho pisos en pleno Once, usurpado y subalquilado por los okupas
-C✓ V· control-atletas-franceses-chile: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Detuvieron a 14 atletas franceses en Chile por ingresar sin autorización al Gigante de Tarapacá para grabar una publicidad
-C✓ V· jubilaciones-docentes-sin-aguinaldo: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Las jubilaciones docentes subirán en diciembre entre 3% y 5,44% y los nuevos montos impactarán en el aguinaldo
-C✓ V✓ papa-cisjordania: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · Colonos israelíes incendiaron y vandalizaron dos iglesias en Cisjordania: León XIV los calificó de “racistas”
-C✓ V✓ papa-lefebvrianos: partido en 1, ajenas 0, sin tema 0, vigente False (esperado False) · León XIV cierra definitivamente la disputa con los lefebvrianos y confirma la excomunión de sus obispos, curas y diáconos
-C✓ V· control-armada-eeuu: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El Gobierno autorizó el despliegue de la Armada en Estados Unidos para ejercicios adiestramiento naval
-C✓ V· control-larreta-cfk: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Horacio Larreta dijo que se reuniría conversar con Cristina Kirchner: "No tendría problema"
-C✗ V· control-auh-diciembre: partido en 2, ajenas 0, sin tema 0, vigente False (esperado None) · ANSES oficializó lo montos de diciembre para jubilaciones y asignaciones
-C✗ V· control-menem-reelecto: partido en 2, ajenas 0, sin tema 0, vigente False (esperado None) · Menem fue reelecto en Diputados en medio de fuertes cruces por el reparto de cargos a aliados
-C✓ V· control-camuzzi-vaca-muerta: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Camuzzi invertirá US$12 millones para llevar gas a los sets de fractura de Vaca Muerta
-C✓ V· control-vicuna-rigi: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · BHP y Lundin confirmaron una inversión de u$s8.700 millones para desarrollar el proyecto de cobre Vicuña en San Juan
-C✓ V· control-michael-caine: partido en 1, ajenas 0, sin tema 1, vigente False (esperado None) · Cómo Michael Caine se convirtió en el actor de cabecera de Christopher Nolan
-C✓ V· control-milei-medio-oriente: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Javier Milei reconoció que subestimó la duración de la guerra en Medio Oriente y atribuyó la recesión al conflicto
-C✗ V· control-final-river-central: partido en 2, ajenas 0, sin tema 0, vigente True (esperado None) · Fecha y horario confirmados para la final del Torneo Clausura entre River y Rosario Central
-C✓ V· control-trump-cuba: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Trump habla de cambios políticos en Cuba "en los próximos dos años, quizás mucho antes"
-C✓ V· control-cia-cuba: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El director de la CIA reveló la advertencia que le hizo al gobierno cubano: “Podrían enfrentarse a una operación similar a la de Venezuela”
-C✓ V· control-monteoliva-racista: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Monteoliva echó a un funcionario por sus comentarios racistas y su “defensa” fue todavía más racista
-C✓ V· control-eriksen-retiro: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Christian Eriksen anunció su retiro del fútbol profesional a los 34 años
-C✗ V· control-ice-inmigrantes: partido en 2, ajenas 0, sin tema 0, vigente False (esperado None) · EE.UU.: demandan al ICE por “condiciones inhumanas” en un centro de detención de migrantes
-C✗ V✓ bcra-carta-organica-redrado: partido en 5, ajenas 0, sin tema 1, vigente True (esperado True) · Martín Redrado, economista: “La reforma del Banco Central es la más importante que se hizo en la era Milei”
-
-[2026-11-24T18:00] editor: 20 preguntas, 11 al modelo
-[2026-11-25T12:00] editor: 36 preguntas, 19 al modelo
-[2026-11-25T20:00] editor: 23 preguntas, 0 al modelo
-[2026-11-26T18:00] editor: 37 preguntas, 0 al modelo
-[2026-11-27T12:00] editor: 41 preguntas, 0 al modelo
-[2026-11-27T18:00] editor: 52 preguntas, 0 al modelo
-[2026-11-28T12:00] editor: 44 preguntas, 0 al modelo
-[2026-12-01T18:00] editor: 46 preguntas, 0 al modelo
-[2026-12-03T12:00] editor: 36 preguntas, 0 al modelo
-[2026-12-05T18:00] editor: 26 preguntas, 0 al modelo
-[2026-12-09T18:00] editor: 17 preguntas, 0 al modelo
+[2026-11-24T18:00] editor: 23 preguntas, 21 al modelo
+[2026-11-25T12:00] editor: 29 preguntas, 25 al modelo
+[2026-11-25T20:00] editor: 33 preguntas, 25 al modelo
+[2026-11-26T18:00] editor: 57 preguntas, 48 al modelo
+[2026-11-27T12:00] editor: 62 preguntas, 43 al modelo
+[2026-11-27T18:00] editor: 74 preguntas, 44 al modelo
+[2026-11-28T12:00] editor: 58 preguntas, 36 al modelo
+[2026-12-01T18:00] editor: 59 preguntas, 8 al modelo
+[2026-12-03T12:00] editor: 45 preguntas, 0 al modelo
+[2026-12-05T18:00] editor: 32 preguntas, 0 al modelo
+[2026-12-09T18:00] editor: 21 preguntas, 0 al modelo
 [2026-12-11T18:00] editor: 24 preguntas, 0 al modelo
