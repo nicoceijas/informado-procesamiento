@@ -5,30 +5,17 @@
    "params": {}
   },
   {
-   "nombre": "significado 0,5",
+   "nombre": "editor, similitud mínima 0,20, 2 vecinos",
    "params": {
-    "peso_significado": 0.5
+    "editor": 1
    }
   },
   {
-   "nombre": "significado 0,7",
+   "nombre": "editor, similitud mínima 0,15, 3 vecinos",
    "params": {
-    "peso_significado": 0.7
-   }
-  },
-  {
-   "nombre": "significado 0,5 umbral 0,12",
-   "params": {
-    "peso_significado": 0.5,
-    "umbral_promedio": 0.12
-   }
-  },
-  {
-   "nombre": "significado 0,7 e5",
-   "params": {
-    "peso_significado": 0.7,
-    "modelo_significado": "intfloat/multilingual-e5-small",
-    "base_significado": 0.75
+    "editor": 1,
+    "editor_min": 0.15,
+    "editor_vecinos": 3
    }
   }
  ]

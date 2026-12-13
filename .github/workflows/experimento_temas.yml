@@ -45,8 +45,10 @@ jobs:
       - name: Instalar
         run: |
           pip install -r requirements.txt
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install sentence-transformers
+          if grep -q peso_significado evaluacion/temas/experimento.json; then
+            pip install torch --index-url https://download.pytorch.org/whl/cpu
+            pip install sentence-transformers
+          fi
       - uses: actions/cache@v4
         with:
           path: |
@@ -55,7 +57,21 @@ jobs:
           key: significado-${{ github.run_id }}
           restore-keys: significado-
       - name: Correr las variantes
-        run: python evaluacion/temas/experimento.py recolector/datos/notas informado/config evaluacion/temas/resultados/experimento.txt 2>&1 | tee experimento.log
+        env:
+          # 13/12: el editor (agrupador/editor.py) usa el mismo modelo que el titulador. Tope total de
+          # preguntas por corrida, para no quitarle cupo al titulador de producción.
+          CF_CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_CLAVE: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          EDITOR_CACHE: ${{ github.workspace }}/evaluacion/temas/resultados/editor_cache.json
+          EDITOR_TOPE_TOTAL: "200"
+        run: |
+          python - <<'PY'
+          import json
+          d = json.load(open("evaluacion/temas/casos.json"))
+          json.dump(sorted({i for c in d["casos"] for i in c["notas"] + c.get("no_van", [])}), open("/tmp/solo.json", "w"))
+          PY
+          export EDITOR_SOLO_IDS=/tmp/solo.json
+          python evaluacion/temas/experimento.py recolector/datos/notas informado/config evaluacion/temas/resultados/experimento.txt 2>&1 | tee experimento.log
       - name: Guardar el resumen en la rama
         if: always()
         run: |
