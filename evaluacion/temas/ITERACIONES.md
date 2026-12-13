@@ -78,3 +78,22 @@ Las 5 fallas que quedan son de sentido, no de palabras:
 | Iteración 9 con «Hoy» de calendario | 820 | 54 | 229 | 221 |
 
 Con la unión por promedio, el agrupador arma casi el doble de temas y deja muchas más notas dentro de algún tema. Eso es lo buscado: antes, la cadena y la poda dejaban afuera muchas notas. Pero hay un efecto que los casos no medían: **«Hoy» pasa de 19 a 90 temas.** Como el titulador titula todo lo visible, incluido «Hoy», eso multiplicaría los títulos por día. **La iteración 9 no está lista para producción** hasta que haya un tope de lo que se titula y la evaluación mida también estos números generales.
+
+## Tercera serie (13/12): el editor, un modelo de lenguaje para los casos dudosos
+
+Las notas de la evaluación quedaron congeladas en `notas/` (del 20/11 al 12/12), porque el recolector borra las viejas y los casos se iban quedando sin notas. Con esas notas, la iteración 9 da lo mismo que antes. Las corridas con el modelo se hacen en GitHub Actions con la clave de Cloudflare que Nico cargó el 13/12, con un tope de preguntas por corrida.
+
+| # | Cambio | Notas bien | Composición bien | Partidos | Vigencia bien | Preguntas al modelo |
+|---|---|---|---|---|---|---|
+| 9 | Palabras (lo mejor hasta ahí) | 92,5 % | 33 de 38 | 4 | 100 % | — |
+| 11 | Editor v1: «¿mismo asunto?», con respuesta de 8 tokens | 87,3 % | 31 de 38 | 4 | 100 % | 200 |
+| 11b | Editor v2: razonamiento apagado, JSON con motivo, ejemplos; separa solo una nota internacional en un grupo nacional | 91,7 % | 33 de 38 | 5 | 100 % | 200 |
+| 12 | Además, el editor ordena por asunto los grupos mezclados (componer) | 90,6 % | 30 de 38 | 8 | 100 % | 100 |
+| 13 | Editor v3: «¿la misma historia?», con los ejemplos de Nico; sin componer | **92,8 %** | **35 de 38** | **3** | **100 %** | 250 (llegó al tope) |
+
+- **11.** La respuesta llegaba vacía, porque Gemma 4 gastaba los 8 tokens pensando, y las que llegaban decían todas «NO». Es el mismo problema que tuvo el titulador el 10/12.
+- **11b.** El editor ya juzga bien: separa a Francia de la recesión argentina y no mezcla el dólar con la recesión. Pero la mitad de los grupos que le llegan ya vienen mezclados, y es más estricto que las fichas.
+- **12.** Peor: el editor parte por hecho, no por historia. Separa la previa de Menem de su reelección y el horario de la final de su árbitro, y `PRODUCTO.md` dice lo contrario.
+- **13.** Con la pregunta «¿la misma historia?» y los ejemplos de Nico, se resuelven Francia, la brecha cambiaria, el ICE, el deck, la AUH y la final. Quedan Santucho (4 pedazos), Central-Gimnasia (2) y Redrado (5). El tope de 250 preguntas se agotó antes de llegar a los últimos casos, entre ellos Redrado.
+
+**Costo del editor.** Gemma 4 cuesta 0,10 dólares por millón de tokens de entrada y 0,30 por millón de salida. El cupo gratis es de 10.000 neuronas por día, a 0,011 dólares cada 1.000. Cada pregunta usa unos 1.500 tokens de entrada y 110 de salida, unas 17 neuronas. Una vuelta completa sin nada guardado haría unas 690 preguntas, alrededor de 12.000 neuronas, más que el cupo de un día. Después, con las respuestas guardadas, solo se pregunta por los grupos nuevos. Hay que medir cuántas son por vuelta antes de pensar en producción.
