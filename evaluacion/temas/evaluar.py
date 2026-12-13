@@ -11,10 +11,11 @@ entre los temas de Hoy» (`hoy.temas` de actual.json), que es lo más parecido q
 Objetivo (Nico, 11/12): 95 % de notas bien ubicadas, ningún asunto partido entre los 12 y ningún tema
 vigente oculto; 95 % de temas bien clasificados en vigencia.
 
-Uso: python evaluacion/temas/evaluar.py --notas RUTA_DEL_RECOLECTOR/datos/notas --config RUTA_DE_INFORMADO/config
+Uso: python evaluacion/temas/evaluar.py --config RUTA_DE_INFORMADO/config
          [--casos evaluacion/temas/casos.json] [--salida evaluacion/temas/resultados/AAAA-MM-DD.json]
 """
 import argparse
+import gzip
 import json
 import subprocess
 import sys
@@ -31,11 +32,14 @@ def correr(notas, config, ahora, tmp):
     hasta = datetime.fromisoformat(ahora)
     carpeta = Path(tmp) / "notas"
     carpeta.mkdir()
-    for f in sorted(Path(notas).glob("*.json")):
-        dia = {k: n for k, n in json.loads(f.read_text(encoding="utf-8")).items()
+    # 13/12: las notas de la evaluación están congeladas en evaluacion/temas/notas/ (.json.gz), porque el
+    # recolector borra las viejas y los casos se quedaban sin sus notas.
+    for f in sorted(Path(notas).glob("*.json*")):
+        crudo = gzip.decompress(f.read_bytes()) if f.suffix == ".gz" else f.read_bytes()
+        dia = {k: n for k, n in json.loads(crudo.decode("utf-8")).items()
                if datetime.fromisoformat(n["fecha"]) <= hasta}
         if dia:
-            (carpeta / f.name).write_text(json.dumps(dia, ensure_ascii=False), encoding="utf-8")
+            (carpeta / f.name.replace(".gz", "")).write_text(json.dumps(dia, ensure_ascii=False), encoding="utf-8")
     secciones, salida = Path(tmp) / "secciones.json", Path(tmp) / "salida"
     for args in (["-m", "clasificador", "--notas", str(carpeta), "--config", str(config), "--salida", str(secciones)],
                  ["-m", "agrupador", "--notas", str(carpeta), "--config", str(config), "--salida", str(salida),
@@ -95,7 +99,8 @@ def evaluar_caso(caso, actual, publicadas):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--notas", required=True)
+    ap.add_argument("--notas", default=str(Path(__file__).parent / "notas"),
+                    help="notas congeladas de la evaluación (por defecto, evaluacion/temas/notas)")
     ap.add_argument("--config", required=True)
     ap.add_argument("--casos", default=str(Path(__file__).parent / "casos.json"))
     ap.add_argument("--salida")

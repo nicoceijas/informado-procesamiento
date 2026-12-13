@@ -243,7 +243,9 @@ def editar(grupos, tiempos):
     for g in grupos:
         inter = [i for i in g if notas[i]["tema"] == "internacionales"]
         resto = [i for i in g if notas[i]["tema"] != "internacionales"]
-        minoria = inter if 0 < len(inter) < len(resto) else resto if 0 < len(resto) < len(inter) else []
+        # Solo una nota internacional en un grupo de notas nacionales (Francia en la recesión). Al
+        # revés partía temas internacionales que una nota nacional también cuenta (13/12).
+        minoria = inter if 0 < len(inter) < len(resto) else []
         if minoria and len(g) >= 3 and relevante(g):
             mayoria = [i for i in g if i not in minoria]
             fuera = [i for i in minoria

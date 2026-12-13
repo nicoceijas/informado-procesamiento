@@ -71,7 +71,7 @@ jobs:
           json.dump(sorted({i for c in d["casos"] for i in c["notas"] + c.get("no_van", [])}), open("/tmp/solo.json", "w"))
           PY
           export EDITOR_SOLO_IDS=/tmp/solo.json
-          python evaluacion/temas/experimento.py recolector/datos/notas informado/config evaluacion/temas/resultados/experimento.txt 2>&1 | tee experimento.log
+          python evaluacion/temas/experimento.py evaluacion/temas/notas informado/config evaluacion/temas/resultados/experimento.txt 2>&1 | tee experimento.log
       - name: Guardar el resumen en la rama
         if: always()
         run: |

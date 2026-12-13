@@ -18,11 +18,20 @@ from pathlib import Path
 
 URL = "https://api.cloudflare.com/client/v4/accounts/{cuenta}/ai/v1/chat/completions"
 MODELO = "@cf/google/gemma-4-26b-a4b-it"
-SISTEMA = ("Sos editor de un diario argentino. Decidís si dos grupos de notas cuentan el MISMO ASUNTO. "
-           "Mismo asunto: el mismo hecho o su desarrollo directo (antecedentes, repercusiones, la "
-           "continuación de la misma historia). NO es el mismo asunto si solo comparten un protagonista "
-           "(el Papa, Milei), un país, un tema general (la economía, el dólar) o una palabra. "
-           "Respondé solo SI o NO.")
+VERSION = "v2"   # 13/12: con razonamiento apagado, respuesta en JSON y ejemplos
+SISTEMA = """Sos editor de un diario argentino. Te paso dos grupos de notas y decidís si cuentan el MISMO ASUNTO.
+
+Es el mismo asunto cuando hablan del mismo hecho o de su desarrollo directo:
+- la previa y el resultado («Los árbitros de la final» y «River campeón»);
+- el hecho y sus repercusiones, críticas o derivaciones («Se sancionó la reforma del BCRA» y «Redrado: la reforma del BCRA es la más importante»);
+- distintas partes de la misma historia que sigue («Homenaje a Santucho en la UBA» y «La UBA suspendió el homenaje»).
+
+NO es el mismo asunto cuando solo comparten:
+- un protagonista con hechos distintos («El Papa condena ataques en Cisjordania» y «El Papa excomulga a obispos lefebvrianos»);
+- un país o un tema general («Francia entró en recesión» y «Argentina entró en recesión»; dos notas distintas sobre el dólar);
+- una palabra o un lugar.
+
+Respondé solo con un objeto JSON: {"mismo_asunto": true o false, "motivo": "una frase corta"}"""
 
 _cache = None
 llamadas = 0
@@ -64,14 +73,17 @@ def _preguntar_modelo(texto):
     cuenta, clave = os.environ.get("CF_CUENTA"), os.environ.get("CF_CLAVE")
     if not cuenta or not clave:
         return None
-    cuerpo = {"model": MODELO, "temperature": 0, "max_tokens": 8,
+    # Como en el titulador (10/12): Gemma 4 razona antes de responder; sin apagarlo, gasta el límite
+    # pensando y la respuesta llega vacía.
+    cuerpo = {"model": MODELO, "temperature": 0, "max_completion_tokens": 300,
+              "chat_template_kwargs": {"enable_thinking": False},
               "messages": [{"role": "system", "content": SISTEMA}, {"role": "user", "content": texto}]}
     req = urllib.request.Request(URL.format(cuenta=cuenta), data=json.dumps(cuerpo).encode(),
                                  headers={"Authorization": f"Bearer {clave}", "Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             resp = json.loads(r.read())
-        texto = resp["choices"][0]["message"]["content"].strip().upper()
+        texto = (resp["choices"][0]["message"].get("content") or "").strip()
         uso = resp.get("usage") or {}
         cache = _cargar_cache()
         cache["_tokens_entrada"] = cache.get("_tokens_entrada", 0) + uso.get("prompt_tokens", 0)
@@ -79,7 +91,13 @@ def _preguntar_modelo(texto):
     except Exception as e:
         print(f"editor: error del modelo: {e}", file=sys.stderr)
         return None
-    return texto.startswith("SI") or texto.startswith("SÍ")
+    i, j = texto.find("{"), texto.rfind("}")
+    try:
+        r = json.loads(texto[i:j + 1])
+        return bool(r["mismo_asunto"]), str(r.get("motivo", ""))[:200]
+    except Exception:
+        print(f"editor: respuesta sin JSON: {texto[:120]!r}", file=sys.stderr)
+        return None
 
 
 def mismo_asunto(notas_a, notas_b, maximo_llamadas):
@@ -87,10 +105,10 @@ def mismo_asunto(notas_a, notas_b, maximo_llamadas):
     global llamadas, preguntas
     preguntas += 1
     a, b = describir(notas_a), describir(notas_b)
-    clave = hashlib.sha1("\n||\n".join(sorted([a, b])).encode()).hexdigest()
+    clave = VERSION + ":" + hashlib.sha1("\n||\n".join(sorted([a, b])).encode()).hexdigest()
     cache = _cargar_cache()
     if clave in cache:
-        return cache[clave]
+        return cache[clave]["mismo_asunto"]
     # El tope vale para la corrida entera, aunque la evaluación lance un proceso por hora (13/12).
     total = cache.get("_llamadas", 0)
     if os.environ.get("EDITOR_SOLO_CONTAR") or total >= int(os.environ.get("EDITOR_TOPE_TOTAL", maximo_llamadas)):
@@ -98,6 +116,7 @@ def mismo_asunto(notas_a, notas_b, maximo_llamadas):
     llamadas += 1
     cache["_llamadas"] = total + 1
     r = _preguntar_modelo(f"Grupo A:\n{a}\n\nGrupo B:\n{b}\n\n¿Cuentan el mismo asunto?")
-    if r is not None:
-        cache[clave] = r
-    return r
+    if r is None:
+        return None
+    cache[clave] = {"mismo_asunto": r[0], "motivo": r[1], "a": a[:300], "b": b[:300]}
+    return r[0]
