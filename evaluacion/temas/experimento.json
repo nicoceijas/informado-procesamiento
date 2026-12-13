@@ -1,18 +1,11 @@
 {
  "variantes": [
   {
-   "nombre": "editor v2 + componer (cohesión 0,12)",
+   "nombre": "editor v3 «misma historia», similitud mínima 0,15, 3 vecinos",
    "params": {
     "editor": 1,
-    "editor_componer": 1
-   }
-  },
-  {
-   "nombre": "editor v2 + componer (cohesión 0,18)",
-   "params": {
-    "editor": 1,
-    "editor_componer": 1,
-    "editor_cohesion": 0.18
+    "editor_min": 0.15,
+    "editor_vecinos": 3
    }
   }
  ]

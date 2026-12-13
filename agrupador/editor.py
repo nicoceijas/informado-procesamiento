@@ -18,18 +18,18 @@ from pathlib import Path
 
 URL = "https://api.cloudflare.com/client/v4/accounts/{cuenta}/ai/v1/chat/completions"
 MODELO = "@cf/google/gemma-4-26b-a4b-it"
-VERSION = "v2"   # 13/12: con razonamiento apagado, respuesta en JSON y ejemplos
-SISTEMA = """Sos editor de un diario argentino. Te paso dos grupos de notas y decidís si cuentan el MISMO ASUNTO.
+VERSION = "v3"   # 13/12: «la misma historia» (criterio de Nico: un asunto incluye su desarrollo)
+SISTEMA = """Sos editor de un diario argentino. Te paso dos grupos de notas. Decidí si son parte de la MISMA HISTORIA: lo que un lector vería como un solo tema de conversación, que va cambiando con el tiempo.
 
-Es el mismo asunto cuando hablan del mismo hecho o de su desarrollo directo:
-- la previa y el resultado («Los árbitros de la final» y «River campeón»);
-- el hecho y sus repercusiones, críticas o derivaciones («Se sancionó la reforma del BCRA» y «Redrado: la reforma del BCRA es la más importante»);
-- distintas partes de la misma historia que sigue («Homenaje a Santucho en la UBA» y «La UBA suspendió el homenaje»).
+Son la misma historia (respondé true):
+- la previa y el resultado: «Quién arbitra la final» y «Horario de la final» y «River campeón»; «Menem busca la reelección» y «Menem fue reelecto»;
+- el hecho y sus repercusiones, críticas, análisis o derivaciones: «Se sancionó la reforma del BCRA» y «Redrado: la reforma del BCRA es la más importante»;
+- distintos episodios de un mismo conflicto: «Homenaje a Santucho en la UBA», «La UBA suspendió el homenaje» y «Denuncian a las autoridades de la UBA».
 
-NO es el mismo asunto cuando solo comparten:
-- un protagonista con hechos distintos («El Papa condena ataques en Cisjordania» y «El Papa excomulga a obispos lefebvrianos»);
-- un país o un tema general («Francia entró en recesión» y «Argentina entró en recesión»; dos notas distintas sobre el dólar);
-- una palabra o un lugar.
+NO son la misma historia (respondé false):
+- el mismo protagonista en historias distintas: «El Papa condena ataques en Cisjordania» y «El Papa excomulga a obispos lefebvrianos»;
+- el mismo tema general en países o casos distintos: «Francia entró en recesión» y «Argentina entró en recesión»;
+- notas que solo comparten un tema amplio (el dólar, la economía, el fútbol) o una palabra.
 
 Respondé solo con un objeto JSON: {"mismo_asunto": true o false, "motivo": "una frase corta"}"""
 
