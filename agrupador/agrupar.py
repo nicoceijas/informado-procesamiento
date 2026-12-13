@@ -78,6 +78,8 @@ PARAMS = {
     "editor_min": 0.20,            # similitud mínima entre centros para preguntar si dos grupos se unen
     "editor_vecinos": 2,           # cuántos grupos parecidos se consultan por grupo
     "editor_max_llamadas": 150,    # tope de preguntas nuevas al modelo por corrida
+    "editor_componer": 0,          # 1 = el editor ordena por asunto los grupos mezclados (iteración 12)
+    "editor_cohesion": 0.12,       # un grupo de 4 notas o más con similitud promedio menor se revisa
 }
 _VECTORES_NOMBRES = None
 _VECTORES_COMUN = None
@@ -256,6 +258,21 @@ def editar(grupos, tiempos):
                 continue
         nuevos.append(g)
     grupos = nuevos
+    # 1b. Componer (iteración 12): un grupo mezclado se ordena por asunto.
+    if PARAMS.get("editor_componer"):
+        nuevos = []
+        for g in grupos:
+            if len(g) >= 4 and relevante(g):
+                sub = _VECTORES[g]
+                M = (sub @ sub.T).toarray()
+                cohesion = (M.sum() - np.trace(M)) / (len(g) * (len(g) - 1))
+                if cohesion < PARAMS["editor_cohesion"]:
+                    partes = editor.componer([notas[i] for i in g], tope)
+                    if partes and len(partes) > 1:
+                        nuevos.extend([[g[k] for k in parte] for parte in partes])
+                        continue
+            nuevos.append(g)
+        grupos = nuevos
     # 2. Unir: pares de grupos parecidos dentro de la ventana.
     C = normalize(np.vstack([np.asarray(_VECTORES[g].mean(axis=0)) for g in grupos]))
     S = C @ C.T

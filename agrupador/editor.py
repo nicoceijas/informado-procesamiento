@@ -69,6 +69,29 @@ def describir(notas, maximo=4):
     return "\n".join(salida)
 
 
+def _llamar(sistema, texto, max_tokens):
+    """El texto de la respuesta del modelo, o None."""
+    cuenta, clave = os.environ.get("CF_CUENTA"), os.environ.get("CF_CLAVE")
+    if not cuenta or not clave:
+        return None
+    cuerpo = {"model": MODELO, "temperature": 0, "max_completion_tokens": max_tokens,
+              "chat_template_kwargs": {"enable_thinking": False},
+              "messages": [{"role": "system", "content": sistema}, {"role": "user", "content": texto}]}
+    req = urllib.request.Request(URL.format(cuenta=cuenta), data=json.dumps(cuerpo).encode(),
+                                 headers={"Authorization": f"Bearer {clave}", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=90) as r:
+            resp = json.loads(r.read())
+        uso = resp.get("usage") or {}
+        cache = _cargar_cache()
+        cache["_tokens_entrada"] = cache.get("_tokens_entrada", 0) + uso.get("prompt_tokens", 0)
+        cache["_tokens_salida"] = cache.get("_tokens_salida", 0) + uso.get("completion_tokens", 0)
+        return (resp["choices"][0]["message"].get("content") or "").strip()
+    except Exception as e:
+        print(f"editor: error del modelo: {e}", file=sys.stderr)
+        return None
+
+
 def _preguntar_modelo(texto):
     cuenta, clave = os.environ.get("CF_CUENTA"), os.environ.get("CF_CLAVE")
     if not cuenta or not clave:
@@ -120,3 +143,54 @@ def mismo_asunto(notas_a, notas_b, maximo_llamadas):
         return None
     cache[clave] = {"mismo_asunto": r[0], "motivo": r[1], "a": a[:300], "b": b[:300]}
     return r[0]
+
+
+SISTEMA_COMPOSICION = """Sos editor de un diario argentino. Un sistema automático juntó estas notas en un mismo tema, pero puede haber mezclado asuntos distintos. Ordenalas por ASUNTO.
+
+Es el mismo asunto cuando hablan del mismo hecho o de su desarrollo directo: la previa y el resultado, el hecho y sus repercusiones, críticas o derivaciones, distintas partes de la misma historia que sigue.
+NO es el mismo asunto cuando solo comparten un protagonista con hechos distintos, un país, un tema general (la economía, el dólar) o una palabra.
+
+Respondé solo con un objeto JSON: {"grupos": [[números de las notas del asunto principal], [números de otro asunto], ...]}. Cada número va en un solo grupo."""
+
+
+def componer(notas, maximo_llamadas, maximo_notas=15):
+    """Iteración 12 (13/12): el editor ordena por asunto las notas de un grupo mezclado.
+    Devuelve una lista de listas de posiciones (la primera, el asunto principal) o None."""
+    global llamadas, preguntas
+    preguntas += 1
+    elegidas = sorted(notas, key=lambda n: -n["_t"])[:maximo_notas]
+    lista = "\n".join(f"{k + 1}. {n['titulo']}" + (f" — {(n.get('bajada') or '')[:150]}" if n.get("bajada") else "")
+                      for k, n in enumerate(elegidas))
+    clave = VERSION + ":c:" + hashlib.sha1(lista.encode()).hexdigest()
+    cache = _cargar_cache()
+    if clave in cache:
+        r = cache[clave]["grupos"]
+    else:
+        total = cache.get("_llamadas", 0)
+        if os.environ.get("EDITOR_SOLO_CONTAR") or total >= int(os.environ.get("EDITOR_TOPE_TOTAL", maximo_llamadas)):
+            return None
+        llamadas += 1
+        cache["_llamadas"] = total + 1
+        texto = _llamar(SISTEMA_COMPOSICION, lista, 400)
+        if texto is None:
+            return None
+        try:
+            i, j = texto.find("{"), texto.rfind("}")
+            r = [[int(x) for x in g] for g in json.loads(texto[i:j + 1])["grupos"] if g]
+        except Exception:
+            print(f"editor: composición sin JSON: {texto[:120]!r}", file=sys.stderr)
+            return None
+        cache[clave] = {"grupos": r, "notas": lista[:1500]}
+    ids = {id(n): k for k, n in enumerate(notas)}
+    salida, vistos = [], set()
+    for g in r:
+        pos = [ids[id(elegidas[x - 1])] for x in g if 1 <= x <= len(elegidas) and x not in vistos]
+        vistos.update(g)
+        if pos:
+            salida.append(pos)
+    if not salida:
+        return None
+    # Las notas que no se le mostraron al modelo (más de `maximo_notas`) quedan en el asunto principal.
+    mostradas = {p for g in salida for p in g}
+    salida[0].extend(k for k in range(len(notas)) if k not in mostradas)
+    return salida

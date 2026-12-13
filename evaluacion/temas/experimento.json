@@ -1,13 +1,18 @@
 {
  "variantes": [
   {
-   "nombre": "palabras (iteración 9)",
-   "params": {}
+   "nombre": "editor v2 + componer (cohesión 0,12)",
+   "params": {
+    "editor": 1,
+    "editor_componer": 1
+   }
   },
   {
-   "nombre": "editor v2, similitud mínima 0,20, 2 vecinos",
+   "nombre": "editor v2 + componer (cohesión 0,18)",
    "params": {
-    "editor": 1
+    "editor": 1,
+    "editor_componer": 1,
+    "editor_cohesion": 0.18
    }
   }
  ]

@@ -63,7 +63,7 @@ jobs:
           CF_CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_CLAVE: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           EDITOR_CACHE: ${{ github.workspace }}/evaluacion/temas/resultados/editor_cache.json
-          EDITOR_TOPE_TOTAL: "200"
+          EDITOR_TOPE_TOTAL: "300"
         run: |
           python - <<'PY'
           import json
