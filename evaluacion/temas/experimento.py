@@ -14,4 +14,5 @@ for v in variantes:
                        capture_output=True, text=True, env=env)
     lineas.append(f"### {v['nombre']} {json.dumps(v['params'])}")
     lineas.append(r.stdout if r.returncode == 0 else "FALLÓ\n" + r.stderr[-3000:])
+    lineas += [l for l in r.stderr.splitlines() if "editor:" in l]
     salida.write_text("\n".join(lineas) + "\n", encoding="utf-8")
