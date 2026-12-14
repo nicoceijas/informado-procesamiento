@@ -52,6 +52,9 @@ def main():
     ap.add_argument("--raiz", default=str(RAIZ), help="código de procesamiento a medir")
     ap.add_argument("--tope-hoy", type=int, default=0,
                     help="propuesta: el titulador titula solo las primeras N historias de Hoy (0 = todas)")
+    ap.add_argument("--rehacer-min-notas", type=int, default=0,
+                    help="propuesta: un título se rehace solo si la historia sumó al menos N notas desde que se "
+                         "tituló (0 = con cualquier cambio de notas, como hoy)")
     ap.add_argument("--salida")
     a = ap.parse_args()
 
@@ -104,8 +107,14 @@ def main():
             actual["hoy"]["historias"] = actual["hoy"].get("historias", [])[:a.tope_hoy]
         # El titulador: misma regla que en producción; se supone que titula todo lo pendiente.
         vigentes, pendientes, historias = planear(actual, {"titulos": titulos})
+        if a.rehacer_min_notas:
+            # Un título que ya existe sigue valiendo mientras la historia no sume N notas.
+            pendientes = [h for h in pendientes if not vigentes.get(h)
+                          or historias[h]["n_notas"] - vigentes[h]["n_notas"] >= a.rehacer_min_notas]
+            for e in vigentes.values():
+                e.pop("desactualizado", None)
         for hid in pendientes:
-            vigentes[hid] = {"titulo": "x", "huella": huella(historias[hid])}
+            vigentes[hid] = {"titulo": "x", "huella": huella(historias[hid]), "n_notas": historias[hid]["n_notas"]}
         titulos = vigentes
         m = re.search(r"(\d+) preguntas, (\d+) nuevas", editor_linea)
         v = {
@@ -129,6 +138,7 @@ def main():
     resumen = {
         "desde": a.desde, "hasta": a.hasta, "vueltas": len(vueltas), "cada_minutos": a.cada,
         "params_extra": json.loads(os.environ.get("PARAMS_EXTRA") or "{}"), "tope_hoy": a.tope_hoy,
+        "rehacer_min_notas": a.rehacer_min_notas,
         "temas_prom": prom("temas"), "historias_prom": prom("historias"),
         "hoy_temas_prom": prom("hoy_temas"), "hoy_historias_prom": prom("hoy_historias"),
         "visibles_prom": prom("visibles"),

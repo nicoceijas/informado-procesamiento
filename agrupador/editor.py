@@ -50,6 +50,7 @@ _cache = None
 llamadas = 0
 preguntas = 0
 nuevas = 0     # preguntas que no estaban guardadas (14/12)
+CLAVE = "descripcion"   # «ancla»: la respuesta se guarda por el par de notas más viejas de cada grupo (14/12)
 
 
 def _ruta_cache():
@@ -154,6 +155,12 @@ def mismo_asunto(notas_a, notas_b, maximo_llamadas, centrales_a=None, centrales_
     preguntas += 1
     a, b = describir(notas_a, centrales=centrales_a), describir(notas_b, centrales=centrales_b)
     clave = VERSION + ":" + hashlib.sha1("\n||\n".join(sorted([a, b])).encode()).hexdigest()
+    if CLAVE == "ancla":
+        # 14/12: la respuesta vale para el par de grupos mientras no cambie su nota más vieja (su
+        # «ancla»), aunque sumen notas nuevas. Con la clave por descripción, cada nota nueva de un grupo
+        # rehace sus preguntas: casi 6.000 por día en producción.
+        anc = sorted(min(g, key=lambda n: (n["_t"], n["id"]))["id"] for g in (notas_a, notas_b))
+        clave = VERSION + ":ancla:" + "|".join(anc) + ("|1" if len(notas_a) == 1 or len(notas_b) == 1 else "")
     cache = _cargar_cache()
     if clave in cache:
         return cache[clave]["mismo_asunto"]

@@ -86,6 +86,7 @@ PARAMS = {
     "editor_chico": 3,             # notas máximas de un grupo «chico»
     "editor_min_nota": 0.15,       # similitud mínima entre una nota y el centro de un grupo para preguntar
     "editor_vecinos_nota": 1,      # cuántos grupos se consultan por nota
+    "editor_clave": "descripcion", # «ancla»: una respuesta vale mientras no cambie la nota más vieja de cada grupo
 }
 _VECTORES_NOMBRES = None
 _VECTORES_COMUN = None
@@ -247,6 +248,7 @@ def editar(grupos, tiempos):
         return solo is None or any(notas[i]["id"] in solo for i in g)
     tope = PARAMS["editor_max_llamadas"]
     editor.VERSION = PARAMS.get("editor_version", "v3")
+    editor.CLAVE = PARAMS.get("editor_clave", "descripcion")
     v4 = editor.VERSION != "v3"
 
     def centrales(g):
@@ -307,31 +309,31 @@ def editar(grupos, tiempos):
     por_nota = bool(PARAMS.get("editor_notas"))
     chico = PARAMS.get("editor_chico", 3)
 
-    def es_chico(k):
-        return por_nota and len(grupos[k]) <= chico
     for k in range(len(grupos)):
-        if not relevante(grupos[k]) or es_chico(k):
+        if not relevante(grupos[k]):
             continue
         for j in np.argsort(-S[k])[:PARAMS["editor_vecinos"]]:
             j = int(j)
-            if es_chico(j) or S[k, j] < PARAMS["editor_min"] or raiz(j) == raiz(k):
+            if S[k, j] < PARAMS["editor_min"] or raiz(j) == raiz(k):
                 continue
             if ini[k] - fin[j] > ventana or ini[j] - fin[k] > ventana:
                 continue
             if editor.mismo_asunto([notas[i] for i in grupos[k]], [notas[i] for i in grupos[j]], tope,
                                    centrales(grupos[k]), centrales(grupos[j])):
                 padre[raiz(j)] = raiz(k)
-    # 2b. Iteración 14: en los grupos chicos, cada nota se pregunta por separado contra el grupo más
-    # parecido. Así una nota de un asunto grande que quedó pegada a otra por una palabra («duras
-    # críticas», «conducción») se va a su historia, y la otra queda sola.
+    # 2b. Iteración 14: los grupos chicos que quedaron solos se revisan nota por nota contra los grupos
+    # grandes más parecidos. Así una nota de un asunto grande que quedó pegada a otra por una palabra
+    # («duras críticas», «conducción») se va a su historia, y la otra queda sola. Solo hacia grupos
+    # grandes: entre grupos chicos, las notas se cruzaban y quedaban grupos de un solo diario (14c).
     movidas = {}
     if por_nota:
+        miembros = Counter(raiz(k) for k in range(len(grupos)))
+        grande = np.array([len(g) > chico for g in grupos])
         for k in range(len(grupos)):
-            if not es_chico(k) or not relevante(grupos[k]):
+            if len(grupos[k]) > chico or miembros[raiz(k)] > 1 or not relevante(grupos[k]):
                 continue
             for i in grupos[k]:
-                s = C @ normalize(_VECTORES[i]).toarray().ravel()
-                s[k] = 0.0
+                s = np.where(grande, C @ normalize(_VECTORES[i]).toarray().ravel(), 0.0)
                 for j in np.argsort(-s)[:PARAMS["editor_vecinos_nota"]]:
                     j = int(j)
                     if s[j] < PARAMS["editor_min_nota"]:
