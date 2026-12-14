@@ -1,9 +1,9 @@
-### editor v3 «misma historia», similitud mínima 0,15, 3 vecinos {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3}
+### iteración 14a: editor v3 «misma historia», 0,15, 3 vecinos (segunda vuelta, tope 250) {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3}
 {
  "casos": 38,
  "notas_bien_ubicadas_pct": 92.8,
- "composicion_ok_pct": 92.1,
- "asuntos_partidos": 3,
+ "composicion_ok_pct": 89.5,
+ "asuntos_partidos": 4,
  "vigencia_ok_pct": 100.0,
  "vigentes_ocultos": 0
 }
@@ -37,24 +37,24 @@ C✓ V· control-menem-reelecto: partido en 1, ajenas 0, sin tema 0, vigente Fal
 C✓ V· control-camuzzi-vaca-muerta: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Camuzzi invertirá US$12 millones para llevar gas a los sets de fractura de Vaca Muerta
 C✓ V· control-vicuna-rigi: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · BHP y Lundin confirmaron una inversión de u$s8.700 millones para desarrollar el proyecto de cobre Vicuña en San Juan
 C✓ V· control-michael-caine: partido en 1, ajenas 0, sin tema 1, vigente False (esperado None) · Cómo Michael Caine se convirtió en el actor de cabecera de Christopher Nolan
-C✓ V· control-milei-medio-oriente: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Javier Milei reconoció que subestimó la duración de la guerra en Medio Oriente y atribuyó la recesión al conflicto
+C✓ V· control-milei-medio-oriente: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · “Estoy dispuesto a hacer autocrítica”: Milei reconoció un error económico y político
 C✓ V· control-final-river-central: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Yael Falcón Pérez será el árbitro de la final entre River y Rosario Central
 C✓ V· control-trump-cuba: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Trump habla de cambios políticos en Cuba "en los próximos dos años, quizás mucho antes"
 C✓ V· control-cia-cuba: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El director de la CIA reveló la advertencia que le hizo al gobierno cubano: “Podrían enfrentarse a una operación similar a la de Venezuela”
 C✓ V· control-monteoliva-racista: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Monteoliva echó a un funcionario por sus comentarios racistas y su “defensa” fue todavía más racista
 C✓ V· control-eriksen-retiro: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Christian Eriksen anunció su retiro del fútbol profesional a los 34 años
-C✓ V· control-ice-inmigrantes: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Cientos de inmigrantes presos en Estados Unidos inician huelga de hambre
-C✗ V✓ bcra-carta-organica-redrado: partido en 5, ajenas 0, sin tema 1, vigente True (esperado True) · Martín Redrado, economista: “La reforma del Banco Central es la más importante que se hizo en la era Milei”
+C✗ V· control-ice-inmigrantes: partido en 2, ajenas 0, sin tema 0, vigente False (esperado None) · EE.UU.: demandan al ICE por “condiciones inhumanas” en un centro de detención de migrantes
+C✗ V✓ bcra-carta-organica-redrado: partido en 4, ajenas 0, sin tema 1, vigente True (esperado True) · Video: el momento en que Milei descolgó un cartel del BCRA y festejó con sus funcionarios
 
-[2026-11-24T18:00] editor: 23 preguntas, 21 al modelo
-[2026-11-25T12:00] editor: 29 preguntas, 25 al modelo
-[2026-11-25T20:00] editor: 33 preguntas, 25 al modelo
-[2026-11-26T18:00] editor: 57 preguntas, 48 al modelo
-[2026-11-27T12:00] editor: 62 preguntas, 43 al modelo
-[2026-11-27T18:00] editor: 74 preguntas, 44 al modelo
-[2026-11-28T12:00] editor: 58 preguntas, 36 al modelo
-[2026-12-01T18:00] editor: 59 preguntas, 8 al modelo
-[2026-12-03T12:00] editor: 45 preguntas, 0 al modelo
-[2026-12-05T18:00] editor: 32 preguntas, 0 al modelo
-[2026-12-09T18:00] editor: 21 preguntas, 0 al modelo
-[2026-12-11T18:00] editor: 24 preguntas, 0 al modelo
+[2026-11-24T18:00] editor: 23 preguntas, 0 al modelo
+[2026-11-25T12:00] editor: 29 preguntas, 0 al modelo
+[2026-11-25T20:00] editor: 33 preguntas, 0 al modelo
+[2026-11-26T18:00] editor: 57 preguntas, 0 al modelo
+[2026-11-27T12:00] editor: 62 preguntas, 0 al modelo
+[2026-11-27T18:00] editor: 74 preguntas, 0 al modelo
+[2026-11-28T12:00] editor: 58 preguntas, 0 al modelo
+[2026-12-01T18:00] editor: 55 preguntas, 38 al modelo
+[2026-12-03T12:00] editor: 41 preguntas, 39 al modelo
+[2026-12-05T18:00] editor: 32 preguntas, 30 al modelo
+[2026-12-09T18:00] editor: 22 preguntas, 20 al modelo
+[2026-12-11T18:00] editor: 27 preguntas, 20 al modelo
