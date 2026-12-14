@@ -96,4 +96,63 @@ Las notas de la evaluación quedaron congeladas en `notas/` (del 20/11 al 12/12)
 - **12.** Peor: el editor parte por hecho, no por historia. Separa la previa de Menem de su reelección y el horario de la final de su árbitro, y `PRODUCTO.md` dice lo contrario.
 - **13.** Con la pregunta «¿la misma historia?» y los ejemplos de Nico, se resuelven Francia, la brecha cambiaria, el ICE, el deck, la AUH y la final. Quedan Santucho (4 pedazos), Central-Gimnasia (2) y Redrado (5). El tope de 250 preguntas se agotó antes de llegar a los últimos casos, entre ellos Redrado.
 
-**Costo del editor.** Gemma 4 cuesta 0,10 dólares por millón de tokens de entrada y 0,30 por millón de salida. El cupo gratis es de 10.000 neuronas por día, a 0,011 dólares cada 1.000. Cada pregunta usa unos 680 tokens de entrada y 50 de salida, unas 7,5 neuronas (medido en 550 preguntas). Una vuelta completa sin nada guardado haría unas 690 preguntas, alrededor de 5.200 neuronas, más o menos la mitad del cupo de un día. Después, con las respuestas guardadas, solo se pregunta por los grupos nuevos. Hay que medir cuántas son por vuelta antes de pensar en producción.
+**Costo del editor.** Gemma 4 cuesta 0,10 dólares por millón de tokens de entrada y 0,30 por millón de salida. El cupo gratis es de 10.000 neuronas por día, a 0,011 dólares cada 1.000. Cada pregunta usa unos 680 tokens de entrada y 50 de salida. ~~Unas 7,5 neuronas~~: **es un error, el costo real es de unas 18 o 19 neuronas por pregunta** (ver la cuarta serie). Una vuelta completa sin nada guardado haría unas 690 preguntas, alrededor de 5.200 neuronas, más o menos la mitad del cupo de un día. Después, con las respuestas guardadas, solo se pregunta por los grupos nuevos. Hay que medir cuántas son por vuelta antes de pensar en producción.
+
+## Cuarta serie (14/12): las preguntas que faltaban, el costo real y el control general
+
+### Los casos
+
+| # | Cambio | Notas bien | Composición bien | Partidos | Vigencia bien | Preguntas al modelo |
+|---|---|---|---|---|---|---|
+| 13 | Editor v3 (con el tope agotado antes de Redrado) | 92,8 % | 35 de 38 | 3 | 100 % | 250 |
+| 14a | Editor v3 con todas las preguntas respondidas | 92,8 % | 34 de 38 | 4 | 100 % | 147 más |
+| 14b | Editor v4: grupos mezclados, partidos distintos del mismo torneo, notas representativas del grupo | **93,2 %** | **35 de 38** | **3** | 100 % | 360 (faltaron 65) |
+| 14c | v4 + nota por nota en los grupos chicos | 90,6 % | 33 de 38 | 3 | 100 % | casi todas fallaron (cupo agotado) |
+| 14d | v4 + nota por nota, solo hacia grupos grandes (con las respuestas guardadas) | 93,2 % | 35 de 38 | 3 | 100 % | faltan unas 75 |
+
+- **14a.** El 35 de 38 de la iteración 13 era en parte suerte: el ICE estaba bien porque el editor no había llegado a preguntar. Con las respuestas, el editor dice «no» en el ICE y en Redrado.
+- **Por qué dice «no»** (`diagnostico.py`, que repite un caso con las respuestas guardadas):
+  - los grupos le llegan mezclados. La crítica de Página/12 a la Carta Orgánica quedó con «la dura crítica a Milito» por las palabras «dura crítica». «Quién fue Santucho», con «la demografía es el talón de Aquiles de las dictaduras». Las huelgas de hambre del ICE, con el centro clandestino Automotores Orletti. El modelo ve el grupo mezclado y rechaza la unión;
+  - el grupo de la Carta Orgánica se describía con sus 4 notas más nuevas, que eran del acto de Milei, y el modelo no le juntaba la declaración de Redrado;
+  - Central-Gimnasia: el editor juntó en un grupo de 78 notas los cuartos de final de varios partidos.
+- **14b.** La v4 le avisa al modelo que un grupo puede traer una nota suelta, le da el ejemplo de los partidos distintos y describe los grupos de más de 4 notas con sus 2 notas más representativas más las nuevas. Santucho pasa de 4 pedazos a 3. **Redrado no se pudo medir**: su hora (11/12) quedó sin respuestas porque se agotó el cupo.
+- **14c** no vale como medición: casi todas sus preguntas volvieron con error. Además mostró un problema: entre grupos chicos, las notas se cruzaban y quedaban grupos de un solo diario (Markle y la amenaza al Papa quedaron sin tema). **14d** lo corrige: una nota se mueve solo hacia un grupo grande.
+
+### El costo real
+
+El 14/12, a las 10:57, el titulador de producción recibió «you have used up your daily free allocation of 10,000 neurons» (error 4006) y no tituló hasta las 21:00. Ese día los experimentos respondieron 507 preguntas (410.000 tokens de entrada y 25.000 de salida) y el titulador hizo 37 títulos. **Cada pregunta cuesta unas 18 o 19 neuronas, no 7,5.** La conversión de precio a neuronas que se usó antes no es la que aplica Cloudflare. **Regla para los experimentos:** antes de cada corrida con el modelo, el tope se calcula con 19 neuronas por pregunta y con lo que queda del día (UTC), dejando lugar para el titulador.
+
+### Control general (`control_general.py`, workflow «Control general de temas»)
+
+Repite el 11/12 con una vuelta cada 30 minutos (49 vueltas), con los ids de la vuelta anterior y la regla del titulador de producción. No llama al modelo. Resultados en `resultados/control_general.json`.
+
+| Variante | Temas | Historias en Hoy | Historias visibles | Títulos por día |
+|---|---|---|---|---|
+| `main` | 423 | 49 | 67 | 258 (producción tituló 214 ese día) |
+| `main`, se titulan 12 de Hoy | 423 | 49 | 33 | 149 |
+| `main`, 12 de Hoy, se rehace con 5 notas nuevas | 423 | 49 | 33 | 50 |
+| Iteración 9 | 798 | 156 | 171 | **1.167** |
+| Iteración 9, 12 de Hoy | 798 | 156 | 33 | 477 |
+| Iteración 9, 12 de Hoy, se rehace con 5 notas nuevas | 798 | 156 | 33 | **144** |
+
+- **Los títulos se multiplican por dos razones.** Hoy entran a «Hoy» todas las historias con al menos una nota del día (156 en promedio), y el titulador titula todas. Además, como los temas de la iteración 9 tienen más notas, cambian más seguido, y cada cambio de notas rehace el título.
+- **Propuesta de tope (para Nico):** el titulador titula solo las 12 primeras historias de Hoy (lo que la app puede mostrar: 20 minutos = 12 temas), y un título se rehace cuando la historia suma 5 notas desde que se tituló. Con la iteración 9 serían 144 títulos por día, menos que los 258 de hoy. La regla de rehacer es una aproximación del paso 2 de las etapas («rehacer solo cuando cambia el hecho vigente»).
+
+**Preguntas del editor en producción** (iteración 9, sin restringir a los casos, contando preguntas sin llamar al modelo):
+
+| Clave de la respuesta guardada | Primera vuelta | Preguntas nuevas por día | Máximo en una vuelta | Neuronas por día (19 por pregunta) |
+|---|---|---|---|---|
+| Por descripción del grupo (v3) | 1.107 | 5.964 | 268 | ~113.000 |
+| Por «ancla» (nota más vieja de cada grupo, v4) | 1.111 | 4.005 | 204 | ~76.000 |
+
+**El editor, tal como está, no entra en el cupo gratis**: haría entre 7 y 11 veces el cupo de un día, sin contar el titulador. Cada vuelta del agrupador rearma los grupos, y cada grupo nuevo o cambiado vuelve a preguntar. Caminos posibles, todos para decidir con Nico porque tienen costo o cambian la tecnología:
+1. **Preguntar solo por lo que se ve**: los grupos de las historias visibles (unas 33) y sus vecinos. Es lo que hace la evaluación con los casos: entre 20 y 70 preguntas por vuelta completa.
+2. **Correr el editor menos seguido** (por ejemplo, cada 2 horas), y entre una vuelta y otra reusar sus uniones por continuidad de ids.
+3. **Un modelo más barato para el editor**, evaluado con los mismos casos.
+4. **Pasar a Workers Paid**: 0,011 dólares por cada 1.000 neuronas sobre el cupo. Con la clave por ancla serían unos 0,70 dólares por día (21 por mes), más los 5 del plan.
+
+### Qué aprendí
+
+- La medición de un experimento con modelo solo vale si llegaron todas las respuestas: una pregunta sin respuesta deja el grupo como lo armaron las palabras, y eso puede dar mejor o peor por casualidad.
+- El modelo juzga bien pares limpios, pero las palabras le entregan grupos mezclados. El límite está más en la calidad de los grupos que en el modelo.
+- La evaluación por casos no mide el costo ni la cantidad: el control general tiene que acompañar cada iteración.
