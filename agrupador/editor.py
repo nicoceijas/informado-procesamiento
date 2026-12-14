@@ -36,6 +36,7 @@ Respondé solo con un objeto JSON: {"mismo_asunto": true o false, "motivo": "una
 _cache = None
 llamadas = 0
 preguntas = 0
+nuevas = 0     # preguntas que no estaban guardadas (14/12)
 
 
 def _ruta_cache():
@@ -132,9 +133,17 @@ def mismo_asunto(notas_a, notas_b, maximo_llamadas):
     cache = _cargar_cache()
     if clave in cache:
         return cache[clave]["mismo_asunto"]
+    global nuevas
+    nuevas += 1
+    if os.environ.get("EDITOR_SOLO_CONTAR"):
+        # 14/12: para medir las vueltas incrementales, la pregunta queda anotada como hecha (sin
+        # respuesta: el grupo queda como lo armaron las palabras) y no se cuenta en la vuelta siguiente.
+        # Usar con una copia de EDITOR_CACHE.
+        cache[clave] = {"mismo_asunto": None, "contada": True}
+        return None
     # El tope vale para la corrida entera, aunque la evaluación lance un proceso por hora (13/12).
     total = cache.get("_llamadas", 0)
-    if os.environ.get("EDITOR_SOLO_CONTAR") or total >= int(os.environ.get("EDITOR_TOPE_TOTAL", maximo_llamadas)):
+    if total >= int(os.environ.get("EDITOR_TOPE_TOTAL", maximo_llamadas)):
         return None
     llamadas += 1
     cache["_llamadas"] = total + 1

@@ -302,7 +302,7 @@ def editar(grupos, tiempos):
     for k, g in enumerate(grupos):
         unidos[raiz(k)].extend(g)
     editor.guardar_cache()
-    print(f"editor: {editor.preguntas} preguntas, {editor.llamadas} al modelo", file=sys.stderr)
+    print(f"editor: {editor.preguntas} preguntas, {editor.nuevas} nuevas, {editor.llamadas} al modelo", file=sys.stderr)
     return list(unidos.values())
 
 

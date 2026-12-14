@@ -1,0 +1,87 @@
+name: Control general de temas
+
+# 14/12 (iteración 14): repite un día de producción con las notas congeladas y mide cuánto produce el
+# agrupador (temas, Hoy, historias visibles), cuántos títulos pediría el titulador y cuántas preguntas
+# nuevas haría el editor por vuelta. No llama a ningún modelo. Solo en la rama de trabajo.
+
+on:
+  push:
+    branches: [iteracion-temas]
+    paths: ["evaluacion/temas/control_general.json", ".github/workflows/control_temas.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: control-temas
+  cancel-in-progress: true
+
+jobs:
+  control:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer el código de main (para comparar)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: proc-main
+      - name: Traer la configuración de Informado
+        uses: actions/checkout@v4
+        with:
+          repository: nicoceijas/informado
+          path: informado
+          fetch-depth: 1
+          sparse-checkout: config
+      - name: Traer el titulador (su regla de qué se titula)
+        uses: actions/checkout@v4
+        with:
+          repository: nicoceijas/informado-titulos
+          path: titulos
+          fetch-depth: 1
+          sparse-checkout: titulador
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Correr las variantes (3 a la vez)
+        run: |
+          python - <<'PY'
+          import json, os, subprocess, sys
+          from concurrent.futures import ThreadPoolExecutor
+          c = json.load(open("evaluacion/temas/control_general.json"))
+          os.makedirs("/tmp/cg", exist_ok=True)
+          def correr(k_v):
+              k, v = k_v
+              env = dict(os.environ, PARAMS_EXTRA=json.dumps(v["params"]),
+                         EDITOR_CACHE=os.path.abspath("evaluacion/temas/resultados/editor_cache.json"))
+              raiz = "proc-main" if v["codigo"] == "main" else "."
+              r = subprocess.run([sys.executable, "evaluacion/temas/control_general.py", "--config", "informado/config",
+                                  "--titulador", "titulos", "--desde", c["desde"], "--hasta", c["hasta"],
+                                  "--raiz", raiz, "--tope-hoy", str(v.get("tope_hoy", 0)),
+                                  "--salida", f"/tmp/cg/{k}.json"], env=env, capture_output=True, text=True)
+              return k, v, r
+          salida = {"desde": c["desde"], "hasta": c["hasta"], "variantes": []}
+          with ThreadPoolExecutor(3) as ex:
+              for k, v, r in ex.map(correr, enumerate(c["variantes"])):
+                  if r.returncode != 0:
+                      salida["variantes"].append({"nombre": v["nombre"], "fallo": r.stderr[-3000:]})
+                      continue
+                  d = json.load(open(f"/tmp/cg/{k}.json"))
+                  salida["variantes"].append({"nombre": v["nombre"], **d})
+          json.dump(salida, open("evaluacion/temas/resultados/control_general.json", "w"), ensure_ascii=False, indent=1)
+          for v in salida["variantes"]:
+              print(v["nombre"], json.dumps(v.get("resumen") or v.get("fallo"), ensure_ascii=False))
+          PY
+      - name: Guardar el resultado en la rama
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evaluacion/temas/resultados/control_general.json || true
+          git commit -q -m "Control general de temas: resultados [skip ci]" || exit 0
+          git pull -q --rebase origin iteracion-temas
+          git push -q origin HEAD:iteracion-temas

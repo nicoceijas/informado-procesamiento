@@ -1,0 +1,11 @@
+{
+ "desde": "2026-12-11T00:00:00-03:00",
+ "hasta": "2026-12-12T00:00:00-03:00",
+ "variantes": [
+  {"nombre": "main", "codigo": "main", "params": {}, "tope_hoy": 0},
+  {"nombre": "main, titula 12 de Hoy", "codigo": "main", "params": {}, "tope_hoy": 12},
+  {"nombre": "iteración 9", "codigo": "rama", "params": {}, "tope_hoy": 0},
+  {"nombre": "iteración 9, titula 12 de Hoy", "codigo": "rama", "params": {}, "tope_hoy": 12},
+  {"nombre": "iteración 9 + editor v3 (cuenta preguntas)", "codigo": "rama", "params": {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3}, "tope_hoy": 12}
+ ]
+}
