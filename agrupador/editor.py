@@ -33,6 +33,19 @@ NO son la misma historia (respondé false):
 
 Respondé solo con un objeto JSON: {"mismo_asunto": true o false, "motivo": "una frase corta"}"""
 
+# 14/12 (iteración 14): los grupos los arma un sistema automático y a veces traen una nota que no
+# corresponde; con la v3 el modelo rechazaba la unión por esa nota (el ICE, Santucho). Además, dos
+# partidos distintos del mismo torneo no son la misma historia (el grupo de 78 notas de los cuartos).
+SISTEMA_V4 = SISTEMA.replace(
+    "- notas que solo comparten un tema amplio (el dólar, la economía, el fútbol) o una palabra.",
+    "- dos partidos distintos del mismo torneo: «River le ganó a Lanús» y «Central le ganó a Gimnasia»;\n"
+    "- notas que solo comparten un tema amplio (el dólar, la economía, el fútbol) o una palabra.").replace(
+    "Respondé solo con un objeto JSON:",
+    "Los grupos los armó un sistema automático y pueden traer alguna nota que no corresponde: juzgá por la "
+    "historia principal de cada grupo, no por una nota suelta. Si un grupo es una sola nota, decidí si esa "
+    "nota es parte de la historia del otro grupo.\n\nRespondé solo con un objeto JSON:")
+SISTEMAS = {"v3": SISTEMA, "v4": SISTEMA_V4}
+
 _cache = None
 llamadas = 0
 preguntas = 0
@@ -56,9 +69,20 @@ def guardar_cache():
         _ruta_cache().write_text(json.dumps(_cache, ensure_ascii=False), encoding="utf-8")
 
 
-def describir(notas, maximo=4):
-    """Hasta `maximo` notas, de diarios distintos y de las más nuevas."""
+def describir(notas, maximo=4, centrales=None):
+    """Hasta `maximo` notas, de diarios distintos y de las más nuevas.
+
+    v4 (14/12): con `centrales`, primero las notas más representativas del grupo (las más parecidas a
+    su centro) y después las más nuevas. Con solo las nuevas, el grupo de la Carta Orgánica se veía como
+    «el acto de Milei en el BCRA» y el modelo no le juntaba la declaración de Redrado."""
     vistas, salida = set(), []
+    if centrales:
+        maximo += 1
+        for n in centrales:
+            vistas.add(n["diario"])
+            bajada = (n.get("bajada") or "")[:180]
+            salida.append(f"- {n['titulo']}" + (f" — {bajada}" if bajada else ""))
+        notas = [n for n in notas if n not in centrales]
     for n in sorted(notas, key=lambda n: -n["_t"]):
         if n["diario"] in vistas and len(vistas) < len({m["diario"] for m in notas}):
             continue
@@ -101,7 +125,7 @@ def _preguntar_modelo(texto):
     # pensando y la respuesta llega vacía.
     cuerpo = {"model": MODELO, "temperature": 0, "max_completion_tokens": 300,
               "chat_template_kwargs": {"enable_thinking": False},
-              "messages": [{"role": "system", "content": SISTEMA}, {"role": "user", "content": texto}]}
+              "messages": [{"role": "system", "content": SISTEMAS[VERSION]}, {"role": "user", "content": texto}]}
     req = urllib.request.Request(URL.format(cuenta=cuenta), data=json.dumps(cuerpo).encode(),
                                  headers={"Authorization": f"Bearer {clave}", "Content-Type": "application/json"})
     try:
@@ -124,11 +148,11 @@ def _preguntar_modelo(texto):
         return None
 
 
-def mismo_asunto(notas_a, notas_b, maximo_llamadas):
+def mismo_asunto(notas_a, notas_b, maximo_llamadas, centrales_a=None, centrales_b=None):
     """True, False o None (sin respuesta: se deja como estaba)."""
     global llamadas, preguntas
     preguntas += 1
-    a, b = describir(notas_a), describir(notas_b)
+    a, b = describir(notas_a, centrales=centrales_a), describir(notas_b, centrales=centrales_b)
     clave = VERSION + ":" + hashlib.sha1("\n||\n".join(sorted([a, b])).encode()).hexdigest()
     cache = _cargar_cache()
     if clave in cache:

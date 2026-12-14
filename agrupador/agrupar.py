@@ -80,6 +80,12 @@ PARAMS = {
     "editor_max_llamadas": 150,    # tope de preguntas nuevas al modelo por corrida
     "editor_componer": 0,          # 1 = el editor ordena por asunto los grupos mezclados (iteración 12)
     "editor_cohesion": 0.12,       # un grupo de 4 notas o más con similitud promedio menor se revisa
+    # Iteración 14 (14/12): versión de las instrucciones del editor y revisión nota por nota.
+    "editor_version": "v3",        # «v4»: grupos mezclados, partidos distintos y notas representativas
+    "editor_notas": 0,             # 1 = los grupos chicos se revisan nota por nota (cada nota va a su historia)
+    "editor_chico": 3,             # notas máximas de un grupo «chico»
+    "editor_min_nota": 0.15,       # similitud mínima entre una nota y el centro de un grupo para preguntar
+    "editor_vecinos_nota": 1,      # cuántos grupos se consultan por nota
 }
 _VECTORES_NOMBRES = None
 _VECTORES_COMUN = None
@@ -240,6 +246,17 @@ def editar(grupos, tiempos):
     def relevante(g):
         return solo is None or any(notas[i]["id"] in solo for i in g)
     tope = PARAMS["editor_max_llamadas"]
+    editor.VERSION = PARAMS.get("editor_version", "v3")
+    v4 = editor.VERSION != "v3"
+
+    def centrales(g):
+        """v4: las 2 notas más parecidas al centro del grupo (solo en grupos de más de 4 notas)."""
+        if not v4 or len(g) <= 4:
+            return None
+        sub = normalize(_VECTORES[g])
+        c = normalize(np.asarray(sub.mean(axis=0)))[0]
+        orden = np.argsort(-(sub @ c), kind="stable")[:2]
+        return [notas[g[int(k)]] for k in orden]
     # 1. Separar: una nota internacional en un grupo mayormente nacional (o al revés).
     nuevos = []
     for g in grupos:
@@ -287,20 +304,49 @@ def editar(grupos, tiempos):
             padre[k] = padre[padre[k]]
             k = padre[k]
         return k
+    por_nota = bool(PARAMS.get("editor_notas"))
+    chico = PARAMS.get("editor_chico", 3)
+
+    def es_chico(k):
+        return por_nota and len(grupos[k]) <= chico
     for k in range(len(grupos)):
-        if not relevante(grupos[k]):
+        if not relevante(grupos[k]) or es_chico(k):
             continue
         for j in np.argsort(-S[k])[:PARAMS["editor_vecinos"]]:
             j = int(j)
-            if S[k, j] < PARAMS["editor_min"] or raiz(j) == raiz(k):
+            if es_chico(j) or S[k, j] < PARAMS["editor_min"] or raiz(j) == raiz(k):
                 continue
             if ini[k] - fin[j] > ventana or ini[j] - fin[k] > ventana:
                 continue
-            if editor.mismo_asunto([notas[i] for i in grupos[k]], [notas[i] for i in grupos[j]], tope):
+            if editor.mismo_asunto([notas[i] for i in grupos[k]], [notas[i] for i in grupos[j]], tope,
+                                   centrales(grupos[k]), centrales(grupos[j])):
                 padre[raiz(j)] = raiz(k)
+    # 2b. Iteración 14: en los grupos chicos, cada nota se pregunta por separado contra el grupo más
+    # parecido. Así una nota de un asunto grande que quedó pegada a otra por una palabra («duras
+    # críticas», «conducción») se va a su historia, y la otra queda sola.
+    movidas = {}
+    if por_nota:
+        for k in range(len(grupos)):
+            if not es_chico(k) or not relevante(grupos[k]):
+                continue
+            for i in grupos[k]:
+                s = C @ normalize(_VECTORES[i]).toarray().ravel()
+                s[k] = 0.0
+                for j in np.argsort(-s)[:PARAMS["editor_vecinos_nota"]]:
+                    j = int(j)
+                    if s[j] < PARAMS["editor_min_nota"]:
+                        break
+                    if tiempos[i] < ini[j] - ventana or tiempos[i] > fin[j] + ventana:
+                        continue
+                    if editor.mismo_asunto([notas[i]], [notas[x] for x in grupos[j]], tope,
+                                           None, centrales(grupos[j])):
+                        movidas[i] = j
+                        break
     unidos = defaultdict(list)
     for k, g in enumerate(grupos):
-        unidos[raiz(k)].extend(g)
+        unidos[raiz(k)].extend(i for i in g if i not in movidas)
+    for i, j in movidas.items():
+        unidos[raiz(j)].append(i)
     editor.guardar_cache()
     print(f"editor: {editor.preguntas} preguntas, {editor.nuevas} nuevas, {editor.llamadas} al modelo", file=sys.stderr)
     return list(unidos.values())

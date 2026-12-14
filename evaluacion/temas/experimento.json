@@ -1,11 +1,22 @@
 {
  "variantes": [
   {
-   "nombre": "iteración 14a: editor v3 «misma historia», 0,15, 3 vecinos (segunda vuelta, tope 250)",
+   "nombre": "14b: editor v4 (grupos mezclados, partidos distintos, notas representativas)",
    "params": {
     "editor": 1,
     "editor_min": 0.15,
-    "editor_vecinos": 3
+    "editor_vecinos": 3,
+    "editor_version": "v4"
+   }
+  },
+  {
+   "nombre": "14c: editor v4 + nota por nota en los grupos chicos (hasta 3 notas)",
+   "params": {
+    "editor": 1,
+    "editor_min": 0.15,
+    "editor_vecinos": 3,
+    "editor_version": "v4",
+    "editor_notas": 1
    }
   }
  ]
