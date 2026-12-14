@@ -1,7 +1,7 @@
 {
  "variantes": [
   {
-   "nombre": "editor v3 «misma historia», similitud mínima 0,15, 3 vecinos",
+   "nombre": "iteración 14a: editor v3 «misma historia», 0,15, 3 vecinos (segunda vuelta, tope 250)",
    "params": {
     "editor": 1,
     "editor_min": 0.15,
