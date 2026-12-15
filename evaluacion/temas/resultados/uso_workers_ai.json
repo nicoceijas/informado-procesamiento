@@ -971,25 +971,25 @@
    }
   },
   {
-   "count": 30,
+   "count": 90,
    "dimensions": {
     "datetimeHour": "2026-12-15T16:00:00Z",
     "modelId": "@cf/google/gemma-4-26b-a4b-it"
    },
    "sum": {
     "totalAudioSeconds": 0,
-    "totalCostMetricValue1": 26762,
-    "totalCostMetricValue2": 1855,
+    "totalCostMetricValue1": 124576,
+    "totalCostMetricValue2": 43458,
     "totalInferenceSteps": 0,
-    "totalInferenceTimeMs": 71238,
+    "totalInferenceTimeMs": 1520087,
     "totalInputLength": 0,
-    "totalInputTokens": 26762,
-    "totalNeurons": 288.06362295150757,
-    "totalOutputTokens": 1855,
+    "totalInputTokens": 124576,
+    "totalNeurons": 2311.9090609550476,
+    "totalOutputTokens": 43458,
     "totalProcessedPixels": 0,
     "totalProcessedTiles": 0,
-    "totalRequestBytesIn": 104232,
-    "totalRequestBytesOut": 26467,
+    "totalRequestBytesIn": 489561,
+    "totalRequestBytesOut": 185906,
     "totalTiles": 0
    }
   }
