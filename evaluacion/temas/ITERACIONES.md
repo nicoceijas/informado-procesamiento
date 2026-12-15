@@ -182,3 +182,23 @@ Repite el 11/12 con una vuelta cada 30 minutos (49 vueltas), con los ids de la v
 Con vueltas cada 10 minutos, la regla de hoy titularía 662 veces por día. Con «30 % de notas nuevas» serían 149, menos que los 258 que hace hoy `main` con vueltas cada 30 minutos. Esta regla se adapta al tamaño de la historia, que era la objeción de Nico a «5 notas».
 
 **El editor solo sobre lo visible, cada hora y en lotes de 10:** 24 vueltas por día, 1.694 decisiones y 192 pedidos (entre 1 y 18 por vuelta). Con Gemma, en lotes, cada decisión costaría unas 8 neuronas (estimación: comparten las instrucciones). Serían unas 13.500 neuronas por día, más que todo el cupo gratis, sin contar el titulador. **Así no entra.** Para que entre hay que bajar la demanda unas 4 veces: correrlo cada 3 o 4 horas, guardar las respuestas por «ancla» y no por descripción, y consultar 2 vecinos en lugar de 3. Eso se mide con el control general antes de gastar cupo.
+
+## Corrección del 15/12: el costo por pregunta
+
+**Una pregunta del editor cuesta unas 9,6 neuronas, no 19.** Cada respuesta de Cloudflare informa las neuronas que gastó (`usage.neurons`). En los 150 títulos de la evaluación del titulador la fórmula da exacta:
+- 9,09 neuronas por cada 1.000 tokens de entrada;
+- 4,55 por cada 1.000 tokens de entrada que ya estaban en la caché de Cloudflare;
+- 27,27 por cada 1.000 tokens de salida.
+
+El 19 de la cuarta serie salía de dividir el cupo agotado el 14/12 por las preguntas del editor. Pero los experimentos de ese día explican unas 4.400 neuronas y los títulos unas 500, y falta saber qué gastó el resto. Desde el 15/12 el editor guarda las neuronas informadas en `editor_cache.json` (`_neuronas`).
+
+**Qué pesa en cada pregunta del editor** (v4, unos 900 tokens de entrada y 52 de salida, 9,6 neuronas):
+
+| Parte | Tokens | Peso |
+|---|---|---|
+| Instrucciones con los ejemplos | ~415 | 43 % |
+| Bajadas de las notas (hasta 180 caracteres cada una) | ~270 | 28 % |
+| Títulos de las notas (hasta 4 o 5 por grupo) | ~190 | 20 % |
+| Respuesta en JSON con el motivo | ~52 de salida | 10 % |
+
+Con el formato de hoy, el editor sobre lo visible, cada hora y en lotes, gastaría unas 10.000 neuronas por día. Con un pedido corto bajaría a unas 2 neuronas por decisión: 2 o 3 títulos por grupo, sin bajadas, las instrucciones una vez por lote y una letra de respuesta. Hay que medir si decide igual de bien.
