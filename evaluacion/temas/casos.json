@@ -677,19 +677,36 @@
    "revisado_por_nico": false
   },
   {
-   "id": "control-ice-inmigrantes",
    "ahora": "2026-12-09T18:00:00-03:00",
-   "asunto": "Huelgas de hambre y demandas contra el ICE",
+   "vigente": null,
+   "id": "control-ice-demanda",
+   "asunto": "Nueva York demanda al ICE por un centro de detención de mujeres",
    "notas": [
     "8df37787e3e6",
+    "bbc50263077d"
+   ],
+   "no_van": [
     "c8d4035320e3",
-    "bbc50263077d",
     "2100fe36c2bc"
    ],
-   "no_van": [],
+   "origen": "Control (12/12), separado el 15/12. Nico, 15/12: la huelga de hambre no es una protesta contra el centro de detención de la demanda, así que son dos historias distintas.",
+   "revisado_por_nico": true
+  },
+  {
+   "ahora": "2026-12-09T18:00:00-03:00",
    "vigente": null,
-   "origen": "Control (12/12): tema elegido al azar que el agrupador de hoy arma bien. Sirve para que los cambios no rompan lo que anda",
-   "revisado_por_nico": false
+   "id": "control-ice-huelga",
+   "asunto": "Huelga de hambre de inmigrantes presos en Estados Unidos",
+   "notas": [
+    "c8d4035320e3",
+    "2100fe36c2bc"
+   ],
+   "no_van": [
+    "8df37787e3e6",
+    "bbc50263077d"
+   ],
+   "origen": "Control (12/12), separado el 15/12. Nico, 15/12: la huelga de hambre no es una protesta contra el centro de detención de la demanda, así que son dos historias distintas.",
+   "revisado_por_nico": true
   },
   {
    "id": "jubilaciones-docentes-sin-aguinaldo",
