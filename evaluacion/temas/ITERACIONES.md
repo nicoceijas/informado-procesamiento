@@ -235,6 +235,7 @@ Propuestas de `claude/investigacion-agrupador-resultados.md` (proyecto de Claude
 | 17a | Identidad fija: cada nota entra una sola vez, sin juez | 83,3 % | 21 de 39 | 16 | 100 % | 0 |
 | 17b | 17a con rearmado nocturno de la semana (hereda los números) | 87,4 % | 29 de 39 | 7 | 100 % | 0 |
 | 17c | 17b sin la unión por nombres entre historias | 85,5 % | 29 de 39 | 7 | 100 % | 0 |
+| 17e | 17b con notas transitorias: las de las últimas 4 horas se reagrupan entre sí en cada vuelta y entran en bloque (patente de Yahoo) | 89,2 % | 31 de 39 | 5 | 90 % | 0 |
 | 17d | Reubicar notas (centro propio contra centros vecinos, margen 0,05), sin editor | 92,2 % | 33 de 39 | 3 | 90 % | 1 |
 | **18a-0** | **Partidos por ficha, sin editor** | 91,4 % | 33 de 39 | 3 | 100 % | 0 |
 | 18b-0 | Partidos por ficha + reubicar, sin editor | 92,9 % | 34 de 39 | 2 | 90 % | 1 |

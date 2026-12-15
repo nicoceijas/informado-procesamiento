@@ -174,8 +174,66 @@ class Simulador:
         return r
 
     # --- una vuelta -------------------------------------------------------------------------------
+    def vuelta_transitorias(self, t, nuevas):
+        """Variante con notas transitorias (patente de Yahoo): las notas de las últimas `transitorias` horas se
+        vuelven a agrupar entre sí en cada vuelta (unión por promedio), y cada grupo entra en bloque a la
+        historia fija más parecida (promedio ≥ umbral) o abre una. Pasado ese plazo, la nota queda fija."""
+        from scipy.cluster.hierarchy import fcluster, linkage
+        from scipy.spatial.distance import squareform
+        P, a = self.P, self.a
+        limite = t - a.transitorias * 3600
+        trans = [n for n in self.recientes if n["_t"] >= limite]
+        previa = {n["id"]: self.de(n["id"]) for n in trans if n["id"] in self.historia}
+        for n in trans:
+            self.historia.pop(n["id"], None)
+        por = self.activas(t)
+        ids, C, tam = self.sumas(por)
+        idx = {h: k for k, h in enumerate(ids)}
+        V = self.M[0][[self.pos[n["id"]] for n in trans]]
+        if len(trans) >= 2:
+            sim = (V @ V.T).toarray()
+            dist = 1.0 - np.clip(sim, 0.0, 1.0)
+            np.fill_diagonal(dist, 0.0)
+            et = fcluster(linkage(squareform(dist, checks=False), method="average"),
+                          t=1.0 - P["umbral_promedio"], criterion="distance")
+        else:
+            et = np.ones(len(trans), dtype=int)
+        grupos = defaultdict(list)
+        for k, e in enumerate(et):
+            grupos[e].append(k)
+        tocadas = set()
+        for g in grupos.values():
+            Sg = V[g].sum(axis=0)
+            mejor, s = None, 0.0
+            if C is not None and len(ids):
+                raw = np.asarray(C @ np.asarray(Sg).ravel()).ravel() / (tam * len(g))
+                k = int(raw.argmax())
+                mejor, s = ids[k], float(raw[k])
+            decision = "entra" if mejor is not None and s >= a.alto else ("nueva" if mejor is None or s < a.bajo else "gris")
+            self.cuenta["grupos_" + decision] += 1
+            if decision == "gris":
+                decision = "entra" if s >= P["umbral_promedio"] else "nueva"
+            if decision == "entra":
+                h = mejor
+            else:
+                # el grupo conserva el número que ya tenía la mayoría de sus notas (si era transitorio)
+                viejos = Counter(previa.get(trans[k]["id"]) for k in g if previa.get(trans[k]["id"]))
+                h = next((x for x, _ in viejos.most_common() if x not in idx and x not in tocadas), None) or self.nueva()
+            for k in g:
+                self.historia[trans[k]["id"]] = h
+            tocadas.add(h)
+            for k in g:
+                if trans[k] in nuevas:
+                    self.cuenta["notas"] += 1
+                    self.decisiones.append({"t": int(t), "nota": trans[k]["id"], "historia": mejor,
+                                            "sim": round(s, 4), "decision": decision, "grupo": len(g)})
+        if tocadas:
+            self.unir(t, tocadas)
+
     def vuelta(self, t, nuevas):
         a = self.a
+        if a.transitorias:
+            return self.vuelta_transitorias(t, nuevas)
         por = self.activas(t)
         ids, C, tam = self.sumas(por)
         idx = {h: k for k, h in enumerate(ids)}
@@ -374,6 +432,7 @@ def main():
     ap.add_argument("--juez", default="cuenta", choices=["no", "cuenta", "modelo"])
     ap.add_argument("--nocturno", action="store_true")
     ap.add_argument("--solo")
+    ap.add_argument("--transitorias", type=float, default=0, help="horas en que una nota se sigue reagrupando")
     ap.add_argument("--sin-nombres", action="store_true", help="sin la unión por nombres y asunto entre historias")
     a = ap.parse_args()
     Path(a.salida).mkdir(parents=True, exist_ok=True)
