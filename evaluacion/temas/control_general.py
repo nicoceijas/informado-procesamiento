@@ -55,6 +55,14 @@ def main():
     ap.add_argument("--rehacer-min-notas", type=int, default=0,
                     help="propuesta: un título se rehace solo si la historia sumó al menos N notas desde que se "
                          "tituló (0 = con cualquier cambio de notas, como hoy)")
+    ap.add_argument("--rehacer-regla", default="notas", choices=["notas", "representativa", "proporcion"],
+                    help="14/12: notas = con N notas nuevas (--rehacer-min-notas); representativa = cuando cambia la "
+                         "nota que el agrupador elige como «lo que cuenta ahora» en el tema principal; proporcion = "
+                         "cuando las notas nuevas son al menos --rehacer-proporcion de las que tenía")
+    ap.add_argument("--rehacer-proporcion", type=float, default=0.3)
+    ap.add_argument("--editor-cada", type=int, default=0,
+                    help="14/12: el editor corre solo en las vueltas múltiplo de N minutos, y solo sobre las notas de "
+                         "las historias visibles de la vuelta anterior (0 = en todas las vueltas, sin restringir)")
     ap.add_argument("--salida")
     a = ap.parse_args()
 
@@ -76,9 +84,16 @@ def main():
         env.update(EDITOR_CACHE=str(copia), EDITOR_SOLO_CONTAR="1")
         env.pop("EDITOR_SOLO_IDS", None)
 
-    anterior_ids, titulos, vueltas = None, {}, []
+    params_base = json.loads(os.environ.get("PARAMS_EXTRA") or "{}")
+    con_editor = bool(params_base.get("editor"))
+    anterior_ids, titulos, vueltas, visibles_ids = None, {}, [], None
     t = desde
     while t <= hasta:
+        if con_editor and a.editor_cada:
+            toca = int((t - desde).total_seconds() // 60) % a.editor_cada == 0 and visibles_ids is not None
+            env["PARAMS_EXTRA"] = json.dumps({**params_base, "editor": 1 if toca else 0})
+            (tmp / "solo.json").write_text(json.dumps(sorted(visibles_ids or [])), encoding="utf-8")
+            env["EDITOR_SOLO_IDS"] = str(tmp / "solo.json")
         ahora = t.isoformat()
         carpeta = tmp / "notas"
         shutil.rmtree(carpeta, ignore_errors=True)
@@ -106,17 +121,33 @@ def main():
         if a.tope_hoy:
             actual["hoy"]["historias"] = actual["hoy"].get("historias", [])[:a.tope_hoy]
         # El titulador: misma regla que en producción; se supone que titula todo lo pendiente.
+        temas_por_id = {x["id"]: x for x in actual["temas"]}
+        rep = {h["id"]: temas_por_id[h["temas"][0]]["titulo"] for h in actual["historias"] if h["temas"]}
+        vis = visibles(actual)
+        notas_de = {x["id"]: [n["id"] for n in x["notas"]] for x in actual["temas"]}
+        visibles_ids = {i for h in actual["historias"] if h["id"] in vis for tid in h["temas"] for i in notas_de.get(tid, [])}
         vigentes, pendientes, historias = planear(actual, {"titulos": titulos})
-        if a.rehacer_min_notas:
+        if a.rehacer_regla == "representativa":
+            pendientes = [h for h in pendientes if not vigentes.get(h) or vigentes[h].get("rep") != rep.get(h)]
+            for e in vigentes.values():
+                e.pop("desactualizado", None)
+        elif a.rehacer_regla == "proporcion":
+            pendientes = [h for h in pendientes if not vigentes.get(h)
+                          or historias[h]["n_notas"] - vigentes[h]["n_notas"] >= max(1, a.rehacer_proporcion * vigentes[h]["n_notas"])]
+            for e in vigentes.values():
+                e.pop("desactualizado", None)
+        elif a.rehacer_min_notas:
             # Un título que ya existe sigue valiendo mientras la historia no sume N notas.
             pendientes = [h for h in pendientes if not vigentes.get(h)
                           or historias[h]["n_notas"] - vigentes[h]["n_notas"] >= a.rehacer_min_notas]
             for e in vigentes.values():
                 e.pop("desactualizado", None)
         for hid in pendientes:
-            vigentes[hid] = {"titulo": "x", "huella": huella(historias[hid]), "n_notas": historias[hid]["n_notas"]}
+            vigentes[hid] = {"titulo": "x", "huella": huella(historias[hid]), "n_notas": historias[hid]["n_notas"],
+                             "rep": rep.get(hid)}
         titulos = vigentes
         m = re.search(r"(\d+) preguntas, (\d+) nuevas", editor_linea)
+        mp = re.search(r"(\d+) pedidos", editor_linea)
         v = {
             "ahora": ahora,
             "temas": len(actual["temas"]),
@@ -127,7 +158,9 @@ def main():
             "titulos_nuevos": len(pendientes),
             "editor_preguntas": int(m.group(1)) if m else None,
             "editor_nuevas": int(m.group(2)) if m else None,
+            "editor_pedidos": int(mp.group(1)) if mp else None,
         }
+        editor_linea = ""
         vueltas.append(v)
         print(json.dumps(v, ensure_ascii=False), file=sys.stderr, flush=True)
         t += timedelta(minutes=a.cada)
@@ -138,16 +171,21 @@ def main():
     resumen = {
         "desde": a.desde, "hasta": a.hasta, "vueltas": len(vueltas), "cada_minutos": a.cada,
         "params_extra": json.loads(os.environ.get("PARAMS_EXTRA") or "{}"), "tope_hoy": a.tope_hoy,
-        "rehacer_min_notas": a.rehacer_min_notas,
+        "rehacer_min_notas": a.rehacer_min_notas, "rehacer_regla": a.rehacer_regla,
+        "rehacer_proporcion": a.rehacer_proporcion, "editor_cada": a.editor_cada,
         "temas_prom": prom("temas"), "historias_prom": prom("historias"),
         "hoy_temas_prom": prom("hoy_temas"), "hoy_historias_prom": prom("hoy_historias"),
         "visibles_prom": prom("visibles"),
         "titulos_primera_vuelta": vueltas[0]["titulos_nuevos"],
         "titulos_dia": sum(v["titulos_nuevos"] for v in resto),
     }
-    if vueltas[0]["editor_nuevas"] is not None:
+    if any(v["editor_pedidos"] is not None for v in vueltas):
+        resumen["editor_pedidos_dia"] = sum(v["editor_pedidos"] or 0 for v in resto)
+        resumen["editor_pedidos_max_vuelta"] = max(v["editor_pedidos"] or 0 for v in resto)
+    if any(v["editor_nuevas"] is not None for v in vueltas):
         resumen["editor_primera_vuelta"] = vueltas[0]["editor_nuevas"]
         resumen["editor_nuevas_dia"] = sum(v["editor_nuevas"] or 0 for v in resto)
+        resumen["editor_vueltas"] = sum(v["editor_nuevas"] is not None for v in vueltas)
         resumen["editor_nuevas_max_vuelta"] = max(v["editor_nuevas"] or 0 for v in resto)
     texto = json.dumps({"resumen": resumen, "vueltas": vueltas}, ensure_ascii=False, indent=1) + "\n"
     if a.salida:
