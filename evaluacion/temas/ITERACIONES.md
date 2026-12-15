@@ -202,3 +202,5 @@ El 19 de la cuarta serie salía de dividir el cupo agotado el 14/12 por las preg
 | Respuesta en JSON con el motivo | ~52 de salida | 1,4 | 15 % |
 
 Con el formato de hoy, el editor sobre lo visible, cada hora y en lotes, gastaría unas 10.000 neuronas por día. Con un pedido corto bajaría a unas 2 neuronas por decisión: 2 o 3 títulos por grupo, sin bajadas, las instrucciones una vez por lote y una letra de respuesta. Hay que medir si decide igual de bien.
+
+**Otra corrección (15/12):** el 14/12 falló solo la vuelta del titulador de las 10:57. Desde las 12 tituló con Gemma el resto del día: 131 títulos entre las 12 y las 21 (`registro/2026-12-14.jsonl` de `informado-titulos`). Según el panel de Cloudflare (captura de Nico del 15/12, últimas 24 horas), un día normal gasta unas 3.000 neuronas en títulos, unas 15 por título. La corrida de la 14b completa gastó unas 580.
