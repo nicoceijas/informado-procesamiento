@@ -34,7 +34,8 @@ N|hecho|protagonistas|país|tipo|fecha
 - país: dónde ocurre el hecho (Argentina, Estados Unidos, Francia…).
 - tipo: una palabra: partido, elección, sesión, ley, fallo, causa, paro, protesta, anuncio, declaración, dato, acto, accidente, crimen, acuerdo, medida, conflicto, otro.
 - fecha: el día del hecho como AAAA-MM-DD si se puede deducir de la nota y de su fecha de publicación; si no, vacío.
-Respondé solo las líneas, una por nota y en el mismo orden, empezando por el número de la nota."""
+Respondé solo las líneas, una por nota y en el mismo orden, empezando por el número de la nota (no escribas la letra N). Ejemplo para la nota 1:
+1|el banco central bajó la tasa de interés|BCRA;Santiago Bausili|Argentina|medida|2026-11-24"""
 
 
 def cargar_notas(carpeta):
@@ -89,6 +90,8 @@ def leer(salida, n):
             continue
         k = int(m.group(1))
         partes = [p.strip() for p in m.group(2).split("|")]
+        if partes and partes[0].upper() == "N":   # 15/12: a veces el modelo copia la «N» del formato
+            partes = partes[1:]
         if not 1 <= k <= n or len(partes) < 4:
             continue
         partes += [""] * (5 - len(partes))
