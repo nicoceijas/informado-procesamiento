@@ -112,6 +112,9 @@ def _llamar(sistema, texto, max_tokens):
         cache = _cargar_cache()
         cache["_tokens_entrada"] = cache.get("_tokens_entrada", 0) + uso.get("prompt_tokens", 0)
         cache["_tokens_salida"] = cache.get("_tokens_salida", 0) + uso.get("completion_tokens", 0)
+        # 15/12: Cloudflare devuelve en cada respuesta las neuronas que gastó (9,09 por 1.000 tokens de
+        # entrada, 4,55 si están en caché, y 27,27 por 1.000 de salida). Se guardan para medir sin estimar.
+        cache["_neuronas"] = round(cache.get("_neuronas", 0) + float(uso.get("neurons") or 0), 2)
         return (resp["choices"][0]["message"].get("content") or "").strip()
     except Exception as e:
         print(f"editor: error del modelo: {e}", file=sys.stderr)
@@ -137,6 +140,9 @@ def _preguntar_modelo(texto):
         cache = _cargar_cache()
         cache["_tokens_entrada"] = cache.get("_tokens_entrada", 0) + uso.get("prompt_tokens", 0)
         cache["_tokens_salida"] = cache.get("_tokens_salida", 0) + uso.get("completion_tokens", 0)
+        # 15/12: Cloudflare devuelve en cada respuesta las neuronas que gastó (9,09 por 1.000 tokens de
+        # entrada, 4,55 si están en caché, y 27,27 por 1.000 de salida). Se guardan para medir sin estimar.
+        cache["_neuronas"] = round(cache.get("_neuronas", 0) + float(uso.get("neurons") or 0), 2)
     except Exception as e:
         print(f"editor: error del modelo: {e}", file=sys.stderr)
         return None
@@ -295,6 +301,9 @@ def _pedir_lote(texto, n):
             uso = resp.get("usage") or {}
             cache["_tokens_entrada"] = cache.get("_tokens_entrada", 0) + uso.get("prompt_tokens", 0)
             cache["_tokens_salida"] = cache.get("_tokens_salida", 0) + uso.get("completion_tokens", 0)
+            # 15/12: Cloudflare devuelve en cada respuesta las neuronas que gastó (9,09 por 1.000 tokens de
+            # entrada, 4,55 si están en caché, y 27,27 por 1.000 de salida). Se guardan para medir sin estimar.
+            cache["_neuronas"] = round(cache.get("_neuronas", 0) + float(uso.get("neurons") or 0), 2)
             salida = (resp["choices"][0]["message"].get("content") or "").strip()
             break
         except urllib.error.HTTPError as e:
