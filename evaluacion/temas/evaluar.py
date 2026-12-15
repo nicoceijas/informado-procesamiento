@@ -25,6 +25,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
+GUARDAR = None
 
 
 def correr(notas, config, ahora, tmp):
@@ -56,6 +57,12 @@ def correr(notas, config, ahora, tmp):
             publicadas.add(k)
             gemela.setdefault((n["diario"], n["titulo"].strip().lower()), []).append(k)
     actual = json.loads((salida / "actual.json").read_text(encoding="utf-8"))
+    if GUARDAR:
+        # 15/12: guarda los temas de cada hora (para elegir notas vecinas y diagnosticar sin volver a correr).
+        Path(GUARDAR).mkdir(parents=True, exist_ok=True)
+        (Path(GUARDAR) / (ahora[:16].replace(":", "") + ".json")).write_text(
+            json.dumps({"temas": [{"id": t["id"], "notas": [n["id"] for n in t["notas"]]} for t in actual["temas"]],
+                        "hoy": actual["hoy"]}, ensure_ascii=False), encoding="utf-8")
     # 12/12: el agrupador descarta las copias de una misma nota (mismo diario y título). Si una copia
     # quedó en un tema, las otras cuentan como ubicadas ahí.
     tema_de = {n["id"]: t["id"] for t in actual["temas"] for n in t["notas"]}
@@ -104,7 +111,10 @@ def main():
     ap.add_argument("--config", required=True)
     ap.add_argument("--casos", default=str(Path(__file__).parent / "casos.json"))
     ap.add_argument("--salida")
+    ap.add_argument("--guardar", help="carpeta donde guardar los temas de cada hora")
     a = ap.parse_args()
+    global GUARDAR
+    GUARDAR = a.guardar
     casos = json.loads(Path(a.casos).read_text(encoding="utf-8"))["casos"]
     resultados = []
     for ahora in sorted({c["ahora"] for c in casos}):

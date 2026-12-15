@@ -42,11 +42,15 @@ jobs:
           sumas = tipos.get("AccountAiInferenceAdaptiveGroupsSum") or []
           dims = [d for d in ("datetimeHour", "modelId", "model") if d in (tipos.get("AccountAiInferenceAdaptiveGroupsDimensions") or [])]
           # 2. Neuronas por modelo y por hora, del 13 al 15/12 (UTC).
-          for dia in ("2026-12-13", "2026-12-14", "2026-12-15"):
+          # 15/12: los dos últimos días UTC y el de hoy (antes eran fechas fijas).
+          import datetime as _dt
+          _hoy = _dt.datetime.now(_dt.timezone.utc).date()
+          _dias = [(_hoy - _dt.timedelta(days=k)).isoformat() for k in (2, 1, 0)]
+          for dia in _dias:
               q = ("query($c:String!,$d:Time!,$h:Time!){viewer{accounts(filter:{accountTag:$c}){"
                    "aiInferenceAdaptiveGroups(limit:1000,filter:{datetime_geq:$d,datetime_lt:$h},orderBy:[datetimeHour_ASC]){"
                    "count dimensions{" + " ".join(dims) + "} sum{" + " ".join(sumas) + "}}}}}")
-              h = {"2026-12-13": "2026-12-14", "2026-12-14": "2026-12-15", "2026-12-15": "2026-12-16"}[dia]
+              h = (_dt.date.fromisoformat(dia) + _dt.timedelta(days=1)).isoformat()
               r = gql(q, {"c": os.environ["CF_CUENTA"], "d": dia + "T00:00:00Z", "h": h + "T00:00:00Z"})
               if r.get("errors"):
                   salida[dia] = {"error": [e.get("message") for e in r["errors"]]}
