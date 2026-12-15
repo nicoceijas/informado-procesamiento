@@ -248,3 +248,20 @@ Propuestas de `claude/investigacion-agrupador-resultados.md` (proyecto de Claude
 - **Reubicar notas: no se usa.** Saca notas de grupos armados por una palabra (Santucho con «dictaduras»), pero también parte historias grandes en sus hechos: el grupo del BCRA se dividió en el acto de Milei, la promulgación y Redrado, y el caso perdió la vigencia. Corta por hecho, no por historia.
 - **Lo que falta medir con modelo** (16/12, cuando haya cupo): la 18a (16a + partidos por ficha) y la identidad fija con juez (17j).
 - **Diagnóstico de los 3 partidos de la 16a:** en los tres, la historia principal está bien armada y lo que falta son notas sueltas en grupos chicos formados por una palabra en común («duras críticas», «conducción», «dictaduras», «pensar») o en un grupo grande mezclado (los cuartos del Clausura).
+
+### Cuándo rehacer un título (15/12): la regla de «hecho nuevo»
+
+Medida sobre el volcado del control general del 11/12 (iteración 9, vueltas cada 10 minutos, 12 de Hoy; `resultados/volcado_0.jsonl.gz`) con `reglas_titulos.py`. Los títulos vencidos se miden en 100 momentos al azar de historias visibles (49 historias). Claude marcó a mano en qué momento aparece un hecho que cambia el título (`resultados/titulos/marcas_titulos.json`: 16 cambios en 15 historias); Nico revisa 20 (`resultados/titulos/revision_nico.md`).
+
+| Regla | Títulos por día | Títulos vencidos |
+|---|---|---|
+| Con cualquier cambio de notas (producción) | 647 | 0 % |
+| Con 30 % de notas nuevas (retirada) | 132 | 7 % |
+| Hecho nuevo, umbral 0,35, 2 diarios | 144 | 6 % |
+| **Hecho nuevo, umbral 0,25, 2 diarios** | **159** | **4 %** |
+| Hecho nuevo, umbral 0,25, 1 diario | 312 | 2 % |
+
+- **«Hecho nuevo»:** se rehace cuando entran al menos 2 notas «novedosas» de 2 diarios distintos que se parecen entre sí. Es novedosa si se parece poco (coseno sin nombres menor que el umbral) a las notas con que se tituló, o si trae un nombre propio nuevo o un verbo de desenlace que no estaba. Freno de 45 minutos por historia. No depende del tamaño de la historia.
+- Con la lista de verbos de la investigación daba 5 %. Se sumaron «logró», «renovó», «adjudicó», «obtuvo», «dictaminó», «se realizó», «expulsó», «deportó» e «inauguró», que salieron de esta misma muestra: el 4 % está ajustado a ella y **hay que confirmarlo con otro día**.
+- Lo que se escapa: el bitcoin (lo publicó un solo diario, y la regla pide 2) y el dictamen del presupuesto universitario (las dos notas se parecen poco entre sí).
+- El reemplazo de 647 se replica en 647 (el control midió 662: la diferencia son historias que cambian de número entre vueltas).

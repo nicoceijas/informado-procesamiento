@@ -38,7 +38,10 @@ DESENLACE = ["murio", "murieron", "fallecio", "renuncio", "renunciaron", "aprobo
              "detenida", "suspendio", "suspendieron", "suspendido", "se cayo", "rechazo", "rechazaron", "veto",
              "vetaron", "fue reelecto", "fue reelegido", "reeligio", "eligio", "asumio", "juro", "dicto",
              "fallo", "absolvio", "liberaron", "levantaron", "acordaron", "firmaron", "cerro", "clasifico",
-             "elimino", "eliminado", "campeon", "renuncia", "dimision", "dimitio", "anuncio", "confirmo"]
+             "elimino", "eliminado", "campeon", "renuncia", "dimision", "dimitio", "anuncio", "confirmo",
+             # 15/12, de la muestra del 11/12: resultados de licitaciones y trámites legislativos
+             "logro", "renovo", "adjudico", "obtuvo", "dictamino", "dictamen", "se realizo", "realizaron",
+             "expulso", "deporto", "inauguro"]
 
 
 def cargar(volcado):
@@ -103,12 +106,16 @@ def rehacer(regla, foto, notas_ahora, t, ultima_vez, nov):
     if nombre == "proporcion":
         return len(nuevas) >= max(1, float(arg) * len(foto))
     if nombre == "hecho":
+        arg, _, minimo = arg.partition(":")
+        minimo = int(minimo or 2)
         if ultima_vez is not None and (t - ultima_vez).total_seconds() < 45 * 60:
             return False
         nuevas_ok = nov.novedosas(nuevas, foto, float(arg))
         diarios = {nov.notas[i]["diario"] for i in nuevas_ok}
-        if len(diarios) < 2:
+        if len(diarios) < minimo:
             return False
+        if minimo == 1:
+            return True
         # que al menos dos novedosas de diarios distintos cuenten lo mismo
         for k, a in enumerate(nuevas_ok):
             for b in nuevas_ok[k + 1:]:
@@ -185,6 +192,9 @@ def main():
                 if any(t0 < datetime.fromisoformat(e) <= t for e in marcas.get(hid, [])):
                     vencidos += 1
             r["vencidos_pct"] = round(100 * vencidos / len(momentos), 1)
+            r["vencidos"] = [[a[11:16], h] for a, h in momentos
+                             if any(tituladas[(a, h)] < datetime.fromisoformat(e) <= datetime.fromisoformat(a)
+                                    for e in marcas.get(h, []))]
         resultados[regla] = r
         print(regla, json.dumps(r, ensure_ascii=False), flush=True)
     if a.salida:

@@ -1,0 +1,112 @@
+{
+ "cualquiera": {
+  "titulos_dia": 647,
+  "primera_vuelta": 27,
+  "vencidos_pct": 0.0,
+  "vencidos": []
+ },
+ "proporcion:0.3": {
+  "titulos_dia": 132,
+  "primera_vuelta": 27,
+  "vencidos_pct": 7.0,
+  "vencidos": [
+   [
+    "14:10",
+    "2c23297624"
+   ],
+   [
+    "09:20",
+    "45a4ec196f"
+   ],
+   [
+    "17:00",
+    "30cc4ccf8a"
+   ],
+   [
+    "23:30",
+    "ec92b71510"
+   ],
+   [
+    "16:20",
+    "b073dd8d04"
+   ],
+   [
+    "12:50",
+    "45a4ec196f"
+   ],
+   [
+    "10:40",
+    "30cc4ccf8a"
+   ]
+  ]
+ },
+ "hecho:0.25": {
+  "titulos_dia": 159,
+  "primera_vuelta": 27,
+  "vencidos_pct": 4.0,
+  "vencidos": [
+   [
+    "09:20",
+    "45a4ec196f"
+   ],
+   [
+    "17:00",
+    "30cc4ccf8a"
+   ],
+   [
+    "12:50",
+    "45a4ec196f"
+   ],
+   [
+    "10:40",
+    "30cc4ccf8a"
+   ]
+  ]
+ },
+ "hecho:0.35": {
+  "titulos_dia": 144,
+  "primera_vuelta": 27,
+  "vencidos_pct": 6.0,
+  "vencidos": [
+   [
+    "14:10",
+    "2c23297624"
+   ],
+   [
+    "09:20",
+    "45a4ec196f"
+   ],
+   [
+    "17:00",
+    "30cc4ccf8a"
+   ],
+   [
+    "23:30",
+    "ec92b71510"
+   ],
+   [
+    "12:50",
+    "45a4ec196f"
+   ],
+   [
+    "10:40",
+    "30cc4ccf8a"
+   ]
+  ]
+ },
+ "hecho:0.25:1": {
+  "titulos_dia": 312,
+  "primera_vuelta": 27,
+  "vencidos_pct": 2.0,
+  "vencidos": [
+   [
+    "09:20",
+    "45a4ec196f"
+   ],
+   [
+    "12:50",
+    "45a4ec196f"
+   ]
+  ]
+ }
+}
