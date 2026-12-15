@@ -1,0 +1,80 @@
+name: Identidad fija con juez
+
+# 15/12: alternativa 1 de la investigación. Repite los días con historias de identidad fija
+# (evaluacion/temas/incremental.py) y el juez en la zona gris, solo para lo que toca a los casos, y mide
+# con evaluar.py. Los parámetros salen de evaluacion/temas/incremental.json. Solo en la rama de trabajo.
+on:
+  push:
+    branches: [iteracion-temas]
+    paths: ["evaluacion/temas/incremental.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: incremental
+  cancel-in-progress: false
+
+jobs:
+  incremental:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer la configuración de Informado
+        uses: actions/checkout@v4
+        with:
+          repository: nicoceijas/informado
+          path: informado
+          fetch-depth: 1
+          sparse-checkout: config
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Simular y medir
+        env:
+          CF_CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_CLAVE: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          EDITOR_CACHE: ${{ github.workspace }}/evaluacion/temas/resultados/incremental_cache.json
+          EDITOR_PAUSA: "0.5"
+        run: |
+          python - <<'PY'
+          import json, os, subprocess, sys
+          c = json.load(open("evaluacion/temas/incremental.json"))
+          d = json.load(open("evaluacion/temas/casos.json"))
+          json.dump(sorted({i for x in d["casos"] for i in x["notas"] + x.get("no_van", [])}), open("/tmp/solo.json", "w"))
+          os.makedirs("evaluacion/temas/resultados/incremental", exist_ok=True)
+          env = dict(os.environ, EDITOR_TOPE_PEDIDOS=str(c.get("tope_pedidos", 600)))
+          for v in c["variantes"]:
+              sal = f"/tmp/inc_{v['nombre']}"
+              r = subprocess.run([sys.executable, "evaluacion/temas/incremental.py", "--config", "informado/config",
+                                  "--salida", sal, "--solo", "/tmp/solo.json", *v["args"]], env=env,
+                                 capture_output=True, text=True)
+              print(r.stderr[-3000:])
+              e = subprocess.run([sys.executable, "evaluacion/temas/evaluar.py", "--config", "informado/config",
+                                  "--salida", f"evaluacion/temas/resultados/incremental/{v['nombre']}.json"],
+                                 env=dict(env, PARAMS_EXTRA='{"metodo":"fijo"}', ASIGNACION_DIR=sal),
+                                 capture_output=True, text=True)
+              print(e.stdout[-4000:], e.stderr[-1500:])
+              try:
+                  import shutil
+                  shutil.copy(f"{sal}/resumen.json", f"evaluacion/temas/resultados/incremental/{v['nombre']}_resumen.json")
+                  shutil.copy(f"{sal}/decisiones.jsonl", f"/tmp/{v['nombre']}_decisiones.jsonl")
+                  subprocess.run(["gzip", "-f", f"/tmp/{v['nombre']}_decisiones.jsonl"])
+                  shutil.copy(f"/tmp/{v['nombre']}_decisiones.jsonl.gz", "evaluacion/temas/resultados/incremental/")
+              except Exception as x:
+                  print("sin resumen:", x)
+          PY
+      - name: Guardar en la rama
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evaluacion/temas/resultados/incremental evaluacion/temas/resultados/incremental_cache.json 2>/dev/null || true
+          git add evaluacion/temas/resultados/incremental || true
+          git commit -q -m "Identidad fija con juez: resultados [skip ci]" || exit 0
+          git pull -q --rebase origin iteracion-temas
+          git push -q origin HEAD:iteracion-temas
