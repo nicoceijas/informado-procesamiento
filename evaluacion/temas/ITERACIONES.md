@@ -264,4 +264,4 @@ Medida sobre el volcado del control general del 11/12 (iteración 9, vueltas cad
 - **«Hecho nuevo»:** se rehace cuando entran al menos 2 notas «novedosas» de 2 diarios distintos que se parecen entre sí. Es novedosa si se parece poco (coseno sin nombres menor que el umbral) a las notas con que se tituló, o si trae un nombre propio nuevo o un verbo de desenlace que no estaba. Freno de 45 minutos por historia. No depende del tamaño de la historia.
 - Con la lista de verbos de la investigación daba 5 %. Se sumaron «logró», «renovó», «adjudicó», «obtuvo», «dictaminó», «se realizó», «expulsó», «deportó» e «inauguró», que salieron de esta misma muestra: el 4 % está ajustado a ella y **hay que confirmarlo con otro día**.
 - Lo que se escapa: el bitcoin (lo publicó un solo diario, y la regla pide 2) y el dictamen del presupuesto universitario (las dos notas se parecen poco entre sí).
-- El reemplazo de 647 se replica en 647 (el control midió 662: la diferencia son historias que cambian de número entre vueltas).
+- La regla de producción da 647 en la reproducción y 662 en el control: la diferencia son historias que cambian de número entre vueltas.
