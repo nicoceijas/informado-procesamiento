@@ -370,3 +370,88 @@ def decidir_lote(pares, tamano=10):
             if x is not None:
                 cache[claves[k]] = {"mismo_asunto": x[0], "motivo": x[1], "a": textos[k][0][:300], "b": textos[k][1][:300]}
     return [cache[c]["mismo_asunto"] if c in cache else None for c in claves]
+
+
+# ---------------------------------------------------------------------------------------------------
+# Iteración 16 (15/12): pedido corto, para gastar menos neuronas (pedido de Nico).
+# En la v4, de las 9,6 neuronas de una pregunta, las instrucciones se llevan el 39 %, las bajadas el 26 %,
+# los títulos el 18 % y la respuesta con su motivo el 15 %. La versión corta manda solo hasta 3 títulos
+# por grupo, sin repetidos ni bajadas, las instrucciones una vez por lote y una letra por par.
+SISTEMA_CORTO = """Sos editor de un diario argentino. Te paso pares de grupos de títulos, numerados. Para cada par decidí si los dos grupos cuentan la MISMA HISTORIA: un solo tema de conversación que va cambiando con el tiempo.
+Sí: la previa y el resultado; el hecho y sus repercusiones, críticas o análisis; episodios del mismo conflicto. Ejemplos: «Se sancionó la reforma del BCRA» y «Redrado: la reforma del BCRA es la más importante»; «Quién arbitra la final» y «River campeón».
+No: el mismo protagonista en hechos distintos («El Papa condena ataques en Cisjordania» y «El Papa excomulga a los lefebvrianos»); el mismo hecho en otro país («Francia entró en recesión» y «Argentina entró en recesión»); dos partidos distintos; solo un tema amplio o una palabra en común.
+Un grupo puede traer un título ajeno: juzgá por lo principal.
+Respondé solo una línea con el número de cada par y S o N, así: 1S 2N 3S"""
+
+
+def _palabras(t):
+    import re
+    return {w for w in re.findall(r"\w+", t.lower()) if len(w) > 3}
+
+
+def describir_corto(notas, centrales=None, maximo=3):
+    """Hasta 3 títulos: primero los representativos, después los más nuevos; sin bajadas y sin los que
+    repiten casi las mismas palabras que otro ya elegido."""
+    elegidos = []
+    for n in list(centrales or []) + sorted(notas, key=lambda n: -n["_t"]):
+        p = _palabras(n["titulo"])
+        if any(len(p & q) / max(1, len(p | q)) >= 0.5 for q in (_palabras(t) for t in elegidos)):
+            continue
+        if n["titulo"] not in elegidos:
+            elegidos.append(n["titulo"])
+        if len(elegidos) >= maximo:
+            break
+    return "\n".join(f"- {t}" for t in elegidos)
+
+
+def decidir_lote_corto(pares, tamano=10):
+    """Como decidir_lote, con el pedido corto y una letra por par."""
+    import re, time
+    global preguntas, nuevas, pedidos
+    cache = _cargar_cache()
+    textos = [(describir_corto(a, ca), describir_corto(b, cb)) for a, b, ca, cb in pares]
+    claves = ["corto:" + _clave_lote(a, b) for a, b in textos]
+    faltan = []
+    for k, c in enumerate(claves):
+        preguntas += 1
+        if c not in cache and c not in [claves[x] for x in faltan]:
+            faltan.append(k)
+    nuevas += len(faltan)
+    if os.environ.get("EDITOR_SOLO_CONTAR"):
+        for k in faltan:
+            cache[claves[k]] = {"mismo_asunto": None, "contada": True}
+        pedidos += -(-len(faltan) // tamano)
+        return [cache[c]["mismo_asunto"] for c in claves]
+    cuenta, clave = os.environ.get("CF_CUENTA"), os.environ.get("CF_CLAVE")
+    tope = int(os.environ.get("EDITOR_TOPE_PEDIDOS", "0") or 0)
+    for i in range(0, len(faltan), tamano):
+        if not cuenta or not clave or (tope and cache.get("_pedidos", 0) >= tope):
+            break
+        grupo = faltan[i:i + tamano]
+        texto = "\n\n".join(f"{n + 1}.\nA:\n{textos[k][0]}\nB:\n{textos[k][1]}" for n, k in enumerate(grupo))
+        cuerpo = {"model": MODELO, "temperature": 0, "max_completion_tokens": 8 * len(grupo) + 20,
+                  "chat_template_kwargs": {"enable_thinking": False},
+                  "messages": [{"role": "system", "content": SISTEMA_CORTO}, {"role": "user", "content": texto}]}
+        cache["_pedidos"] = cache.get("_pedidos", 0) + 1
+        pedidos += 1
+        try:
+            req = urllib.request.Request(URL.format(cuenta=cuenta), data=json.dumps(cuerpo).encode(),
+                                         headers={"Authorization": f"Bearer {clave}", "Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                resp = json.loads(r.read())
+        except Exception as e:
+            print(f"editor: error del modelo: {e}", file=sys.stderr)
+            continue
+        uso = resp.get("usage") or {}
+        cache["_tokens_entrada"] = cache.get("_tokens_entrada", 0) + uso.get("prompt_tokens", 0)
+        cache["_tokens_salida"] = cache.get("_tokens_salida", 0) + uso.get("completion_tokens", 0)
+        cache["_neuronas"] = round(cache.get("_neuronas", 0) + float(uso.get("neurons") or 0), 2)
+        salida = (resp["choices"][0]["message"].get("content") or "").strip()
+        vistos = {int(n): l.upper() == "S" for n, l in re.findall(r"(\d+)\s*[:.)-]?\s*([SsNn])\b", salida)}
+        if not vistos:
+            print(f"editor: respuesta sin formato: {salida[:120]!r}", file=sys.stderr)
+        for n, k in enumerate(grupo):
+            if n + 1 in vistos:
+                cache[claves[k]] = {"mismo_asunto": vistos[n + 1], "a": textos[k][0][:300], "b": textos[k][1][:300]}
+        time.sleep(float(os.environ.get("EDITOR_PAUSA", "1")))
+    return [cache[c]["mismo_asunto"] if c in cache else None for c in claves]

@@ -90,6 +90,7 @@ PARAMS = {
     # Iteración 15 (14/12): preguntas en lotes (un pedido con varios pares). 0 o 1 = de a una, como antes.
     # El proveedor (Cloudflare o GitHub Models) y el modelo van en EDITOR_PROVEEDOR y EDITOR_MODELO.
     "editor_lote": 0,
+    "editor_formato": "",          # «corto» (15/12): hasta 3 títulos sin bajadas y una letra por par
 }
 _VECTORES_NOMBRES = None
 _VECTORES_COMUN = None
@@ -270,8 +271,9 @@ def editar_en_lotes(grupos, tiempos):
             consultas += [(gi, i, ([notas[i]], mayoria, None, centrales([j for j in g if j not in inter])))
                           for i in inter]
     fuera = set()
+    decidir = editor.decidir_lote_corto if PARAMS.get("editor_formato") == "corto" else editor.decidir_lote
     if consultas:
-        r = editor.decidir_lote([c[2] for c in consultas], tam)
+        r = decidir([c[2] for c in consultas], tam)
         fuera = {i for (gi, i, _), x in zip(consultas, r) if x is False}
     nuevos = []
     for g in grupos:
@@ -306,7 +308,7 @@ def editar_en_lotes(grupos, tiempos):
             k = padre[k]
         return k
     if pares:
-        r = editor.decidir_lote([([notas[i] for i in grupos[a]], [notas[i] for i in grupos[b]],
+        r = decidir([([notas[i] for i in grupos[a]], [notas[i] for i in grupos[b]],
                                   centrales(grupos[a]), centrales(grupos[b])) for a, b in pares], tam)
         for (a, b), x in zip(pares, r):
             if x:
