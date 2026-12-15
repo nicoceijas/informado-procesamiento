@@ -194,11 +194,11 @@ El 19 de la cuarta serie salía de dividir el cupo agotado el 14/12 por las preg
 
 **Qué pesa en cada pregunta del editor** (v4, unos 900 tokens de entrada y 52 de salida, 9,6 neuronas):
 
-| Parte | Tokens | Peso |
-|---|---|---|
-| Instrucciones con los ejemplos | ~415 | 43 % |
-| Bajadas de las notas (hasta 180 caracteres cada una) | ~270 | 28 % |
-| Títulos de las notas (hasta 4 o 5 por grupo) | ~190 | 20 % |
-| Respuesta en JSON con el motivo | ~52 de salida | 10 % |
+| Parte | Tokens | Neuronas | Peso |
+|---|---|---|---|
+| Instrucciones con los ejemplos | ~415 | 3,8 | 39 % |
+| Bajadas de las notas (hasta 180 caracteres cada una) | ~270 | 2,5 | 26 % |
+| Títulos de las notas (hasta 4 o 5 por grupo) | ~190 | 1,7 | 18 % |
+| Respuesta en JSON con el motivo | ~52 de salida | 1,4 | 15 % |
 
 Con el formato de hoy, el editor sobre lo visible, cada hora y en lotes, gastaría unas 10.000 neuronas por día. Con un pedido corto bajaría a unas 2 neuronas por decisión: 2 o 3 títulos por grupo, sin bajadas, las instrucciones una vez por lote y una letra de respuesta. Hay que medir si decide igual de bien.
