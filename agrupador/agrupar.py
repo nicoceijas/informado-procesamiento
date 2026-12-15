@@ -91,6 +91,17 @@ PARAMS = {
     # El proveedor (Cloudflare o GitHub Models) y el modelo van en EDITOR_PROVEEDOR y EDITOR_MODELO.
     "editor_lote": 0,
     "editor_formato": "",          # «corto» (15/12): hasta 3 títulos sin bajadas y una letra por par
+    # Iteración 17 (15/12): reubicar notas. Después de agrupar, cada nota compara el centro de su grupo
+    # (sin ella) con el de los otros grupos; se muda si otro le queda a más de «reubicar_margen» y llega a
+    # «reubicar_min». 0 = no se usa.
+    "reubicar_min": 0.0,
+    "reubicar_margen": 0.05,
+    "reubicar_vueltas": 1,
+    "reubicar_max_origen": 0,      # solo se mudan notas de grupos de hasta N notas (0 = de cualquier grupo)
+    # Iteración 18 (15/12): fichas del hecho (alternativa 2). Con «fichas_partidos», las notas que la ficha
+    # marca como partido de los mismos dos equipos, dentro de la ventana, van a un mismo grupo y salen del
+    # grupo donde estaban. Las fichas se leen de la variable FICHAS (evaluacion/temas/resultados/fichas.json).
+    "fichas_partidos": 0,
 }
 _VECTORES_NOMBRES = None
 _VECTORES_COMUN = None
@@ -228,6 +239,11 @@ def grupos_promedio(indices, sim, tiempos, umbral):
         grupos = unir_por_nombres_y_asunto(grupos, tiempos)
     elif PARAMS.get("umbral_centroide") and _VECTORES is not None and len(grupos) > 1:
         grupos = unir_por_centro(grupos, tiempos, PARAMS["umbral_centroide"])
+    if PARAMS.get("fichas_partidos") and len(grupos) > 1:
+        grupos = partidos_por_ficha(grupos, tiempos)
+    if PARAMS.get("reubicar_min") and _VECTORES is not None and len(grupos) > 1:
+        for _ in range(int(PARAMS.get("reubicar_vueltas", 1))):
+            grupos = reubicar(grupos, tiempos)
     if PARAMS.get("umbral_adjuntar") and _VECTORES is not None and len(grupos) > 1:
         grupos = adjuntar_sueltas(grupos, tiempos, PARAMS["umbral_adjuntar"])
     if PARAMS.get("editor") and _VECTORES is not None and len(grupos) > 1:
@@ -439,6 +455,102 @@ def editar(grupos, tiempos):
     print(f"editor: {editor.preguntas} preguntas, {editor.nuevas} nuevas, {editor.llamadas} al modelo", file=sys.stderr)
     return list(unidos.values())
 
+
+
+_GENERICAS_EQUIPO = {"club", "atletico", "deportivo", "sportivo", "ca", "cd", "racing club", "de", "la", "el", "los",
+                     "seleccion", "real", "fc", "sc"}
+
+
+def clave_equipo(nombre):
+    """«Gimnasia de Mendoza» y «Gimnasia (M)» → «gimnasia»; «Rosario Central» → «rosario»."""
+    for w in normalizar(nombre).replace("(", " ").split():
+        if w not in _GENERICAS_EQUIPO and len(w) > 2:
+            return w
+    return normalizar(nombre)
+
+
+def partidos_por_ficha(grupos, tiempos):
+    """Iteración 18 (15/12): dos partidos distintos del mismo torneo no son la misma historia, y la previa
+    y el resultado de un partido sí. Las notas que la ficha marca como partido de los mismos dos equipos
+    se juntan (dentro de la ventana) en un grupo propio."""
+    ruta = os.environ.get("FICHAS")
+    if not ruta or not Path(ruta).exists():
+        return grupos
+    fichas = json.loads(Path(ruta).read_text(encoding="utf-8")).get("fichas", {})
+    notas = _NOTAS_SEMANA
+    pareja = {}
+    for k, n in enumerate(notas):
+        f = fichas.get(n["id"])
+        if f and f.get("tipo") == "partido" and len(f.get("protagonistas", [])) >= 2:
+            pareja[k] = tuple(sorted({clave_equipo(x) for x in f["protagonistas"][:2]}))
+    por_pareja = defaultdict(list)
+    for k, p in pareja.items():
+        if len(p) == 2:
+            por_pareja[p].append(k)
+    ventana = PARAMS["ventana_horas"] * 3600
+    mover = {}
+    nuevos_grupos = []
+    for p, ks in por_pareja.items():
+        ks.sort(key=lambda k: tiempos[k])
+        tramo = [ks[0]]
+        for k in ks[1:] + [None]:
+            if k is not None and tiempos[k] - tiempos[tramo[0]] <= ventana:
+                tramo.append(k)
+                continue
+            if len(tramo) >= 2:
+                nuevos_grupos.append(tramo)
+                for x in tramo:
+                    mover[x] = len(nuevos_grupos) - 1
+            tramo = [k] if k is not None else []
+    if not mover:
+        return grupos
+    salida = [[i for i in g if i not in mover] for g in grupos]
+    # El grupo nuevo se queda con el resto de su grupo de origen si ahí son mayoría (la previa sin ficha).
+    print(f"partidos por ficha: {len(nuevos_grupos)} grupos, {len(mover)} notas", file=sys.stderr)
+    return [g for g in salida if g] + nuevos_grupos
+
+
+def reubicar(grupos, tiempos):
+    """Iteración 17 (15/12): una nota que quedó en un grupo armado por una palabra en común («duras
+    críticas», «conducción») o en un grupo grande mezclado se muda al grupo cuyo centro más se le parece,
+    si le queda claramente más cerca que el centro de su propio grupo sin ella. Solo hacia grupos de 2 o
+    más notas y dentro de la ventana."""
+    import scipy.sparse as sp
+    V = _VECTORES
+    n, G = V.shape[0], len(grupos)
+    grupo_de = np.empty(n, dtype=int)
+    for k, g in enumerate(grupos):
+        grupo_de[g] = k
+    M = sp.csr_matrix((np.ones(n), (grupo_de, np.arange(n))), shape=(G, n))
+    S = (M @ V).tocsr()
+    norma2 = np.asarray(S.multiply(S).sum(axis=1)).ravel()
+    norma = np.sqrt(norma2)
+    D = np.asarray((V @ S.T).todense())                      # v_i · S_k
+    tam = np.array([len(g) for g in grupos])
+    t = np.asarray(tiempos)
+    ini = np.array([min(tiempos[i] for i in g) for g in grupos])
+    fin = np.array([max(tiempos[i] for i in g) for g in grupos])
+    ventana = PARAMS["ventana_horas"] * 3600
+    filas = np.arange(n)
+    propio = D[filas, grupo_de]
+    resto2 = np.maximum(norma2[grupo_de] - 2 * propio + 1.0, 1e-12)
+    cos_propio = np.where(tam[grupo_de] > 1, (propio - 1.0) / np.sqrt(resto2), 0.0)
+    C = D / np.maximum(norma, 1e-12)[None, :]
+    C[filas, grupo_de] = -1.0
+    C[:, tam < 2] = -1.0
+    lejos = (t[:, None] < ini[None, :] - ventana) | (t[:, None] > fin[None, :] + ventana)
+    C[lejos] = -1.0
+    mejor = C.argmax(axis=1)
+    cos_mejor = C[filas, mejor]
+    mover = (cos_mejor >= PARAMS["reubicar_min"]) & (cos_mejor >= cos_propio + PARAMS["reubicar_margen"])
+    if PARAMS.get("reubicar_max_origen"):
+        mover &= tam[grupo_de] <= PARAMS["reubicar_max_origen"]
+    nuevos = [list(g) for g in grupos]
+    for i in np.nonzero(mover)[0]:
+        nuevos[grupo_de[i]].remove(int(i))
+        nuevos[mejor[i]].append(int(i))
+    print(f"reubicar: {int(mover.sum())} notas", file=sys.stderr)
+    return [g for g in nuevos if g]
 
 
 def adjuntar_sueltas(grupos, tiempos, umbral):
@@ -872,7 +984,17 @@ def main(ahora=None):
         inter = np.array([n["tema"] == "internacionales" for n in semana])
         sim = np.where(inter[:, None] != inter[None, :], sim * PARAMS["factor_internacional"], sim)
     tiempos = [n["_t"] for n in semana]
-    grupos = agrupar(list(range(len(semana))), sim, tiempos, PARAMS["umbral"])
+    if PARAMS.get("metodo") == "fijo":
+        # 15/12 (alternativa 1, en prueba): las historias vienen armadas de afuera, con identidad fija
+        # (evaluacion/temas/incremental.py). Una nota que no está en la foto queda sola.
+        foto = json.loads((Path(os.environ["ASIGNACION_DIR"]) /
+                           (ahora.astimezone(AR).strftime("%Y-%m-%dT%H%M") + ".json")).read_text(encoding="utf-8"))
+        por = defaultdict(list)
+        for k, n in enumerate(semana):
+            por[foto.get(n["id"], "suelta:" + n["id"])].append(k)
+        grupos = list(por.values())
+    else:
+        grupos = agrupar(list(range(len(semana))), sim, tiempos, PARAMS["umbral"])
     terminos = np.array(vec.get_feature_names_out())
 
     cfg_temas = yaml.safe_load((CONFIG / "temas.yaml").read_text(encoding="utf-8"))
