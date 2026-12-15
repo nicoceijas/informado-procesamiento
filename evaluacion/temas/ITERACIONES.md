@@ -204,3 +204,20 @@ El 19 de la cuarta serie salía de dividir el cupo agotado el 14/12 por las preg
 Con el formato de hoy, el editor sobre lo visible, cada hora y en lotes, gastaría unas 10.000 neuronas por día. Con un pedido corto bajaría a unas 2 neuronas por decisión: 2 o 3 títulos por grupo, sin bajadas, las instrucciones una vez por lote y una letra de respuesta. Hay que medir si decide igual de bien.
 
 **Otra corrección (15/12):** el 14/12 falló solo la vuelta del titulador de las 10:57. Desde las 12 tituló con Gemma el resto del día: 131 títulos entre las 12 y las 21 (`registro/2026-12-14.jsonl` de `informado-titulos`). Según el panel de Cloudflare (captura de Nico del 15/12, últimas 24 horas), un día normal gasta unas 3.000 neuronas en títulos, unas 15 por título. La corrida de la 14b completa gastó unas 580.
+
+## Sexta serie (15/12): pedidos cortos, para gastar menos
+
+Pedido de Nico: hacer más eficiente lo que hay antes de pensar en pagar o en cambiar de tecnología.
+
+| # | Cambio | Notas bien | Casos bien | Partidos | Vigencia bien | Neuronas por decisión |
+|---|---|---|---|---|---|---|
+| 14b completa | Editor v4 de a una pregunta (instrucciones largas, títulos y bajadas, JSON con motivo) | 94,7 % | 34 de 38 | 4 | 100 % | 9,6 |
+| **16a** | **Editor corto:** hasta 3 títulos por grupo, sin repetidos ni bajadas; instrucciones cortas una vez cada 10 pares; una letra por par («1S 2N…») | 94,0 % | 34 de 38 | 4 | 100 % | **1,6** |
+
+- **Decide casi igual con la sexta parte del gasto:** 407 decisiones en 54 pedidos gastaron 662 neuronas (lo informa Cloudflare). Fallan los mismos 4 casos; Santucho queda en 4 pedazos en lugar de 3.
+- **Con este formato, el editor entra en el cupo:** sobre lo visible y cada hora serían unas 1.700 decisiones por día, unas 2.800 neuronas.
+- **El titulador corto** (rama `eficiencia-titulos` de `informado-titulos`, pull request #7) cuesta 10,6 neuronas por título en lugar de 15,2, con 98 % de fichas contra 97,3 %.
+
+### Cómo cuenta el cupo Cloudflare (consulta del 15/12)
+
+Desde el 15/12 la clave de Cloudflare puede leer las estadísticas (workflow «Uso de Workers AI», `resultados/uso_workers_ai.json`). **Ningún día UTC llegó a 10.000 neuronas:** 6.452 el 13/12 y 6.692 el 14/12. El corte del 14/12 a las 10:57 coincide con las **últimas 24 horas**: desde el mediodía del 13/12 suman unas 10.500. La documentación dice que el cupo se reinicia a las 00:00 UTC, pero los datos se parecen más a una ventana móvil de 24 horas. **Regla para los experimentos:** antes de gastar, mirar las neuronas de las últimas 24 horas con ese workflow, y dejar margen para el titulador (unas 150 a 300 por hora).
