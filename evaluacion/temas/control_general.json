@@ -2,10 +2,13 @@
  "desde": "2026-12-11T00:00:00-03:00",
  "hasta": "2026-12-12T00:00:00-03:00",
  "variantes": [
-  {"nombre": "10 min · iteración 9, 12 de Hoy, rehace con cualquier cambio", "codigo": "rama", "cada": 10, "params": {}, "tope_hoy": 12},
-  {"nombre": "10 min · iteración 9, 12 de Hoy, rehace con 5 notas nuevas", "codigo": "rama", "cada": 10, "params": {}, "tope_hoy": 12, "rehacer_min_notas": 5},
-  {"nombre": "10 min · iteración 9, 12 de Hoy, rehace si cambia la nota representativa", "codigo": "rama", "cada": 10, "params": {}, "tope_hoy": 12, "rehacer_regla": "representativa"},
-  {"nombre": "10 min · iteración 9, 12 de Hoy, rehace con 30 % de notas nuevas", "codigo": "rama", "cada": 10, "params": {}, "tope_hoy": 12, "rehacer_regla": "proporcion", "rehacer_proporcion": 0.3},
-  {"nombre": "10 min · editor v4 solo visibles, cada 60 min, lotes de 10", "codigo": "rama", "cada": 10, "params": {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3, "editor_version": "v4", "editor_lote": 10}, "tope_hoy": 12, "rehacer_regla": "representativa", "editor_cada": 60}
+  {
+   "nombre": "10 min · iteración 9, 12 de Hoy, con volcado para la regla de títulos (15/12)",
+   "codigo": "rama",
+   "cada": 10,
+   "params": {},
+   "tope_hoy": 12,
+   "volcar": 1
+  }
  ]
 }

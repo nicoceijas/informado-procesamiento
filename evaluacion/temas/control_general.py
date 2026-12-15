@@ -64,7 +64,10 @@ def main():
                     help="14/12: el editor corre solo en las vueltas múltiplo de N minutos, y solo sobre las notas de "
                          "las historias visibles de la vuelta anterior (0 = en todas las vueltas, sin restringir)")
     ap.add_argument("--salida")
+    ap.add_argument("--volcar", help="15/12: JSONL.gz con las notas de cada historia visible en cada vuelta, para "
+                                     "reproducir reglas de títulos sin volver a correr el agrupador")
     a = ap.parse_args()
+    volcado = gzip.open(a.volcar, "wt", encoding="utf-8") if a.volcar else None
 
     sys.path.insert(0, str(Path(a.titulador).resolve()))
     from titulador.produccion import planear, huella, visibles
@@ -127,6 +130,11 @@ def main():
         notas_de = {x["id"]: [n["id"] for n in x["notas"]] for x in actual["temas"]}
         visibles_ids = {i for h in actual["historias"] if h["id"] in vis for tid in h["temas"] for i in notas_de.get(tid, [])}
         vigentes, pendientes, historias = planear(actual, {"titulos": titulos})
+        if volcado:
+            for orden, hid in enumerate(vis):
+                volcado.write(json.dumps({"ahora": ahora, "orden": orden, "historia": hid,
+                                          "titulo_actual": historias[hid]["titulo_actual"],
+                                          "notas": [n["id"] for n in historias[hid]["notas"]]}, ensure_ascii=False) + "\n")
         if a.rehacer_regla == "representativa":
             pendientes = [h for h in pendientes if not vigentes.get(h) or vigentes[h].get("rep") != rep.get(h)]
             for e in vigentes.values():
@@ -187,6 +195,8 @@ def main():
         resumen["editor_nuevas_dia"] = sum(v["editor_nuevas"] or 0 for v in resto)
         resumen["editor_vueltas"] = sum(v["editor_nuevas"] is not None for v in vueltas)
         resumen["editor_nuevas_max_vuelta"] = max(v["editor_nuevas"] or 0 for v in resto)
+    if volcado:
+        volcado.close()
     texto = json.dumps({"resumen": resumen, "vueltas": vueltas}, ensure_ascii=False, indent=1) + "\n"
     if a.salida:
         Path(a.salida).parent.mkdir(parents=True, exist_ok=True)

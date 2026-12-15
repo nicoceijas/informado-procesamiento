@@ -79,6 +79,9 @@ jobs:
                   "--rehacer-regla", v.get("rehacer_regla", "notas"),
                   "--rehacer-proporcion", str(v.get("rehacer_proporcion", 0.3)),
                   "--editor-cada", str(v.get("editor_cada", 0)), "--salida", f"/tmp/variante.json"]
+          os.makedirs("/tmp/salida", exist_ok=True)
+          if v.get("volcar"):
+              args += ["--volcar", f"/tmp/salida/volcado_{k}.jsonl.gz"]
           r = subprocess.run(args, env=env, capture_output=True, text=True)
           d = {"nombre": v["nombre"]}
           if r.returncode == 0:
@@ -113,6 +116,9 @@ jobs:
           except Exception:
               previo = []
           nuevas = [json.load(open(f)) for f in sorted(glob.glob("/tmp/variantes/*/variante_*.json"))]
+          import shutil, os
+          for f in glob.glob("/tmp/variantes/*/volcado_*.jsonl.gz"):
+              shutil.copy(f, "evaluacion/temas/resultados/" + os.path.basename(f))
           nombres = {v["nombre"] for v in nuevas}
           salida = {"variantes": [v for v in previo if v["nombre"] not in nombres] + nuevas}
           json.dump(salida, open("evaluacion/temas/resultados/control_general.json", "w"), ensure_ascii=False, indent=1)
@@ -122,6 +128,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add evaluacion/temas/resultados/control_general.json
+          git add evaluacion/temas/resultados/volcado_*.jsonl.gz 2>/dev/null || true
           git commit -q -m "Control general de temas: resultados [skip ci]" || exit 0
           git pull -q --rebase origin iteracion-temas
           git push -q origin HEAD:iteracion-temas
