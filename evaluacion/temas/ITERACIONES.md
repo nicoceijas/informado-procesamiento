@@ -223,3 +223,28 @@ Pedido de Nico: hacer más eficiente lo que hay antes de pensar en pagar o en ca
 Desde el 15/12 la clave de Cloudflare puede leer las estadísticas (workflow «Uso de Workers AI», `resultados/uso_workers_ai.json`). **Ningún día UTC llegó a 10.000 neuronas:** 6.452 el 13/12 y 6.692 el 14/12. El corte del 14/12 a las 10:57 coincide con las **últimas 24 horas**: desde el mediodía del 13/12 suman unas 10.500. La documentación dice que el cupo se reinicia a las 00:00 UTC, pero los datos se parecen más a una ventana móvil de 24 horas. **Regla para los experimentos:** antes de gastar, mirar las neuronas de las últimas 24 horas con ese workflow, y dejar margen para el titulador (unas 150 a 300 por hora).
 
 **La ficha del ICE (Nico, 15/12):** la huelga de hambre no es una protesta contra el centro de detención de la demanda, así que son dos historias distintas. El caso `control-ice-inmigrantes` se separó en `control-ice-demanda` y `control-ice-huelga`, cada una con las notas de la otra como ajenas. Ahora son 39 casos. Con las respuestas guardadas, sin gastar cupo, la 16a (editor corto) da **94,8 % de notas bien, 36 de 39 casos, 3 partidos** (Santucho, Central-Gimnasia y Redrado), 100 % de vigencia y ningún oculto. Los dos casos del ICE salen bien.
+
+## Séptima serie (15/12): las propuestas de la investigación
+
+Propuestas de `claude/investigacion-agrupador-resultados.md` (proyecto de Claude). Todas las mediciones con los 39 casos. «Sin editor» compara contra la iteración 9 medida hoy; «con editor», contra la 16a. Las que no llevan editor no gastan cupo.
+
+| # | Cambio | Notas bien | Casos bien | Partidos | Vigencia | Ocultos |
+|---|---|---|---|---|---|---|
+| 9 | Iteración 9, sin editor (base de hoy) | 91,1 % | 32 de 39 | 4 | 100 % | 0 |
+| 16a | Editor corto (base con editor) | **94,8 %** | **36 de 39** | 3 | 100 % | 0 |
+| 17a | Identidad fija: cada nota entra una sola vez, sin juez | 83,3 % | 21 de 39 | 16 | 100 % | 0 |
+| 17b | 17a con rearmado nocturno de la semana (hereda los números) | 87,4 % | 29 de 39 | 7 | 100 % | 0 |
+| 17c | 17b sin la unión por nombres entre historias | 85,5 % | 29 de 39 | 7 | 100 % | 0 |
+| 17d | Reubicar notas (centro propio contra centros vecinos, margen 0,05), sin editor | 92,2 % | 33 de 39 | 3 | 90 % | 1 |
+| **18a-0** | **Partidos por ficha, sin editor** | 91,4 % | 33 de 39 | 3 | 100 % | 0 |
+| 18b-0 | Partidos por ficha + reubicar, sin editor | 92,9 % | 34 de 39 | 2 | 90 % | 1 |
+| 18c-0 | 18b-0 con reubicar solo desde grupos de hasta 4 notas | 92,2 % | 33 de 39 | 3 | 90 % | 1 |
+
+- **Similitud aprendida (alternativa 3): no gana.** Un clasificador (logística o árboles) con 8 rasgos (coseno completo, sin nombres y de nombres, horas, misma sección, internacional distinto, mismo diario, «otros»), entrenado con 2.417 pares de las respuestas del juez y validado dejando un caso afuera, separa los pares de los casos con un AUC por caso de 0,908, contra 0,918 de la mezcla de hoy (0,3 completo + 0,7 sin nombres). Sumando los pares de los casos al entrenamiento empeora (0,57 a 0,73): los casos son pocos y muy distintos. El juez da peso al texto completo y a los nombres, y casi nada al texto sin nombres: decide por hecho. `similitud.py` queda para volver a probar con los rasgos de la ficha.
+- **Identidad fija (alternativa 1), sin juez: empeora.** Asignar cada nota una sola vez, al llegar, parte historias que el agrupador por lotes une después: las primeras notas del deck de Caballito se pegaron a la historia del Trambus, que ya existía, y Menem reelecto quedó en dos historias armadas en paralelo. Con el rearmado nocturno mejora, pero las notas del día siguen decidiéndose en línea. Las notas mal ubicadas caen en la zona gris (similitud promedio entre 0,07 y 0,14), que es donde la propuesta pone al juez: **la medición que define es con juez** (workflow «Identidad fija con juez»).
+- **Cuánto preguntaría el juez con identidad fija** (17b con zona gris de 0,07 a 0,14, sin modelo): unas 490 preguntas de nota contra historia y 90 de historia contra historia por día, unas 580 decisiones. En lotes por vuelta serían entre 700 y 1.000 neuronas por día, por debajo de la estimación de la investigación (2.000 a 3.300). Las que tocan los casos son 536 en los 22 días.
+- **Ficha del hecho (alternativa 2):** con Gemma, en lotes de 20, **1,72 neuronas por nota** (medido: 2.024 neuronas, 1.179 notas). En 819 el modelo copió la «N» del formato y corrió los campos; se corrigieron las instrucciones (con una línea de ejemplo) y el lector, y se vuelven a pedir. La fecha del hecho sale inconsistente (el mismo partido, con fecha 22/11 y 24/11), así que por ahora no se usa. La pareja de equipos sí es estable.
+- **Partidos por ficha:** las notas que la ficha marca como partido de los mismos dos equipos, dentro de las 72 horas, van a un grupo propio. Arregla Central-Gimnasia (sacaba una nota del grupo de 78 de los cuartos) sin romper ningún caso. Es la primera mejora limpia sin modelo desde la iteración 9.
+- **Reubicar notas: no se usa.** Saca notas de grupos armados por una palabra (Santucho con «dictaduras»), pero también parte historias grandes en sus hechos: el grupo del BCRA se dividió en el acto de Milei, la promulgación y Redrado, y el caso perdió la vigencia. Corta por hecho, no por historia.
+- **Lo que falta medir con modelo** (16/12, cuando haya cupo): la 18a (16a + partidos por ficha) y la identidad fija con juez (17j).
+- **Diagnóstico de los 3 partidos de la 16a:** en los tres, la historia principal está bien armada y lo que falta son notas sueltas en grupos chicos formados por una palabra en común («duras críticas», «conducción», «dictaduras», «pensar») o en un grupo grande mezclado (los cuartos del Clausura).
