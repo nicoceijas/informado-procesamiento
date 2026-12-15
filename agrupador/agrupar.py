@@ -87,6 +87,9 @@ PARAMS = {
     "editor_min_nota": 0.15,       # similitud mínima entre una nota y el centro de un grupo para preguntar
     "editor_vecinos_nota": 1,      # cuántos grupos se consultan por nota
     "editor_clave": "descripcion", # «ancla»: una respuesta vale mientras no cambie la nota más vieja de cada grupo
+    # Iteración 15 (14/12): preguntas en lotes (un pedido con varios pares). 0 o 1 = de a una, como antes.
+    # El proveedor (Cloudflare o GitHub Models) y el modelo van en EDITOR_PROVEEDOR y EDITOR_MODELO.
+    "editor_lote": 0,
 }
 _VECTORES_NOMBRES = None
 _VECTORES_COMUN = None
@@ -237,8 +240,89 @@ def _solo_ids():
     return set(json.loads(Path(ruta).read_text(encoding="utf-8"))) if ruta else None
 
 
+def editar_en_lotes(grupos, tiempos):
+    """Iteración 15 (14/12): lo mismo que editar() (separar y unir, con la v4), pero primero junta todas
+    las preguntas y las manda en lotes. Como las uniones se deciden juntas, un par se pregunta aunque
+    otra unión ya lo hubiera resuelto. No tiene la revisión nota por nota."""
+    from sklearn.preprocessing import normalize
+    from agrupador import editor
+    solo = _solo_ids()
+    notas = _NOTAS_SEMANA
+    editor.VERSION = PARAMS.get("editor_version", "v4")
+    tam = int(PARAMS["editor_lote"])
+
+    def relevante(g):
+        return solo is None or any(notas[i]["id"] in solo for i in g)
+
+    def centrales(g):
+        if len(g) <= 4:
+            return None
+        sub = normalize(_VECTORES[g])
+        c = normalize(np.asarray(sub.mean(axis=0)))[0]
+        return [notas[g[int(k)]] for k in np.argsort(-(sub @ c), kind="stable")[:2]]
+    # 1. Separar: una nota internacional en un grupo de notas nacionales.
+    consultas = []
+    for gi, g in enumerate(grupos):
+        inter = [i for i in g if notas[i]["tema"] == "internacionales"]
+        resto = [i for i in g if notas[i]["tema"] != "internacionales"]
+        if inter and len(inter) < len(resto) and len(g) >= 3 and relevante(g):
+            mayoria = [notas[j] for j in g if j not in inter]
+            consultas += [(gi, i, ([notas[i]], mayoria, None, centrales([j for j in g if j not in inter])))
+                          for i in inter]
+    fuera = set()
+    if consultas:
+        r = editor.decidir_lote([c[2] for c in consultas], tam)
+        fuera = {i for (gi, i, _), x in zip(consultas, r) if x is False}
+    nuevos = []
+    for g in grupos:
+        quedan = [i for i in g if i not in fuera]
+        if quedan:
+            nuevos.append(quedan)
+    nuevos += [[i] for i in sorted(fuera)]
+    grupos = nuevos
+    # 2. Unir: pares de grupos parecidos dentro de la ventana.
+    C = normalize(np.vstack([np.asarray(_VECTORES[g].mean(axis=0)) for g in grupos]))
+    S = C @ C.T
+    np.fill_diagonal(S, 0.0)
+    ventana = PARAMS["ventana_horas"] * 3600
+    ini = [min(tiempos[i] for i in g) for g in grupos]
+    fin = [max(tiempos[i] for i in g) for g in grupos]
+    pares = []
+    for k in range(len(grupos)):
+        if not relevante(grupos[k]):
+            continue
+        for j in np.argsort(-S[k])[:PARAMS["editor_vecinos"]]:
+            j = int(j)
+            if S[k, j] < PARAMS["editor_min"] or (min(k, j), max(k, j)) in pares:
+                continue
+            if ini[k] - fin[j] > ventana or ini[j] - fin[k] > ventana:
+                continue
+            pares.append((min(k, j), max(k, j)))
+    padre = list(range(len(grupos)))
+
+    def raiz(k):
+        while padre[k] != k:
+            padre[k] = padre[padre[k]]
+            k = padre[k]
+        return k
+    if pares:
+        r = editor.decidir_lote([([notas[i] for i in grupos[a]], [notas[i] for i in grupos[b]],
+                                  centrales(grupos[a]), centrales(grupos[b])) for a, b in pares], tam)
+        for (a, b), x in zip(pares, r):
+            if x:
+                padre[raiz(b)] = raiz(a)
+    unidos = defaultdict(list)
+    for k, g in enumerate(grupos):
+        unidos[raiz(k)].extend(g)
+    editor.guardar_cache()
+    print(f"editor: {editor.preguntas} preguntas, {editor.nuevas} nuevas, {editor.pedidos} pedidos", file=sys.stderr)
+    return list(unidos.values())
+
+
 def editar(grupos, tiempos):
     """Iteración 11 (13/12): el modelo decide los casos dudosos (agrupador/editor.py)."""
+    if int(PARAMS.get("editor_lote") or 0) > 1:
+        return editar_en_lotes(grupos, tiempos)
     from sklearn.preprocessing import normalize
     from agrupador import editor
     solo = _solo_ids()

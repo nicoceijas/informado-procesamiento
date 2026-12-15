@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  models: read   # 14/12: GitHub Models para el editor, con el token del propio workflow
 
 concurrency:
   group: experimento-temas
@@ -56,6 +57,29 @@ jobs:
             ~/.cache/huggingface
           key: significado-${{ github.run_id }}
           restore-keys: significado-
+      - name: Elegir los modelos de GitHub Models (catálogo)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p evaluacion/temas/resultados
+          curl -s -H "Authorization: Bearer $GITHUB_TOKEN" https://models.github.ai/catalog/models > /tmp/catalogo.json || true
+          python - <<'PY'
+          import json, os
+          try:
+              cat = json.load(open("/tmp/catalogo.json"))
+          except Exception:
+              cat = []
+          json.dump([{k: m.get(k) for k in ("id", "rate_limit_tier", "limits", "publisher")} for m in cat],
+                    open("evaluacion/temas/resultados/github_models_catalogo.json", "w"), indent=1)
+          bajos = {m["id"] for m in cat if m.get("rate_limit_tier") == "low"}
+          preferidos = ["openai/gpt-4.1-mini", "openai/gpt-5-mini", "openai/gpt-4o-mini", "meta/llama-3.3-70b-instruct",
+                        "meta/Llama-3.3-70B-Instruct", "mistral-ai/mistral-medium-2505", "openai/gpt-4.1-nano"]
+          elegidos = [m for m in preferidos if m in bajos] or sorted(bajos) or ["openai/gpt-4.1-mini"]
+          elegidos = (elegidos + elegidos)[:2]
+          print("Modelos elegidos:", elegidos)
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write(f"MODELO1={elegidos[0]}\nMODELO2={elegidos[1]}\n")
+          PY
       - name: Correr las variantes
         env:
           # 13/12: el editor (agrupador/editor.py) usa el mismo modelo que el titulador. Tope total de
@@ -63,7 +87,11 @@ jobs:
           CF_CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_CLAVE: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           EDITOR_CACHE: ${{ github.workspace }}/evaluacion/temas/resultados/editor_cache.json
-          EDITOR_TOPE_TOTAL: "700"   # 14/12: dos variantes de la v4 (unas 7,5 neuronas por pregunta)
+          # 14/12: con Gemma, cada pregunta cuesta unas 19 neuronas (no 7,5): 80 preguntas son unas 1.500.
+          EDITOR_TOPE_TOTAL: "80"
+          # GitHub Models: pedidos por corrida (el cupo es de unos 150 por día y por modelo).
+          EDITOR_TOPE_PEDIDOS: "140"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python - <<'PY'
           import json

@@ -234,3 +234,130 @@ def componer(notas, maximo_llamadas, maximo_notas=15):
     mostradas = {p for g in salida for p in g}
     salida[0].extend(k for k in range(len(notas)) if k not in mostradas)
     return salida
+
+
+# ---------------------------------------------------------------------------------------------------
+# Iteración 15 (14/12): el editor en GitHub Models y las preguntas en lotes.
+#
+# GitHub Models se llama desde GitHub Actions con el token del propio workflow (permiso «models: read»),
+# sin claves nuevas. Su cupo gratis se cuenta en pedidos por día (unos 150 por modelo en los modelos de
+# nivel bajo), así que cada pedido lleva un lote de pares. Las respuestas se guardan con una clave que
+# incluye el proveedor y el modelo, para no mezclarlas con las de Gemma.
+URL_GITHUB = "https://models.github.ai/inference/chat/completions"
+SISTEMA_LOTE = SISTEMA_V4.replace(
+    "Te paso dos grupos de notas. Decidí si son parte de la MISMA HISTORIA",
+    "Te paso varios pares de grupos de notas, numerados. Para cada par, decidí si los dos grupos son parte "
+    "de la MISMA HISTORIA").replace(
+    'Respondé solo con un objeto JSON: {"mismo_asunto": true o false, "motivo": "una frase corta"}',
+    'Respondé solo con un objeto JSON, con una respuesta por par y en el mismo orden: '
+    '{"respuestas": [{"par": 1, "mismo_asunto": true o false, "motivo": "una frase corta"}, ...]}')
+pedidos = 0
+
+
+def proveedor():
+    return os.environ.get("EDITOR_PROVEEDOR", "cloudflare")
+
+
+def _clave_lote(a, b):
+    modelo = os.environ.get("EDITOR_MODELO", MODELO) if proveedor() == "github" else MODELO
+    return f"{proveedor()}:{modelo}:{VERSION}:" + hashlib.sha1("\n||\n".join(sorted([a, b])).encode()).hexdigest()
+
+
+def _pedir_lote(texto, n):
+    """Lista de n respuestas (True/False/None) para un lote, o None si el pedido falló."""
+    import time
+    global pedidos
+    cache = _cargar_cache()
+    tope = int(os.environ.get("EDITOR_TOPE_PEDIDOS", "0") or 0)
+    if tope and cache.get("_pedidos", 0) >= tope:
+        return None
+    if proveedor() == "github":
+        url, clave = URL_GITHUB, os.environ.get("GITHUB_TOKEN")
+        modelo = os.environ.get("EDITOR_MODELO", "openai/gpt-4.1-mini")
+        cuerpo = {"model": modelo, "temperature": 0, "max_tokens": 120 + 60 * n}
+        headers = {"Authorization": f"Bearer {clave}", "Content-Type": "application/json",
+                   "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+    else:
+        url, clave = URL.format(cuenta=os.environ.get("CF_CUENTA")), os.environ.get("CF_CLAVE")
+        cuerpo = {"model": MODELO, "temperature": 0, "max_completion_tokens": 120 + 60 * n,
+                  "chat_template_kwargs": {"enable_thinking": False}}
+        headers = {"Authorization": f"Bearer {clave}", "Content-Type": "application/json"}
+    if not clave:
+        return None
+    cuerpo["messages"] = [{"role": "system", "content": SISTEMA_LOTE}, {"role": "user", "content": texto}]
+    for intento in range(2):
+        cache["_pedidos"] = cache.get("_pedidos", 0) + 1
+        pedidos += 1
+        try:
+            req = urllib.request.Request(url, data=json.dumps(cuerpo).encode(), headers=headers)
+            with urllib.request.urlopen(req, timeout=120) as r:
+                resp = json.loads(r.read())
+            uso = resp.get("usage") or {}
+            cache["_tokens_entrada"] = cache.get("_tokens_entrada", 0) + uso.get("prompt_tokens", 0)
+            cache["_tokens_salida"] = cache.get("_tokens_salida", 0) + uso.get("completion_tokens", 0)
+            salida = (resp["choices"][0]["message"].get("content") or "").strip()
+            break
+        except urllib.error.HTTPError as e:
+            cuerpo_error = e.read().decode(errors="replace")[:300]
+            print(f"editor: error del modelo: HTTP {e.code}: {cuerpo_error}", file=sys.stderr)
+            # 15 pedidos por minuto: ante un 429 por minuto se espera y se reintenta una vez. Si el
+            # cupo del día se agotó, el reintento también falla y se corta.
+            if e.code == 429 and intento == 0:
+                time.sleep(65)
+                continue
+            return None
+        except Exception as e:
+            print(f"editor: error del modelo: {e}", file=sys.stderr)
+            return None
+    else:
+        return None
+    # Pausa entre pedidos para no pasar los 15 por minuto de GitHub Models.
+    time.sleep(float(os.environ.get("EDITOR_PAUSA", "4.5")))
+    i, j = salida.find("{"), salida.rfind("}")
+    try:
+        lista = json.loads(salida[i:j + 1])["respuestas"]
+    except Exception:
+        print(f"editor: respuesta sin JSON: {salida[:160]!r}", file=sys.stderr)
+        return None
+    res = [None] * n
+    for k, r in enumerate(lista):
+        p = int(r.get("par", k + 1)) - 1
+        if 0 <= p < n and isinstance(r.get("mismo_asunto"), bool):
+            res[p] = (r["mismo_asunto"], str(r.get("motivo", ""))[:200])
+    return res
+
+
+def decidir_lote(pares, tamano=10):
+    """pares: lista de (notas_a, notas_b, centrales_a, centrales_b). Devuelve True/False/None por par.
+
+    Lo que ya está guardado no se pregunta. Lo demás se pregunta de a `tamano` pares por pedido."""
+    global preguntas, nuevas
+    cache = _cargar_cache()
+    textos = [(describir(a, centrales=ca), describir(b, centrales=cb)) for a, b, ca, cb in pares]
+    claves = [_clave_lote(a, b) for a, b in textos]
+    res = [None] * len(pares)
+    faltan = []
+    for k, c in enumerate(claves):
+        preguntas += 1
+        if c in cache:
+            res[k] = cache[c]["mismo_asunto"]
+        elif k not in faltan and c not in [claves[x] for x in faltan]:
+            faltan.append(k)
+    nuevas += len(faltan)
+    if os.environ.get("EDITOR_SOLO_CONTAR"):
+        for k in faltan:
+            cache[claves[k]] = {"mismo_asunto": None, "contada": True}
+        global pedidos
+        pedidos += -(-len(faltan) // tamano)
+        return [cache[c]["mismo_asunto"] for c in claves]
+    for i in range(0, len(faltan), tamano):
+        grupo = faltan[i:i + tamano]
+        texto = "\n\n".join(f"PAR {n + 1}\nGrupo A:\n{textos[k][0]}\nGrupo B:\n{textos[k][1]}"
+                            for n, k in enumerate(grupo))
+        r = _pedir_lote(texto, len(grupo))
+        if r is None:
+            continue
+        for k, x in zip(grupo, r):
+            if x is not None:
+                cache[claves[k]] = {"mismo_asunto": x[0], "motivo": x[1], "a": textos[k][0][:300], "b": textos[k][1][:300]}
+    return [cache[c]["mismo_asunto"] if c in cache else None for c in claves]
