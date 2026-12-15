@@ -156,3 +156,29 @@ Repite el 11/12 con una vuelta cada 30 minutos (49 vueltas), con los ids de la v
 - La medición de un experimento con modelo solo vale si llegaron todas las respuestas: una pregunta sin respuesta deja el grupo como lo armaron las palabras, y eso puede dar mejor o peor por casualidad.
 - El modelo juzga bien pares limpios, pero las palabras le entregan grupos mezclados. El límite está más en la calidad de los grupos que en el modelo.
 - La evaluación por casos no mide el costo ni la cantidad: el control general tiene que acompañar cada iteración.
+
+## Quinta serie (14 y 15/12): el editor en otro servicio y las vueltas de 10 minutos
+
+### Los casos
+
+| # | Cambio | Notas bien | Composición bien | Partidos | Vigencia bien | Preguntas al modelo |
+|---|---|---|---|---|---|---|
+| 14b completa | Editor v4 en Gemma (Cloudflare), con las 65 respuestas que faltaban | **94,7 %** | 34 de 38 | 4 | 100 % | 65 más |
+| 15a y 15b | Editor v4 en GitHub Models, en lotes de 10 | no se pudo medir | | | | 0 respuestas |
+
+- **14b completa** es la mejor medición hasta ahora en notas bien ubicadas. Redrado pasa de 5 pedazos a 3. Pero el ICE se parte, porque con su respuesta el editor separa la demanda de las huelgas de hambre, y la ficha dice que son la misma historia. Falta que Nico confirme esa ficha.
+- **GitHub Models ya no existe:** GitHub lo retiró el 30/7/2026. El servicio responde «200 OK» en texto, sin modelo detrás (diagnóstico del 15/12 con una llamada). Las variantes 15a y 15b dieron lo mismo que sin editor. El código de proveedor y lotes (`editor_lote`, `EDITOR_PROVEEDOR`) queda, porque sirve con cualquier servicio compatible.
+- **Las preguntas en lotes con Gemma** todavía no se midieron en los casos. Hay que ver si decide igual de bien con 10 pares por pedido que con uno.
+
+### Control general con vueltas cada 10 minutos (11/12, 145 vueltas, 12 historias de Hoy)
+
+| Regla para rehacer un título | Títulos por día |
+|---|---|
+| Con cualquier cambio de notas (la de hoy) | 662 |
+| Si cambia la nota representativa del tema | 284 |
+| Con 5 notas nuevas | 173 |
+| Con un 30 % de notas nuevas | **149** |
+
+Con vueltas cada 10 minutos, la regla de hoy titularía 662 veces por día. Con «30 % de notas nuevas» serían 149, menos que los 258 que hace hoy `main` con vueltas cada 30 minutos. Esta regla se adapta al tamaño de la historia, que era la objeción de Nico a «5 notas».
+
+**El editor solo sobre lo visible, cada hora y en lotes de 10:** 24 vueltas por día, 1.694 decisiones y 192 pedidos (entre 1 y 18 por vuelta). Con Gemma, en lotes, cada decisión costaría unas 8 neuronas (estimación: comparten las instrucciones). Serían unas 13.500 neuronas por día, más que todo el cupo gratis, sin contar el titulador. **Así no entra.** Para que entre hay que bajar la demanda unas 4 veces: correrlo cada 3 o 4 horas, guardar las respuestas por «ancla» y no por descripción, y consultar 2 vecinos en lugar de 3. Eso se mide con el control general antes de gastar cupo.
