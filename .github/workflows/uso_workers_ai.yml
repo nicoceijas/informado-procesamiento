@@ -1,0 +1,68 @@
+name: Uso de Workers AI
+
+# 15/12: consulta de solo lectura al GraphQL Analytics API de Cloudflare: neuronas y pedidos de Workers AI
+# por modelo y por hora, para saber qué gastó el cupo del 14/12. Solo guarda números agregados.
+on:
+  push:
+    branches: [iteracion-temas]
+    paths: [".github/workflows/uso_workers_ai.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  uso:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Consultar
+        env:
+          CF_CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_CLAVE: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          def gql(q, v=None):
+              req = urllib.request.Request("https://api.cloudflare.com/client/v4/graphql",
+                  data=json.dumps({"query": q, "variables": v or {}}).encode(),
+                  headers={"Authorization": f"Bearer {os.environ['CF_CLAVE']}", "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      return json.loads(r.read())
+              except urllib.error.HTTPError as e:
+                  return {"errors": [{"message": f"HTTP {e.code}: {e.read().decode()[:300]}"}]}
+          salida = {}
+          # 1. Qué campos tiene el conjunto de datos de Workers AI (el nombre de los campos varía).
+          tipos = {}
+          for t in ("AccountAiInferenceAdaptiveGroups", "AccountAiInferenceAdaptiveGroupsSum", "AccountAiInferenceAdaptiveGroupsDimensions"):
+              r = gql('query($n:String!){__type(name:$n){fields{name type{name kind ofType{name}}}}}', {"n": t})
+              tipos[t] = [f["name"] for f in ((r.get("data") or {}).get("__type") or {}).get("fields") or []]
+          salida["campos"] = tipos
+          sumas = tipos.get("AccountAiInferenceAdaptiveGroupsSum") or []
+          dims = [d for d in ("datetimeHour", "modelId", "model") if d in (tipos.get("AccountAiInferenceAdaptiveGroupsDimensions") or [])]
+          # 2. Neuronas por modelo y por hora, del 13 al 15/12 (UTC).
+          for dia in ("2026-12-13", "2026-12-14", "2026-12-15"):
+              q = ("query($c:String!,$d:Time!,$h:Time!){viewer{accounts(filter:{accountTag:$c}){"
+                   "aiInferenceAdaptiveGroups(limit:1000,filter:{datetime_geq:$d,datetime_lt:$h},orderBy:[datetimeHour_ASC]){"
+                   "count dimensions{" + " ".join(dims) + "} sum{" + " ".join(sumas) + "}}}}}")
+              h = {"2026-12-13": "2026-12-14", "2026-12-14": "2026-12-15", "2026-12-15": "2026-12-16"}[dia]
+              r = gql(q, {"c": os.environ["CF_CUENTA"], "d": dia + "T00:00:00Z", "h": h + "T00:00:00Z"})
+              if r.get("errors"):
+                  salida[dia] = {"error": [e.get("message") for e in r["errors"]]}
+                  continue
+              filas = r["data"]["viewer"]["accounts"][0]["aiInferenceAdaptiveGroups"]
+              salida[dia] = filas
+          os.makedirs("evaluacion/temas/resultados", exist_ok=True)
+          json.dump(salida, open("evaluacion/temas/resultados/uso_workers_ai.json", "w"), ensure_ascii=False, indent=1)
+          print(json.dumps(salida, ensure_ascii=False)[:3000])
+          PY
+      - name: Guardar el resultado en la rama
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evaluacion/temas/resultados/uso_workers_ai.json || true
+          git commit -q -m "Uso de Workers AI: resultados [skip ci]" || exit 0
+          git pull -q --rebase origin iteracion-temas
+          git push -q origin HEAD:iteracion-temas
