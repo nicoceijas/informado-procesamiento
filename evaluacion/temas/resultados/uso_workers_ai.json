@@ -969,6 +969,29 @@
     "totalRequestBytesOut": 64160,
     "totalTiles": 0
    }
+  },
+  {
+   "count": 30,
+   "dimensions": {
+    "datetimeHour": "2026-12-15T16:00:00Z",
+    "modelId": "@cf/google/gemma-4-26b-a4b-it"
+   },
+   "sum": {
+    "totalAudioSeconds": 0,
+    "totalCostMetricValue1": 26762,
+    "totalCostMetricValue2": 1855,
+    "totalInferenceSteps": 0,
+    "totalInferenceTimeMs": 71238,
+    "totalInputLength": 0,
+    "totalInputTokens": 26762,
+    "totalNeurons": 288.06362295150757,
+    "totalOutputTokens": 1855,
+    "totalProcessedPixels": 0,
+    "totalProcessedTiles": 0,
+    "totalRequestBytesIn": 104232,
+    "totalRequestBytesOut": 26467,
+    "totalTiles": 0
+   }
   }
  ]
 }
