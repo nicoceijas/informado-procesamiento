@@ -1,0 +1,63 @@
+{
+ "campos": {
+  "AccountAiInferenceAdaptiveGroups": [
+   "confidence",
+   "count",
+   "dimensions",
+   "sum"
+  ],
+  "AccountAiInferenceAdaptiveGroupsSum": [
+   "totalAudioSeconds",
+   "totalCostMetricValue1",
+   "totalCostMetricValue2",
+   "totalInferenceSteps",
+   "totalInferenceTimeMs",
+   "totalInputLength",
+   "totalInputTokens",
+   "totalNeurons",
+   "totalOutputTokens",
+   "totalProcessedPixels",
+   "totalProcessedTiles",
+   "totalRequestBytesIn",
+   "totalRequestBytesOut",
+   "totalTiles"
+  ],
+  "AccountAiInferenceAdaptiveGroupsDimensions": [
+   "costMetricName1",
+   "costMetricName2",
+   "costMetricValue1",
+   "costMetricValue2",
+   "date",
+   "datetime",
+   "datetimeFifteenMinutes",
+   "datetimeFiveMinutes",
+   "datetimeHour",
+   "datetimeMinute",
+   "datetimeSixHours",
+   "errorCode",
+   "inferenceTimeMs",
+   "modelId",
+   "modelIsBeta",
+   "neurons",
+   "requestBytesIn",
+   "requestBytesOut",
+   "requestSource",
+   "tag"
+  ]
+ },
+ "2026-12-13": {
+  "error": [
+   "not authorized for that account"
+  ]
+ },
+ "2026-12-14": {
+  "error": [
+   "not authorized for that account"
+  ]
+ },
+ "2026-12-15": {
+  "error": [
+   "not authorized for that account"
+  ]
+ }
+}
