@@ -117,7 +117,9 @@ def main():
             r = subprocess.run([sys.executable, *args], cwd=a.raiz, capture_output=True, text=True, env=env)
             if r.returncode != 0:
                 raise SystemExit(f"Falló {args[1]} con ahora={ahora}:\n{r.stderr[-2000:]}")
-            editor_linea = next((l for l in r.stderr.splitlines() if l.startswith("editor:")), editor_linea)
+            # 16/12: la línea con el total («N preguntas, M nuevas»), no las de nota por nota o fuera de lugar
+            editor_linea = next((l for l in r.stderr.splitlines() if l.startswith("editor:") and " nuevas" in l),
+                                editor_linea)
         actual = json.loads((salida / "actual.json").read_text(encoding="utf-8"))
         anterior_ids = ids_de(actual)
         hoy_todas = len(actual["hoy"].get("historias", []))
