@@ -119,7 +119,7 @@ jobs:
           EDITOR_PROVEEDOR: cloudflare
           EDITOR_CACHE: /tmp/estado/editor_cache.json
           EDITOR_SOLO_IDS: /tmp/estado/visibles.json
-          EDITOR_TOPE_PEDIDOS: "60"
+          EDITOR_TOPE_PEDIDOS: "20"   # 16/12: ~320 neuronas por vuelta; lo que no entra se pregunta en la vuelta siguiente
           FICHAS: /tmp/estado/fichas.json
         run: |
           # Qué lanzó la corrida (4/12): el aviso de Informado llega como workflow_dispatch; el respaldo, por horario.
