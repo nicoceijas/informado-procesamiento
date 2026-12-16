@@ -971,25 +971,48 @@
    }
   },
   {
-   "count": 6,
+   "count": 103,
    "dimensions": {
     "datetimeHour": "2026-12-16T14:00:00Z",
     "modelId": "@cf/google/gemma-4-26b-a4b-it"
    },
    "sum": {
     "totalAudioSeconds": 0,
-    "totalCostMetricValue1": 6709,
-    "totalCostMetricValue2": 392,
+    "totalCostMetricValue1": 157549,
+    "totalCostMetricValue2": 62348,
     "totalInferenceSteps": 0,
-    "totalInferenceTimeMs": 16130,
+    "totalInferenceTimeMs": 2330821,
     "totalInputLength": 0,
-    "totalInputTokens": 6709,
-    "totalNeurons": 71.68181610107422,
-    "totalOutputTokens": 392,
+    "totalInputTokens": 157549,
+    "totalNeurons": 3132.663596868515,
+    "totalOutputTokens": 62348,
     "totalProcessedPixels": 0,
     "totalProcessedTiles": 0,
-    "totalRequestBytesIn": 25065,
-    "totalRequestBytesOut": 5593,
+    "totalRequestBytesIn": 607351,
+    "totalRequestBytesOut": 248930,
+    "totalTiles": 0
+   }
+  },
+  {
+   "count": 60,
+   "dimensions": {
+    "datetimeHour": "2026-12-16T15:00:00Z",
+    "modelId": "@cf/google/gemma-4-26b-a4b-it"
+   },
+   "sum": {
+    "totalAudioSeconds": 0,
+    "totalCostMetricValue1": 57500,
+    "totalCostMetricValue2": 1282,
+    "totalInferenceSteps": 0,
+    "totalInferenceTimeMs": 361024,
+    "totalInputLength": 0,
+    "totalInputTokens": 57500,
+    "totalNeurons": 557.6908843517303,
+    "totalOutputTokens": 1282,
+    "totalProcessedPixels": 0,
+    "totalProcessedTiles": 0,
+    "totalRequestBytesIn": 237663,
+    "totalRequestBytesOut": 42694,
     "totalTiles": 0
    }
   }
