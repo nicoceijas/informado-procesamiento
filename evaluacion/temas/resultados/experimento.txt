@@ -1,9 +1,9 @@
-### 21a: 20a + nombres exclusivos (60 % de las menciones en un grupo grande) {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3, "editor_version": "v4", "editor_lote": 10, "editor_formato": "corto", "fichas_partidos": 1, "editor_notas": 1, "editor_vecinos_nota": 2, "editor_fuera": 1, "editor_exclusivos": 1} {"EDITOR_PROVEEDOR": "cloudflare", "FICHAS": "evaluacion/temas/resultados/fichas.json"}
+### 21b: 21a con parecido de texto mínimo 0,10 para los nombres exclusivos {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3, "editor_version": "v4", "editor_lote": 10, "editor_formato": "corto", "fichas_partidos": 1, "editor_notas": 1, "editor_vecinos_nota": 2, "editor_fuera": 1, "editor_exclusivos": 1, "editor_exclusivos_texto": 0.1} {"EDITOR_PROVEEDOR": "cloudflare", "FICHAS": "evaluacion/temas/resultados/fichas.json"}
 {
  "casos": 39,
- "notas_bien_ubicadas_pct": 97.0,
- "composicion_ok_pct": 92.3,
- "asuntos_partidos": 3,
+ "notas_bien_ubicadas_pct": 97.8,
+ "composicion_ok_pct": 97.4,
+ "asuntos_partidos": 1,
  "vigencia_ok_pct": 100.0,
  "vigentes_ocultos": 0
 }
@@ -23,7 +23,7 @@ C✓ V✓ papa-amenaza: partido en 1, ajenas 0, sin tema 1, vigente False (esper
 C✓ V· recesion-sin-francia: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · La recesión es parte del plan
 C✓ V✓ papa-garcia-cuerva: partido en 1, ajenas 0, sin tema 0, vigente False (esperado False) · El papa León XIV nombró a García Cuerva en un nuevo cargo del Vaticano vinculado a la tarea pastoral en las cárceles
 C✓ V· control-belgrano-cargas: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Sáenz anunció fondos para los ramales C-14 y C-15, pero el acuerdo todavía debe concretarse
-C✗ V· control-mesa-politica-agenda: partido en 2, ajenas 0, sin tema 0, vigente True (esperado None) · Karina Milei reunió a la mesa política para ordenar la agenda legislativa
+C✓ V· control-mesa-politica-agenda: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Karina Milei reunió a la mesa política para ordenar la agenda legislativa
 C✓ V· control-lla-ucr-la-pampa: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El vocero Ravier impulsa un acuerdo electoral entre La Libertad Avanza y la UCR en La Pampa
 C✓ V· control-hotel-once: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · La Ciudad recuperó un hotel de ocho pisos en pleno Once, usurpado y subalquilado por los okupas
 C✓ V· control-atletas-franceses-chile: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Detuvieron a 14 atletas franceses en Chile por ingresar sin autorización al Gigante de Tarapacá para grabar una publicidad
@@ -40,7 +40,7 @@ C✓ V· control-michael-caine: partido en 1, ajenas 0, sin tema 0, vigente Fals
 C✓ V· control-milei-medio-oriente: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Javier Milei reconoció que subestimó la duración de la guerra en Medio Oriente y atribuyó la recesión al conflicto
 C✓ V· control-final-river-central: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Yael Falcón Pérez será el árbitro de la final entre River y Rosario Central
 C✓ V· control-trump-cuba: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Trump habla de cambios políticos en Cuba "en los próximos dos años, quizás mucho antes"
-C✗ V· control-cia-cuba: partido en 2, ajenas 0, sin tema 0, vigente False (esperado None) · El director de la CIA reveló la advertencia que le hizo al gobierno cubano: “Podrían enfrentarse a una operación similar a la de Venezuela”
+C✓ V· control-cia-cuba: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El director de la CIA reveló la advertencia que le hizo al gobierno cubano: “Podrían enfrentarse a una operación similar a la de Venezuela”
 C✓ V· control-monteoliva-racista: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Monteoliva echó a un funcionario por sus comentarios racistas y su “defensa” fue todavía más racista
 C✓ V· control-eriksen-retiro: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Christian Eriksen anunció su retiro del fútbol profesional a los 34 años
 C✓ V· control-ice-demanda: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · EE.UU.: demandan al ICE por “condiciones inhumanas” en un centro de detención de migrantes
@@ -48,38 +48,38 @@ C✓ V· control-ice-huelga: partido en 1, ajenas 0, sin tema 0, vigente False (
 C✗ V✓ bcra-carta-organica-redrado: partido en 2, ajenas 0, sin tema 1, vigente True (esperado True) · Video: el momento en que Milei descolgó un cartel del BCRA y festejó con sus funcionarios
 
 [2026-11-24T18:00] editor: nota por nota, 1 preguntas, 1 notas mudadas
-[2026-11-24T18:00] editor: fuera de lugar, 18 preguntas, 8 notas mudadas
-[2026-11-24T18:00] editor: 40 preguntas, 4 nuevas, 1 pedidos
+[2026-11-24T18:00] editor: fuera de lugar, 16 preguntas, 8 notas mudadas
+[2026-11-24T18:00] editor: 38 preguntas, 0 nuevas, 0 pedidos
 [2026-11-25T12:00] editor: nota por nota, 3 preguntas, 1 notas mudadas
-[2026-11-25T12:00] editor: fuera de lugar, 32 preguntas, 11 notas mudadas
-[2026-11-25T12:00] editor: 64 preguntas, 16 nuevas, 2 pedidos
+[2026-11-25T12:00] editor: fuera de lugar, 23 preguntas, 10 notas mudadas
+[2026-11-25T12:00] editor: 55 preguntas, 0 nuevas, 0 pedidos
 [2026-11-25T20:00] editor: nota por nota, 3 preguntas, 0 notas mudadas
-[2026-11-25T20:00] editor: fuera de lugar, 31 preguntas, 10 notas mudadas
-[2026-11-25T20:00] editor: 64 preguntas, 15 nuevas, 2 pedidos
+[2026-11-25T20:00] editor: fuera de lugar, 22 preguntas, 9 notas mudadas
+[2026-11-25T20:00] editor: 55 preguntas, 0 nuevas, 0 pedidos
 [2026-11-26T18:00] editor: nota por nota, 7 preguntas, 1 notas mudadas
-[2026-11-26T18:00] editor: fuera de lugar, 32 preguntas, 6 notas mudadas
-[2026-11-26T18:00] editor: 98 preguntas, 15 nuevas, 2 pedidos
+[2026-11-26T18:00] editor: fuera de lugar, 21 preguntas, 5 notas mudadas
+[2026-11-26T18:00] editor: 87 preguntas, 0 nuevas, 0 pedidos
 [2026-11-27T12:00] editor: nota por nota, 9 preguntas, 0 notas mudadas
-[2026-11-27T12:00] editor: fuera de lugar, 57 preguntas, 17 notas mudadas
-[2026-11-27T12:00] editor: 127 preguntas, 26 nuevas, 3 pedidos
+[2026-11-27T12:00] editor: fuera de lugar, 36 preguntas, 15 notas mudadas
+[2026-11-27T12:00] editor: 106 preguntas, 0 nuevas, 0 pedidos
 [2026-11-27T18:00] editor: nota por nota, 13 preguntas, 3 notas mudadas
-[2026-11-27T18:00] editor: fuera de lugar, 43 preguntas, 12 notas mudadas
-[2026-11-27T18:00] editor: 126 preguntas, 11 nuevas, 2 pedidos
+[2026-11-27T18:00] editor: fuera de lugar, 20 preguntas, 8 notas mudadas
+[2026-11-27T18:00] editor: 103 preguntas, 0 nuevas, 0 pedidos
 [2026-11-28T12:00] editor: nota por nota, 2 preguntas, 1 notas mudadas
-[2026-11-28T12:00] editor: fuera de lugar, 43 preguntas, 14 notas mudadas
-[2026-11-28T12:00] editor: 101 preguntas, 11 nuevas, 2 pedidos
+[2026-11-28T12:00] editor: fuera de lugar, 23 preguntas, 9 notas mudadas
+[2026-11-28T12:00] editor: 81 preguntas, 0 nuevas, 0 pedidos
 [2026-12-01T18:00] editor: nota por nota, 7 preguntas, 3 notas mudadas
-[2026-12-01T18:00] editor: fuera de lugar, 42 preguntas, 17 notas mudadas
-[2026-12-01T18:00] editor: 104 preguntas, 13 nuevas, 2 pedidos
+[2026-12-01T18:00] editor: fuera de lugar, 26 preguntas, 13 notas mudadas
+[2026-12-01T18:00] editor: 88 preguntas, 0 nuevas, 0 pedidos
 [2026-12-03T12:00] editor: nota por nota, 7 preguntas, 0 notas mudadas
-[2026-12-03T12:00] editor: fuera de lugar, 33 preguntas, 11 notas mudadas
-[2026-12-03T12:00] editor: 85 preguntas, 15 nuevas, 2 pedidos
+[2026-12-03T12:00] editor: fuera de lugar, 21 preguntas, 9 notas mudadas
+[2026-12-03T12:00] editor: 73 preguntas, 0 nuevas, 0 pedidos
 [2026-12-05T18:00] editor: nota por nota, 5 preguntas, 1 notas mudadas
-[2026-12-05T18:00] editor: fuera de lugar, 20 preguntas, 5 notas mudadas
-[2026-12-05T18:00] editor: 56 preguntas, 10 nuevas, 1 pedidos
+[2026-12-05T18:00] editor: fuera de lugar, 12 preguntas, 5 notas mudadas
+[2026-12-05T18:00] editor: 48 preguntas, 0 nuevas, 0 pedidos
 [2026-12-09T18:00] editor: nota por nota, 5 preguntas, 0 notas mudadas
-[2026-12-09T18:00] editor: fuera de lugar, 14 preguntas, 5 notas mudadas
-[2026-12-09T18:00] editor: 40 preguntas, 8 nuevas, 1 pedidos
+[2026-12-09T18:00] editor: fuera de lugar, 9 preguntas, 4 notas mudadas
+[2026-12-09T18:00] editor: 35 preguntas, 0 nuevas, 0 pedidos
 [2026-12-11T18:00] editor: nota por nota, 3 preguntas, 1 notas mudadas
-[2026-12-11T18:00] editor: fuera de lugar, 17 preguntas, 7 notas mudadas
-[2026-12-11T18:00] editor: 46 preguntas, 6 nuevas, 1 pedidos
+[2026-12-11T18:00] editor: fuera de lugar, 13 preguntas, 7 notas mudadas
+[2026-12-11T18:00] editor: 42 preguntas, 0 nuevas, 0 pedidos
