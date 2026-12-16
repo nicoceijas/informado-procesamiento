@@ -85,7 +85,7 @@ def main():
             ea = any(tt in v["a"] for tt in tits)
             eb = any(tt in v["b"] for tt in tits)
             if ea and eb:
-                print(f"   {v['mismo_asunto']}: {v['motivo']}\n      A: {v['a'][:150]!r}\n      B: {v['b'][:150]!r}")
+                print(f"   {v['mismo_asunto']}: {v.get('motivo', '')}\n      A: {v['a'][:150]!r}\n      B: {v['b'][:150]!r}")
 
 
 if __name__ == "__main__":

@@ -34,7 +34,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from .config import CONFIG
 from .continuidad import ids_temas, notas_historias
 from .historias import PARAMS_HISTORIAS, armar_historias, propuesta
-from .stopwords import CLAVES_GENERICAS, STOPWORDS
+from .stopwords import CLAVES_GENERICAS, PALABRAS_PRENSA, STOPWORDS
 from .fechas import estado_por_fecha, fechas_en
 from .texto import coincidencias, normalizar, quitar
 
@@ -103,6 +103,10 @@ PARAMS = {
     # marca como partido de los mismos dos equipos, dentro de la ventana, van a un mismo grupo y salen del
     # grupo donde estaban. Las fichas se leen de la variable FICHAS (evaluacion/temas/resultados/fichas.json).
     "fichas_partidos": 0,
+    "palabras_prensa": 0,          # 16/12: 1 = los adjetivos de prensa (stopwords.PALABRAS_PRENSA) no cuentan
+    "editor_fuera": 0,             # 16/12: 1 = el editor revisa notas fuera de lugar en grupos de cualquier tamaño
+    "editor_fuera_min": 0.15,
+    "editor_fuera_margen": 0.05,
 }
 _VECTORES_NOMBRES = None
 _VECTORES_COMUN = None
@@ -351,11 +355,13 @@ def editar_en_lotes(grupos, tiempos):
         ini2 = [min(tiempos[i] for i in g) for g in final]
         fin2 = [max(tiempos[i] for i in g) for g in final]
         k_nota = int(PARAMS.get("editor_vecinos_nota", 2))
-        consultas = []
+        consultas, sim_nota = [], {}
         for k, g in enumerate(final):
             if len(g) > chico or not relevante(g):
                 continue
             for i in g:
+                if i in _PARTIDOS_POR_FICHA:
+                    continue
                 s = np.where(grande, (C2 @ normalize(_VECTORES[i]).T).toarray().ravel(), -1.0)
                 cand = [int(j) for j in np.argsort(-s)[:k_nota] if s[j] >= PARAMS.get("editor_min_nota", 0.15)]
                 if N2 is not None and PARAMS.get("editor_min_nota_nombres"):
@@ -369,6 +375,9 @@ def editar_en_lotes(grupos, tiempos):
                 for j in cand:
                     if tiempos[i] < ini2[j] - ventana or tiempos[i] > fin2[j] + ventana:
                         continue
+                    if s[j] < PARAMS.get("editor_min_nota_texto", 0.0):
+                        continue
+                    sim_nota[(i, j)] = float(s[j])
                     consultas.append((i, j, ([notas[i]], [notas[x] for x in final[j]], None, centrales(final[j]))))
         movidas = {}
         if consultas:
@@ -376,12 +385,76 @@ def editar_en_lotes(grupos, tiempos):
             for (i, j, _), x in zip(consultas, r):
                 if x and i not in movidas:
                     movidas[i] = j
+        if os.environ.get("EDITOR_DEPURAR"):
+            for i, j in movidas.items():
+                print(f"  mudada ({sim_nota.get((i, j), 0):.3f}): {notas[i]['titulo'][:70]} → grupo de {len(final[j])}: {notas[final[j][0]]['titulo'][:60]}",
+                      file=sys.stderr)
         if movidas:
             nuevos = [[i for i in g if i not in movidas] for g in final]
             for i, j in movidas.items():
                 nuevos[j].append(i)
             final = [g for g in nuevos if g]
         print(f"editor: nota por nota, {len(consultas)} preguntas, {len(movidas)} notas mudadas", file=sys.stderr)
+    # 4. Iteración 20 (16/12): notas fuera de lugar. Una nota que se parece claramente más al centro de otro
+    # grupo grande que al de su propio grupo (sin ella) se pregunta contra ese grupo; si el juez dice que sí,
+    # se muda. Cubre notas metidas en grupos mezclados de cualquier tamaño («La UBA canceló el homenaje»
+    # dentro del grupo de la mesa política) y no toca los grupos coherentes. Las notas de partidos por
+    # ficha no se mueven.
+    if PARAMS.get("editor_fuera") and len(final) > 1:
+        import scipy.sparse as sp
+        V = normalize(_VECTORES)
+        filas = np.concatenate([[k] * len(g) for k, g in enumerate(final)])
+        cols = np.concatenate([g for g in final])
+        M = sp.csr_matrix((np.ones(len(cols)), (filas, cols)), shape=(len(final), V.shape[0]))
+        S = (M @ V).tocsr()
+        norma2 = np.asarray(S.multiply(S).sum(axis=1)).ravel()
+        tam_f = np.array([len(g) for g in final])
+        grande = tam_f > int(PARAMS.get("editor_chico", 3))
+        ini2 = [min(tiempos[i] for i in g) for g in final]
+        fin2 = [max(tiempos[i] for i in g) for g in final]
+        fijas = set(_PARTIDOS_POR_FICHA)
+        consultas, sim_fuera = [], {}
+        for k, g in enumerate(final):
+            if not relevante(g):
+                continue
+            for i in g:
+                if i in fijas:
+                    continue
+                d = (S @ V[i].T).toarray().ravel()                    # v_i · S_k
+                propio = d[k]
+                if tam_f[k] > 1:
+                    cos_propio = (propio - 1.0) / np.sqrt(max(norma2[k] - 2 * propio + 1.0, 1e-12))
+                else:
+                    cos_propio = 0.0
+                c = np.where(grande, d / np.sqrt(np.maximum(norma2, 1e-12)), -1.0)
+                c[k] = -1.0
+                j = int(c.argmax())
+                if c[j] < PARAMS.get("editor_fuera_min", 0.15) or c[j] < cos_propio + PARAMS.get("editor_fuera_margen", 0.05):
+                    continue
+                if tiempos[i] < ini2[j] - ventana or tiempos[i] > fin2[j] + ventana:
+                    continue
+                sim_fuera[(i, j)] = (round(float(cos_propio), 3), round(float(c[j]), 3))
+                consultas.append((i, j, ([notas[i]], [notas[x] for x in final[j]], None, centrales(final[j]))))
+        movidas = {}
+        if os.environ.get("EDITOR_DEPURAR"):
+            for i, j, _ in consultas:
+                print(f"  pregunta fuera de lugar {sim_fuera[(i, j)]}: {notas[i]['titulo'][:70]} → "
+                      f"{notas[final[j][0]]['titulo'][:50]}", file=sys.stderr)
+        if consultas:
+            r = decidir([c[2] for c in consultas], tam)
+            for (i, j, _), x in zip(consultas, r):
+                if x and i not in movidas:
+                    movidas[i] = j
+        if os.environ.get("EDITOR_DEPURAR"):
+            for i, j in movidas.items():
+                print(f"  fuera de lugar {sim_fuera[(i, j)]}: {notas[i]['titulo'][:70]} → grupo de {len(final[j])}: "
+                      f"{notas[final[j][0]]['titulo'][:50]}", file=sys.stderr)
+        if movidas:
+            nuevos = [[i for i in g if i not in movidas] for g in final]
+            for i, j in movidas.items():
+                nuevos[j].append(i)
+            final = [g for g in nuevos if g]
+        print(f"editor: fuera de lugar, {len(consultas)} preguntas, {len(movidas)} notas mudadas", file=sys.stderr)
     editor.guardar_cache()
     print(f"editor: {editor.preguntas} preguntas, {editor.nuevas} nuevas, {editor.pedidos} pedidos", file=sys.stderr)
     return final
@@ -507,6 +580,8 @@ def editar(grupos, tiempos):
 
 
 
+_PARTIDOS_POR_FICHA = set()   # notas que la regla de partidos por ficha juntó (el editor no las mueve)
+
 _GENERICAS_EQUIPO = {"club", "atletico", "deportivo", "sportivo", "ca", "cd", "racing club", "de", "la", "el", "los",
                      "seleccion", "real", "fc", "sc"}
 
@@ -552,8 +627,10 @@ def partidos_por_ficha(grupos, tiempos):
                 for x in tramo:
                     mover[x] = len(nuevos_grupos) - 1
             tramo = [k] if k is not None else []
+    _PARTIDOS_POR_FICHA.clear()
     if not mover:
         return grupos
+    _PARTIDOS_POR_FICHA.update(mover)
     salida = [[i for i in g if i not in mover] for g in grupos]
     # El grupo nuevo se queda con el resto de su grupo de origen si ahí son mayoría (la previa sin ficha).
     print(f"partidos por ficha: {len(nuevos_grupos)} grupos, {len(mover)} notas", file=sys.stderr)
@@ -971,6 +1048,8 @@ def cargar_notas(carpeta, secciones=None):
 
 def main(ahora=None):
     global _VECTORES
+    if PARAMS.get("palabras_prensa"):
+        STOPWORDS.update(PALABRAS_PRENSA)
     ahora = ahora or datetime.now(timezone.utc)
     hoy = ahora.astimezone(AR).date()
     todas = cargar_notas(NOTAS, SECCIONES)

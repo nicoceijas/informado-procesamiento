@@ -1,7 +1,7 @@
 {
  "variantes": [
   {
-   "nombre": "19b: 19a + candidatos por nombres (0,15), grupos de hasta 4",
+   "nombre": "20a: 19a + notas fuera de lugar (mín. 0,15, margen 0,05)",
    "params": {
     "editor": 1,
     "editor_min": 0.15,
@@ -12,8 +12,7 @@
     "fichas_partidos": 1,
     "editor_notas": 1,
     "editor_vecinos_nota": 2,
-    "editor_min_nota_nombres": 0.15,
-    "editor_chico": 4
+    "editor_fuera": 1
    },
    "env": {
     "EDITOR_PROVEEDOR": "cloudflare",
@@ -21,7 +20,7 @@
    }
   },
   {
-   "nombre": "19c: 19b con grupos de hasta 5",
+   "nombre": "20b: 19a + palabras de prensa",
    "params": {
     "editor": 1,
     "editor_min": 0.15,
@@ -32,8 +31,27 @@
     "fichas_partidos": 1,
     "editor_notas": 1,
     "editor_vecinos_nota": 2,
-    "editor_min_nota_nombres": 0.15,
-    "editor_chico": 5
+    "palabras_prensa": 1
+   },
+   "env": {
+    "EDITOR_PROVEEDOR": "cloudflare",
+    "FICHAS": "evaluacion/temas/resultados/fichas.json"
+   }
+  },
+  {
+   "nombre": "20c: 19a + fuera de lugar + palabras de prensa",
+   "params": {
+    "editor": 1,
+    "editor_min": 0.15,
+    "editor_vecinos": 3,
+    "editor_version": "v4",
+    "editor_lote": 10,
+    "editor_formato": "corto",
+    "fichas_partidos": 1,
+    "editor_notas": 1,
+    "editor_vecinos_nota": 2,
+    "editor_fuera": 1,
+    "palabras_prensa": 1
    },
    "env": {
     "EDITOR_PROVEEDOR": "cloudflare",
