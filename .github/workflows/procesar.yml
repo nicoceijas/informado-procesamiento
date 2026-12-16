@@ -31,7 +31,7 @@ concurrency:
 jobs:
   procesar:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -61,6 +61,10 @@ jobs:
           git fetch -q origin publicado 2>/dev/null && git show origin/publicado:origen.json > /tmp/anterior.json || echo "todavía no hay publicación"
           # Ids estables (4/12): el actual.json anterior, para que los mismos temas e historias conserven su id.
           git show origin/publicado:actual.json > /tmp/actual_anterior.json 2>/dev/null || rm -f /tmp/actual_anterior.json
+          # 16/12: la memoria del editor (respuestas del juez) y las fichas del hecho viajan con lo publicado.
+          mkdir -p /tmp/estado
+          git show origin/publicado:estado/editor_cache.json > /tmp/estado/editor_cache.json 2>/dev/null || rm -f /tmp/estado/editor_cache.json
+          git show origin/publicado:estado/fichas.json > /tmp/estado/fichas.json 2>/dev/null || rm -f /tmp/estado/fichas.json
 
       - uses: actions/setup-python@v5
         with:
@@ -69,7 +73,54 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      - name: Fichas del hecho de las notas nuevas
+        continue-on-error: true   # sin fichas, los partidos se agrupan solo por palabras
+        env:
+          CF_CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_CLAVE: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python -m agrupador.fichas recolector/datos/notas /tmp/estado/fichas.json --dias 8 --tope 600
+
+      - name: Notas de las historias visibles (el editor pregunta solo por ellas)
+        run: |
+          python - <<'PY'
+          import json, os
+          ids = set()
+          if os.path.exists("/tmp/actual_anterior.json"):
+              a = json.load(open("/tmp/actual_anterior.json"))
+              s, h = a.get("semana", {}), a.get("hoy", {})
+              vis = set()
+              for l in (s.get("propuestos"), (h.get("historias") or [])[:12], s.get("propuestos_cuota"),
+                        s.get("afuera"), s.get("afuera_cuota")):
+                  vis.update(l or [])
+              temas = {t["id"]: t for t in a.get("temas", [])}
+              for x in a.get("historias", []):
+                  if x["id"] in vis:
+                      for tid in x["temas"]:
+                          ids.update(n["id"] for n in temas.get(tid, {}).get("notas", []))
+          json.dump(sorted(ids), open("/tmp/estado/visibles.json", "w"))
+          print(f"{len(ids)} notas visibles")
+          # El tope de pedidos del editor se cuenta por vuelta, y la memoria guarda las 20.000 respuestas más nuevas.
+          ruta = "/tmp/estado/editor_cache.json"
+          if os.path.exists(ruta):
+              c = json.load(open(ruta))
+              c["_pedidos"] = c["_llamadas"] = 0
+              claves = [k for k in c if not k.startswith("_")]
+              for k in claves[:-20000]:
+                  del c[k]
+              json.dump(c, open(ruta, "w"), ensure_ascii=False)
+          PY
+
       - name: Procesar
+        env:
+          # 16/12: el editor (juez LLM, formato corto) y las fichas del hecho. Sin clave, el agrupador sigue
+          # solo con palabras.
+          CF_CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_CLAVE: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          EDITOR_PROVEEDOR: cloudflare
+          EDITOR_CACHE: /tmp/estado/editor_cache.json
+          EDITOR_SOLO_IDS: /tmp/estado/visibles.json
+          EDITOR_TOPE_PEDIDOS: "20"   # 16/12: ~320 neuronas por vuelta; lo que no entra se pregunta en la vuelta siguiente
+          FICHAS: /tmp/estado/fichas.json
         run: |
           # Qué lanzó la corrida (4/12): el aviso de Informado llega como workflow_dispatch; el respaldo, por horario.
           DISPARO=$([ "${{ github.event_name }}" = "schedule" ] && echo respaldo || echo aviso)
@@ -83,6 +134,8 @@ jobs:
         run: |
           cd salida
           rm -f estado
+          mkdir -p estado
+          cp /tmp/estado/editor_cache.json /tmp/estado/fichas.json estado/ 2>/dev/null || true
           git init -q -b publicado
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
