@@ -27,6 +27,13 @@ levantar levanto levanta levantan levantaron levantara levantaria levantado leva
 recaudar recaudo recauda recaudan recaudaron recaudara recaudaria recaudado recaudada recaudados recaudadas
 """.split())
 
+# 16/12 (iteración 20, en prueba): adjetivos de prensa que pegaban notas de historias distintas («duras
+# críticas» a la Carta Orgánica con «la dura crítica» a Milito). Se suman con PARAMS «palabras_prensa».
+PALABRAS_PRENSA = set("""
+dura duras duro duros durisima durisimo fuerte fuertes critica criticas criticar critico criticos
+polemica polemico polemicas polemicos insolito insolita tremendo tremenda contundente picante
+""".split())
+
 # Palabras clave de los sitemaps que no hablan del tema.
 CLAVES_GENERICAS = {"edicion impresa", "video", "videos", "diario", "ultimas noticias", "politica", "economia",
                     "sociedad", "deportes", "el mundo", "internacionales", "opinion"}

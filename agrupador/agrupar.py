@@ -17,6 +17,8 @@ acepta un «ahora» fijo para poder comparar corridas.
 """
 import hashlib
 import json
+import sys
+import os
 import math
 import re
 from collections import Counter, defaultdict
@@ -32,7 +34,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from .config import CONFIG
 from .continuidad import ids_temas, notas_historias
 from .historias import PARAMS_HISTORIAS, armar_historias, propuesta
-from .stopwords import CLAVES_GENERICAS, STOPWORDS
+from .stopwords import CLAVES_GENERICAS, PALABRAS_PRENSA, STOPWORDS
 from .fechas import estado_por_fecha, fechas_en
 from .texto import coincidencias, normalizar, quitar
 
@@ -43,6 +45,7 @@ SECCIONES = None                  # secciones.json del clasificador de procesami
 AR = timezone(timedelta(hours=-3))
 
 PARAMS = {
+    # 16/12: en producción, la variante 21b (97,8 % de notas bien, 1 asunto partido en 39 casos; ITERACIONES.md).
     "umbral": 0.30,            # similitud mínima para unir dos notas
     "umbral_paso": 0.06,       # cuánto se endurece al partir un grupo grande
     "max_grupo": 35,           # notas máximas antes de partir un grupo
@@ -57,7 +60,68 @@ PARAMS = {
     "poda_max_grupo": 6,
     "poda_cero": 0.01,
     "poda_margen": 0.05,
+    # Iteración de los temas (11/12, ARQUITECTURA.md sección 6): unión por promedio en lugar de cadena.
+    "metodo": "promedio",          # «cadena» = el de antes
+    "umbral_promedio": 0.08,       # similitud promedio mínima entre dos grupos para unirlos
+    "peso_comun": 0.7,             # cuánto pesa la similitud sin nombres propios (asunto ≠ protagonista)
+    "umbral_centroide": 0.0,       # segunda pasada: une los grupos cuyos centros se parecen (0 = no)
+    "centroide_con_nombres": 0,    # 1 = la segunda pasada compara con nombres propios (texto completo)
+    "hoy_ventana_horas": 24,        # «Hoy» = las últimas N horas (Nico, 11/12: 24); 0 = el día de calendario
+    "factor_internacional": 1.0,   # multiplica la similitud entre una nota internacional y una que no lo es
+    "centro_nombres": 0.3,         # segunda pasada doble: similitud mínima de nombres propios entre centros
+    "centro_comun": 0.15,           # … y de lo que se habla (sin nombres). 0 = no se usa
+    "umbral_adjuntar": 0.0,        # una nota suelta (o un grupo de un solo diario) se pega al grupo más parecido
+    "incluir_otros": 1,            # 1 = las notas de «otros» pueden sumarse a un tema (no forman tema solas)
+    "peso_significado": 0.0,       # cuánto pesa la similitud por significado (embeddings); 0 = no se usa
+    "modelo_significado": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "base_significado": 0.3,       # similitud de significado que se considera «nada en común» (se lleva a 0)
+    "editor": 1,                   # 1 = el modelo decide los casos dudosos (agrupador/editor.py)
+    "editor_min": 0.15,            # similitud mínima entre centros para preguntar si dos grupos se unen
+    "editor_vecinos": 3,           # cuántos grupos parecidos se consultan por grupo
+    "editor_max_llamadas": 150,    # tope de preguntas nuevas al modelo por corrida
+    "editor_componer": 0,          # 1 = el editor ordena por asunto los grupos mezclados (iteración 12)
+    "editor_cohesion": 0.12,       # un grupo de 4 notas o más con similitud promedio menor se revisa
+    # Iteración 14 (14/12): versión de las instrucciones del editor y revisión nota por nota.
+    "editor_version": "v4",        # «v4»: grupos mezclados, partidos distintos y notas representativas
+    "editor_notas": 1,             # 1 = los grupos chicos se revisan nota por nota (cada nota va a su historia)
+    "editor_chico": 3,             # notas máximas de un grupo «chico»
+    "editor_min_nota": 0.15,       # similitud mínima entre una nota y el centro de un grupo para preguntar
+    "editor_vecinos_nota": 2,      # cuántos grupos se consultan por nota
+    "editor_min_nota_nombres": 0.0,  # 16/12: también se consultan los grupos grandes con nombres parecidos (0 = no)
+    "editor_clave": "descripcion", # «ancla»: una respuesta vale mientras no cambie la nota más vieja de cada grupo
+    # Iteración 15 (14/12): preguntas en lotes (un pedido con varios pares). 0 o 1 = de a una, como antes.
+    # El proveedor (Cloudflare o GitHub Models) y el modelo van en EDITOR_PROVEEDOR y EDITOR_MODELO.
+    "editor_lote": 10,
+    "editor_formato": "corto",          # «corto» (15/12): hasta 3 títulos sin bajadas y una letra por par
+    # Iteración 17 (15/12): reubicar notas. Después de agrupar, cada nota compara el centro de su grupo
+    # (sin ella) con el de los otros grupos; se muda si otro le queda a más de «reubicar_margen» y llega a
+    # «reubicar_min». 0 = no se usa.
+    "reubicar_min": 0.0,
+    "reubicar_margen": 0.05,
+    "reubicar_vueltas": 1,
+    "reubicar_max_origen": 0,      # solo se mudan notas de grupos de hasta N notas (0 = de cualquier grupo)
+    # Iteración 18 (15/12): fichas del hecho (alternativa 2). Con «fichas_partidos», las notas que la ficha
+    # marca como partido de los mismos dos equipos, dentro de la ventana, van a un mismo grupo y salen del
+    # grupo donde estaban. Las fichas se leen de la variable FICHAS (evaluacion/temas/resultados/fichas.json).
+    "fichas_partidos": 1,
+    "palabras_prensa": 0,          # 16/12: 1 = los adjetivos de prensa (stopwords.PALABRAS_PRENSA) no cuentan
+    "editor_fuera": 1,             # 16/12: 1 = el editor revisa notas fuera de lugar en grupos de cualquier tamaño
+    "editor_fuera_min": 0.15,
+    "editor_fuera_margen": 0.05,
+    "editor_exclusivos": 1,        # 16/12: 1 = también pregunta por el grupo que concentra un nombre de la nota
+    "editor_exclusivos_parte": 0.6,
+    "editor_exclusivos_texto": 0.1,   # parecido de texto mínimo con ese grupo
+    "editor_parecidas": 0,         # 16/12: 1 = en las preguntas por una nota, el grupo se describe con sus notas más parecidas
 }
+_VECTORES_NOMBRES = None
+_VECTORES_COMUN = None
+_DIARIOS = None                    # diario de cada nota de la semana (para adjuntar_sueltas)
+_NOTAS_SEMANA = None               # las notas de la semana (para el editor)
+_VECTORES_COMPLETOS = None
+_VECTORES = None                   # vectores de las notas de la semana, para la segunda pasada
+
+if os.environ.get("PARAMS_EXTRA"):
+    PARAMS.update(json.loads(os.environ["PARAMS_EXTRA"]))
 
 # "Afecta tu día": una palabra de afectación + un servicio o un lugar del AMBA.
 AFECTA = ["paro", "paros", "cortes", "corte de", "corte total", "corte parcial", "corte de luz", "corte de agua",
@@ -94,6 +158,40 @@ def texto_nota(n):
     return " ".join([n["titulo"], n["titulo"], n.get("bajada", ""), " ".join(claves), " ".join(claves)])
 
 
+_PUNTO = (".", ":", "?", "!", "¿", "¡")
+
+
+def sin_nombres(texto):
+    """El texto sin las palabras con mayúscula que no empiezan una oración: lo que queda es de qué se
+    habla, no a quién se nombra («León XIV condenó los ataques…» → «condenó los ataques…»)."""
+    out, inicio = [], True
+    for w in texto.split():
+        limpia = w.lstrip("“\"'«(¿¡-—")
+        if inicio or not limpia[:1].isupper():
+            if not (limpia[:1].isupper() and not inicio):
+                out.append(w)
+        inicio = w.endswith(_PUNTO)
+    return " ".join(out)
+
+
+def solo_nombres(texto):
+    out, inicio = [], True
+    for w in texto.split():
+        limpia = w.lstrip("“\"'«(¿¡-—")
+        if not inicio and limpia[:1].isupper():
+            out.append(limpia)
+        inicio = w.endswith(_PUNTO)
+    return " ".join(out)
+
+
+def texto_nombres(n):
+    return " ".join([solo_nombres(n["titulo"]), solo_nombres(n.get("bajada", "")), " ".join(n.get("palabras_clave", []))])
+
+
+def texto_comun(n):
+    return " ".join([sin_nombres(n["titulo"]), sin_nombres(n["titulo"]), sin_nombres(n.get("bajada", ""))])
+
+
 def nombre_termino(t):
     partes = t.split("_")
     return " ".join(_superficie[p].most_common(1)[0][0] if _superficie[p] else p for p in partes)
@@ -128,6 +226,585 @@ def componentes(indices, sim, tiempos, umbral):
     return list(grupos.values())
 
 
+def grupos_promedio(indices, sim, tiempos, umbral):
+    """Une por promedio (UPGMA): dos grupos se unen si la similitud promedio entre todas sus notas
+    llega al umbral. Una nota sola no alcanza para unir dos asuntos, como pasaba con la cadena."""
+    from scipy.cluster.hierarchy import fcluster, linkage
+    from scipy.spatial.distance import squareform
+    if len(indices) < 2:
+        return [list(indices)]
+    sub = sim[np.ix_(indices, indices)].astype(float)
+    t = np.array([tiempos[i] for i in indices])
+    lejos = np.abs(t[:, None] - t[None, :]) > PARAMS["ventana_horas"] * 3600
+    sub[lejos] = 0.0
+    dist = 1.0 - np.clip(sub, 0.0, 1.0)
+    np.fill_diagonal(dist, 0.0)
+    etiquetas = fcluster(linkage(squareform(dist, checks=False), method="average"),
+                         t=1.0 - umbral, criterion="distance")
+    grupos = defaultdict(list)
+    for g, e in zip(indices, etiquetas):
+        grupos[e].append(g)
+    grupos = list(grupos.values())
+    if PARAMS.get("centro_nombres") and _VECTORES_NOMBRES is not None and len(grupos) > 1:
+        grupos = unir_por_nombres_y_asunto(grupos, tiempos)
+    elif PARAMS.get("umbral_centroide") and _VECTORES is not None and len(grupos) > 1:
+        grupos = unir_por_centro(grupos, tiempos, PARAMS["umbral_centroide"])
+    if PARAMS.get("fichas_partidos") and len(grupos) > 1:
+        grupos = partidos_por_ficha(grupos, tiempos)
+    if PARAMS.get("reubicar_min") and _VECTORES is not None and len(grupos) > 1:
+        for _ in range(int(PARAMS.get("reubicar_vueltas", 1))):
+            grupos = reubicar(grupos, tiempos)
+    if PARAMS.get("umbral_adjuntar") and _VECTORES is not None and len(grupos) > 1:
+        grupos = adjuntar_sueltas(grupos, tiempos, PARAMS["umbral_adjuntar"])
+    if PARAMS.get("editor") and _VECTORES is not None and len(grupos) > 1:
+        grupos = editar(grupos, tiempos)
+    return grupos
+
+
+def _solo_ids():
+    """En la evaluación, el editor pregunta solo por los grupos con notas de los casos."""
+    ruta = os.environ.get("EDITOR_SOLO_IDS")
+    return set(json.loads(Path(ruta).read_text(encoding="utf-8"))) if ruta else None
+
+
+def editar_en_lotes(grupos, tiempos):
+    """Iteración 15 (14/12): lo mismo que editar() (separar y unir, con la v4), pero primero junta todas
+    las preguntas y las manda en lotes. Como las uniones se deciden juntas, un par se pregunta aunque
+    otra unión ya lo hubiera resuelto. No tiene la revisión nota por nota."""
+    from sklearn.preprocessing import normalize
+    from agrupador import editor
+    solo = _solo_ids()
+    notas = _NOTAS_SEMANA
+    editor.VERSION = PARAMS.get("editor_version", "v4")
+    tam = int(PARAMS["editor_lote"])
+
+    def relevante(g):
+        return solo is None or any(notas[i]["id"] in solo for i in g)
+
+    def centrales(g):
+        if len(g) <= 4:
+            return None
+        sub = normalize(_VECTORES[g])
+        c = normalize(np.asarray(sub.mean(axis=0)))[0]
+        return [notas[g[int(k)]] for k in np.argsort(-(sub @ c), kind="stable")[:2]]
+
+    def describir_para(i, g):
+        """16/12: al preguntar por una nota suelta, el grupo se describe con sus 2 notas más parecidas a esa
+        nota y su nota más representativa. Si no, un grupo grande se ve como su parte más nueva (el acto de
+        Milei en el BCRA) y el juez no le junta la crítica a la reforma de la Carta Orgánica."""
+        if not PARAMS.get("editor_parecidas"):
+            return centrales(g)
+        sub = normalize(_VECTORES[g])
+        orden = np.argsort(-(sub @ normalize(_VECTORES[i]).T).toarray().ravel(), kind="stable")[:2]
+        return [notas[g[int(k)]] for k in orden] + (centrales(g) or [])[:1]
+    # 1. Separar: una nota internacional en un grupo de notas nacionales.
+    consultas = []
+    for gi, g in enumerate(grupos):
+        inter = [i for i in g if notas[i]["tema"] == "internacionales"]
+        resto = [i for i in g if notas[i]["tema"] != "internacionales"]
+        if inter and len(inter) < len(resto) and len(g) >= 3 and relevante(g):
+            mayoria = [notas[j] for j in g if j not in inter]
+            consultas += [(gi, i, ([notas[i]], mayoria, None, centrales([j for j in g if j not in inter])))
+                          for i in inter]
+    fuera = set()
+    decidir = editor.decidir_lote_corto if PARAMS.get("editor_formato") == "corto" else editor.decidir_lote
+    if consultas:
+        r = decidir([c[2] for c in consultas], tam)
+        fuera = {i for (gi, i, _), x in zip(consultas, r) if x is False}
+    nuevos = []
+    for g in grupos:
+        quedan = [i for i in g if i not in fuera]
+        if quedan:
+            nuevos.append(quedan)
+    nuevos += [[i] for i in sorted(fuera)]
+    grupos = nuevos
+    # 2. Unir: pares de grupos parecidos dentro de la ventana. (16/12: centros dispersos; densos no entraban
+    # en memoria con todos los grupos de la semana.)
+    import scipy.sparse as sp
+    _f = np.concatenate([[k] * len(g) for k, g in enumerate(grupos)])
+    _c = np.concatenate([g for g in grupos])
+    C = normalize(sp.csr_matrix((np.ones(len(_c)), (_f, _c)), shape=(len(grupos), _VECTORES.shape[0])) @ _VECTORES)
+    S = (C @ C.T).toarray()
+    np.fill_diagonal(S, 0.0)
+    ventana = PARAMS["ventana_horas"] * 3600
+    ini = [min(tiempos[i] for i in g) for g in grupos]
+    fin = [max(tiempos[i] for i in g) for g in grupos]
+    pares = []
+    for k in range(len(grupos)):
+        if not relevante(grupos[k]):
+            continue
+        for j in np.argsort(-S[k])[:PARAMS["editor_vecinos"]]:
+            j = int(j)
+            if S[k, j] < PARAMS["editor_min"] or (min(k, j), max(k, j)) in pares:
+                continue
+            if ini[k] - fin[j] > ventana or ini[j] - fin[k] > ventana:
+                continue
+            pares.append((min(k, j), max(k, j)))
+    padre = list(range(len(grupos)))
+
+    def raiz(k):
+        while padre[k] != k:
+            padre[k] = padre[padre[k]]
+            k = padre[k]
+        return k
+    if pares:
+        r = decidir([([notas[i] for i in grupos[a]], [notas[i] for i in grupos[b]],
+                                  centrales(grupos[a]), centrales(grupos[b])) for a, b in pares], tam)
+        for (a, b), x in zip(pares, r):
+            if x:
+                padre[raiz(b)] = raiz(a)
+    unidos = defaultdict(list)
+    for k, g in enumerate(grupos):
+        unidos[raiz(k)].extend(g)
+    final = list(unidos.values())
+    # 3. Iteración 19 (16/12): nota por nota, en lotes. Las notas de los grupos chicos (hasta
+    # «editor_chico» notas, sueltas incluidas) se preguntan contra los grupos grandes más parecidos; cada
+    # una se muda al primero en que el juez dice que sí. Es la 14d, que nunca se midió completa.
+    if PARAMS.get("editor_notas") and len(final) > 1:
+        chico = int(PARAMS.get("editor_chico", 3))
+        import scipy.sparse as sp
+        filas = np.concatenate([[k] * len(g) for k, g in enumerate(final)])
+        cols = np.concatenate([g for g in final])
+        M = sp.csr_matrix((np.ones(len(cols)), (filas, cols)), shape=(len(final), _VECTORES.shape[0]))
+        C2 = normalize(M @ _VECTORES)          # centros como matriz dispersa (16/12: densa no entraba en memoria)
+        # 16/12: los candidatos salen también por nombres propios. Sin nombres, «Quién fue Mario Santucho»
+        # se parecía más a un grupo de fútbol que al de Santucho.
+        N2 = normalize(M @ _VECTORES_NOMBRES) if _VECTORES_NOMBRES is not None else None
+        grande = np.array([len(g) > chico for g in final])
+        ini2 = [min(tiempos[i] for i in g) for g in final]
+        fin2 = [max(tiempos[i] for i in g) for g in final]
+        k_nota = int(PARAMS.get("editor_vecinos_nota", 2))
+        consultas, sim_nota = [], {}
+        for k, g in enumerate(final):
+            if len(g) > chico or not relevante(g):
+                continue
+            for i in g:
+                if i in _PARTIDOS_POR_FICHA:
+                    continue
+                s = np.where(grande, (C2 @ normalize(_VECTORES[i]).T).toarray().ravel(), -1.0)
+                cand = [int(j) for j in np.argsort(-s)[:k_nota] if s[j] >= PARAMS.get("editor_min_nota", 0.15)]
+                if N2 is not None and PARAMS.get("editor_min_nota_nombres"):
+                    sn = np.where(grande, (N2 @ normalize(_VECTORES_NOMBRES[i]).T).toarray().ravel(), -1.0)
+                    cand += [int(j) for j in np.argsort(-sn)[:k_nota]
+                             if sn[j] >= PARAMS["editor_min_nota_nombres"] and int(j) not in cand]
+                if os.environ.get("EDITOR_DEPURAR"):
+                    print(f"  nota {notas[i]['id']} ({len(g)}): candidatos "
+                          f"{[(round(float(s[j]), 3), notas[final[j][0]]['titulo'][:40]) for j in cand]} "
+                          f"| {notas[i]['titulo'][:60]}", file=sys.stderr)
+                for j in cand:
+                    if tiempos[i] < ini2[j] - ventana or tiempos[i] > fin2[j] + ventana:
+                        continue
+                    if s[j] < PARAMS.get("editor_min_nota_texto", 0.0):
+                        continue
+                    sim_nota[(i, j)] = float(s[j])
+                    consultas.append((i, j, ([notas[i]], [notas[x] for x in final[j]], None, describir_para(i, final[j]))))
+        movidas = {}
+        if consultas:
+            r = decidir([c[2] for c in consultas], tam)
+            for (i, j, _), x in zip(consultas, r):
+                if x and i not in movidas:
+                    movidas[i] = j
+        if os.environ.get("EDITOR_DEPURAR"):
+            for i, j in movidas.items():
+                print(f"  mudada ({sim_nota.get((i, j), 0):.3f}): {notas[i]['titulo'][:70]} → grupo de {len(final[j])}: {notas[final[j][0]]['titulo'][:60]}",
+                      file=sys.stderr)
+        if movidas:
+            nuevos = [[i for i in g if i not in movidas] for g in final]
+            for i, j in movidas.items():
+                nuevos[j].append(i)
+            final = [g for g in nuevos if g]
+        print(f"editor: nota por nota, {len(consultas)} preguntas, {len(movidas)} notas mudadas", file=sys.stderr)
+    # 4. Iteración 20 (16/12): notas fuera de lugar. Una nota que se parece claramente más al centro de otro
+    # grupo grande que al de su propio grupo (sin ella) se pregunta contra ese grupo; si el juez dice que sí,
+    # se muda. Cubre notas metidas en grupos mezclados de cualquier tamaño («La UBA canceló el homenaje»
+    # dentro del grupo de la mesa política) y no toca los grupos coherentes. Las notas de partidos por
+    # ficha no se mueven.
+    if PARAMS.get("editor_fuera") and len(final) > 1:
+        import scipy.sparse as sp
+        V = normalize(_VECTORES)
+        filas = np.concatenate([[k] * len(g) for k, g in enumerate(final)])
+        cols = np.concatenate([g for g in final])
+        M = sp.csr_matrix((np.ones(len(cols)), (filas, cols)), shape=(len(final), V.shape[0]))
+        S = (M @ V).tocsr()
+        norma2 = np.asarray(S.multiply(S).sum(axis=1)).ravel()
+        tam_f = np.array([len(g) for g in final])
+        grande = tam_f > int(PARAMS.get("editor_chico", 3))
+        ini2 = [min(tiempos[i] for i in g) for g in final]
+        fin2 = [max(tiempos[i] for i in g) for g in final]
+        fijas = set(_PARTIDOS_POR_FICHA)
+        consultas, sim_fuera = [], {}
+        # 16/12: nombres exclusivos. Si la mayoría de las notas de la semana que nombran a alguien («Santucho»,
+        # «Carta Orgánica») está en un grupo grande, una nota con ese nombre que quedó en otro grupo se pregunta
+        # contra él. Los nombres repartidos entre muchas historias (el Papa, Messi, Trump) no cuentan.
+        exclusivo = {}
+        if PARAMS.get("editor_exclusivos") and _VECTORES_NOMBRES is not None:
+            B = (_VECTORES_NOMBRES > 0).astype(float).tocsc()
+            cuentas = (M @ B).tocsc()                                   # grupos × nombres
+            total = np.asarray(B.sum(axis=0)).ravel()
+            maximo = np.asarray(cuentas.max(axis=0).todense()).ravel()
+            donde = np.asarray(cuentas.argmax(axis=0)).ravel()
+            parte_min = PARAMS.get("editor_exclusivos_parte", 0.6)
+            for col in np.nonzero((total >= 4) & (maximo >= 3) & (maximo >= parte_min * np.maximum(total, 1)))[0]:
+                gk = int(donde[col])
+                if grande[gk]:
+                    exclusivo[int(col)] = (gk, maximo[col] / total[col])
+        for k, g in enumerate(final):
+            if not relevante(g):
+                continue
+            for i in g:
+                if i in fijas:
+                    continue
+                d = (S @ V[i].T).toarray().ravel()                    # v_i · S_k
+                propio = d[k]
+                if tam_f[k] > 1:
+                    cos_propio = (propio - 1.0) / np.sqrt(max(norma2[k] - 2 * propio + 1.0, 1e-12))
+                else:
+                    cos_propio = 0.0
+                c = np.where(grande, d / np.sqrt(np.maximum(norma2, 1e-12)), -1.0)
+                c[k] = -1.0
+                j = int(c.argmax())
+                if c[j] < PARAMS.get("editor_fuera_min", 0.15) or c[j] < cos_propio + PARAMS.get("editor_fuera_margen", 0.05):
+                    j = None
+                    if exclusivo:
+                        for col in _VECTORES_NOMBRES[i].indices:
+                            gk = exclusivo.get(int(col), (None,))[0]
+                            if gk is not None and gk != k and c[gk] >= PARAMS.get("editor_exclusivos_texto", 0.0):
+                                j = gk
+                                break
+                    if j is None:
+                        continue
+                if tiempos[i] < ini2[j] - ventana or tiempos[i] > fin2[j] + ventana:
+                    continue
+                sim_fuera[(i, j)] = (round(float(cos_propio), 3), round(float(max(c[j], 0)), 3))
+                consultas.append((i, j, ([notas[i]], [notas[x] for x in final[j]], None, describir_para(i, final[j]))))
+        movidas = {}
+        if os.environ.get("EDITOR_DEPURAR"):
+            for i, j, _ in consultas:
+                print(f"  pregunta fuera de lugar {sim_fuera[(i, j)]}: {notas[i]['titulo'][:70]} → "
+                      f"{notas[final[j][0]]['titulo'][:50]}", file=sys.stderr)
+        if consultas:
+            r = decidir([c[2] for c in consultas], tam)
+            for (i, j, _), x in zip(consultas, r):
+                if x and i not in movidas:
+                    movidas[i] = j
+        if os.environ.get("EDITOR_DEPURAR"):
+            for i, j in movidas.items():
+                print(f"  fuera de lugar {sim_fuera[(i, j)]}: {notas[i]['titulo'][:70]} → grupo de {len(final[j])}: "
+                      f"{notas[final[j][0]]['titulo'][:50]}", file=sys.stderr)
+        if movidas:
+            nuevos = [[i for i in g if i not in movidas] for g in final]
+            for i, j in movidas.items():
+                nuevos[j].append(i)
+            final = [g for g in nuevos if g]
+        print(f"editor: fuera de lugar, {len(consultas)} preguntas, {len(movidas)} notas mudadas", file=sys.stderr)
+    editor.guardar_cache()
+    print(f"editor: {editor.preguntas} preguntas, {editor.nuevas} nuevas, {editor.pedidos} pedidos", file=sys.stderr)
+    return final
+
+
+def editar(grupos, tiempos):
+    """Iteración 11 (13/12): el modelo decide los casos dudosos (agrupador/editor.py)."""
+    if int(PARAMS.get("editor_lote") or 0) > 1:
+        return editar_en_lotes(grupos, tiempos)
+    from sklearn.preprocessing import normalize
+    from agrupador import editor
+    solo = _solo_ids()
+    notas = _NOTAS_SEMANA
+
+    def relevante(g):
+        return solo is None or any(notas[i]["id"] in solo for i in g)
+    tope = PARAMS["editor_max_llamadas"]
+    editor.VERSION = PARAMS.get("editor_version", "v3")
+    editor.CLAVE = PARAMS.get("editor_clave", "descripcion")
+    v4 = editor.VERSION != "v3"
+
+    def centrales(g):
+        """v4: las 2 notas más parecidas al centro del grupo (solo en grupos de más de 4 notas)."""
+        if not v4 or len(g) <= 4:
+            return None
+        sub = normalize(_VECTORES[g])
+        c = normalize(np.asarray(sub.mean(axis=0)))[0]
+        orden = np.argsort(-(sub @ c), kind="stable")[:2]
+        return [notas[g[int(k)]] for k in orden]
+    # 1. Separar: una nota internacional en un grupo mayormente nacional (o al revés).
+    nuevos = []
+    for g in grupos:
+        inter = [i for i in g if notas[i]["tema"] == "internacionales"]
+        resto = [i for i in g if notas[i]["tema"] != "internacionales"]
+        # Solo una nota internacional en un grupo de notas nacionales (Francia en la recesión). Al
+        # revés partía temas internacionales que una nota nacional también cuenta (13/12).
+        minoria = inter if 0 < len(inter) < len(resto) else []
+        if minoria and len(g) >= 3 and relevante(g):
+            mayoria = [i for i in g if i not in minoria]
+            fuera = [i for i in minoria
+                     if editor.mismo_asunto([notas[i]], [notas[j] for j in mayoria], tope) is False]
+            if fuera:
+                nuevos.append([i for i in g if i not in fuera])
+                nuevos.extend([[i] for i in fuera])
+                continue
+        nuevos.append(g)
+    grupos = nuevos
+    # 1b. Componer (iteración 12): un grupo mezclado se ordena por asunto.
+    if PARAMS.get("editor_componer"):
+        nuevos = []
+        for g in grupos:
+            if len(g) >= 4 and relevante(g):
+                sub = _VECTORES[g]
+                M = (sub @ sub.T).toarray()
+                cohesion = (M.sum() - np.trace(M)) / (len(g) * (len(g) - 1))
+                if cohesion < PARAMS["editor_cohesion"]:
+                    partes = editor.componer([notas[i] for i in g], tope)
+                    if partes and len(partes) > 1:
+                        nuevos.extend([[g[k] for k in parte] for parte in partes])
+                        continue
+            nuevos.append(g)
+        grupos = nuevos
+    # 2. Unir: pares de grupos parecidos dentro de la ventana. (16/12: centros dispersos; densos no entraban
+    # en memoria con todos los grupos de la semana.)
+    import scipy.sparse as sp
+    _f = np.concatenate([[k] * len(g) for k, g in enumerate(grupos)])
+    _c = np.concatenate([g for g in grupos])
+    C = normalize(sp.csr_matrix((np.ones(len(_c)), (_f, _c)), shape=(len(grupos), _VECTORES.shape[0])) @ _VECTORES)
+    S = (C @ C.T).toarray()
+    np.fill_diagonal(S, 0.0)
+    ventana = PARAMS["ventana_horas"] * 3600
+    ini = [min(tiempos[i] for i in g) for g in grupos]
+    fin = [max(tiempos[i] for i in g) for g in grupos]
+    padre = list(range(len(grupos)))
+
+    def raiz(k):
+        while padre[k] != k:
+            padre[k] = padre[padre[k]]
+            k = padre[k]
+        return k
+    por_nota = bool(PARAMS.get("editor_notas"))
+    chico = PARAMS.get("editor_chico", 3)
+
+    for k in range(len(grupos)):
+        if not relevante(grupos[k]):
+            continue
+        for j in np.argsort(-S[k])[:PARAMS["editor_vecinos"]]:
+            j = int(j)
+            if S[k, j] < PARAMS["editor_min"] or raiz(j) == raiz(k):
+                continue
+            if ini[k] - fin[j] > ventana or ini[j] - fin[k] > ventana:
+                continue
+            if editor.mismo_asunto([notas[i] for i in grupos[k]], [notas[i] for i in grupos[j]], tope,
+                                   centrales(grupos[k]), centrales(grupos[j])):
+                padre[raiz(j)] = raiz(k)
+    # 2b. Iteración 14: los grupos chicos que quedaron solos se revisan nota por nota contra los grupos
+    # grandes más parecidos. Así una nota de un asunto grande que quedó pegada a otra por una palabra
+    # («duras críticas», «conducción») se va a su historia, y la otra queda sola. Solo hacia grupos
+    # grandes: entre grupos chicos, las notas se cruzaban y quedaban grupos de un solo diario (14c).
+    movidas = {}
+    if por_nota:
+        miembros = Counter(raiz(k) for k in range(len(grupos)))
+        grande = np.array([len(g) > chico for g in grupos])
+        for k in range(len(grupos)):
+            if len(grupos[k]) > chico or miembros[raiz(k)] > 1 or not relevante(grupos[k]):
+                continue
+            for i in grupos[k]:
+                s = np.where(grande, C @ normalize(_VECTORES[i]).toarray().ravel(), 0.0)
+                for j in np.argsort(-s)[:PARAMS["editor_vecinos_nota"]]:
+                    j = int(j)
+                    if s[j] < PARAMS["editor_min_nota"]:
+                        break
+                    if tiempos[i] < ini[j] - ventana or tiempos[i] > fin[j] + ventana:
+                        continue
+                    if editor.mismo_asunto([notas[i]], [notas[x] for x in grupos[j]], tope,
+                                           None, centrales(grupos[j])):
+                        movidas[i] = j
+                        break
+    unidos = defaultdict(list)
+    for k, g in enumerate(grupos):
+        unidos[raiz(k)].extend(i for i in g if i not in movidas)
+    for i, j in movidas.items():
+        unidos[raiz(j)].append(i)
+    editor.guardar_cache()
+    print(f"editor: {editor.preguntas} preguntas, {editor.nuevas} nuevas, {editor.llamadas} al modelo", file=sys.stderr)
+    return list(unidos.values())
+
+
+
+_PARTIDOS_POR_FICHA = set()   # notas que la regla de partidos por ficha juntó (el editor no las mueve)
+
+_GENERICAS_EQUIPO = {"club", "atletico", "deportivo", "sportivo", "ca", "cd", "racing club", "de", "la", "el", "los",
+                     "seleccion", "real", "fc", "sc"}
+
+
+def clave_equipo(nombre):
+    """«Gimnasia de Mendoza» y «Gimnasia (M)» → «gimnasia»; «Rosario Central» → «rosario»."""
+    for w in normalizar(nombre).replace("(", " ").split():
+        if w not in _GENERICAS_EQUIPO and len(w) > 2:
+            return w
+    return normalizar(nombre)
+
+
+def partidos_por_ficha(grupos, tiempos):
+    """Iteración 18 (15/12): dos partidos distintos del mismo torneo no son la misma historia, y la previa
+    y el resultado de un partido sí. Las notas que la ficha marca como partido de los mismos dos equipos
+    se juntan (dentro de la ventana) en un grupo propio."""
+    ruta = os.environ.get("FICHAS")
+    if not ruta or not Path(ruta).exists():
+        return grupos
+    fichas = json.loads(Path(ruta).read_text(encoding="utf-8")).get("fichas", {})
+    notas = _NOTAS_SEMANA
+    pareja = {}
+    for k, n in enumerate(notas):
+        f = fichas.get(n["id"])
+        if f and f.get("tipo") == "partido" and len(f.get("protagonistas", [])) >= 2:
+            pareja[k] = tuple(sorted({clave_equipo(x) for x in f["protagonistas"][:2]}))
+    por_pareja = defaultdict(list)
+    for k, p in pareja.items():
+        if len(p) == 2:
+            por_pareja[p].append(k)
+    ventana = PARAMS["ventana_horas"] * 3600
+    mover = {}
+    nuevos_grupos = []
+    for p, ks in por_pareja.items():
+        ks.sort(key=lambda k: tiempos[k])
+        tramo = [ks[0]]
+        for k in ks[1:] + [None]:
+            if k is not None and tiempos[k] - tiempos[tramo[0]] <= ventana:
+                tramo.append(k)
+                continue
+            if len(tramo) >= 2:
+                nuevos_grupos.append(tramo)
+                for x in tramo:
+                    mover[x] = len(nuevos_grupos) - 1
+            tramo = [k] if k is not None else []
+    _PARTIDOS_POR_FICHA.clear()
+    if not mover:
+        return grupos
+    _PARTIDOS_POR_FICHA.update(mover)
+    salida = [[i for i in g if i not in mover] for g in grupos]
+    # El grupo nuevo se queda con el resto de su grupo de origen si ahí son mayoría (la previa sin ficha).
+    print(f"partidos por ficha: {len(nuevos_grupos)} grupos, {len(mover)} notas", file=sys.stderr)
+    return [g for g in salida if g] + nuevos_grupos
+
+
+def reubicar(grupos, tiempos):
+    """Iteración 17 (15/12): una nota que quedó en un grupo armado por una palabra en común («duras
+    críticas», «conducción») o en un grupo grande mezclado se muda al grupo cuyo centro más se le parece,
+    si le queda claramente más cerca que el centro de su propio grupo sin ella. Solo hacia grupos de 2 o
+    más notas y dentro de la ventana."""
+    import scipy.sparse as sp
+    V = _VECTORES
+    n, G = V.shape[0], len(grupos)
+    grupo_de = np.empty(n, dtype=int)
+    for k, g in enumerate(grupos):
+        grupo_de[g] = k
+    M = sp.csr_matrix((np.ones(n), (grupo_de, np.arange(n))), shape=(G, n))
+    S = (M @ V).tocsr()
+    norma2 = np.asarray(S.multiply(S).sum(axis=1)).ravel()
+    norma = np.sqrt(norma2)
+    D = np.asarray((V @ S.T).todense())                      # v_i · S_k
+    tam = np.array([len(g) for g in grupos])
+    t = np.asarray(tiempos)
+    ini = np.array([min(tiempos[i] for i in g) for g in grupos])
+    fin = np.array([max(tiempos[i] for i in g) for g in grupos])
+    ventana = PARAMS["ventana_horas"] * 3600
+    filas = np.arange(n)
+    propio = D[filas, grupo_de]
+    resto2 = np.maximum(norma2[grupo_de] - 2 * propio + 1.0, 1e-12)
+    cos_propio = np.where(tam[grupo_de] > 1, (propio - 1.0) / np.sqrt(resto2), 0.0)
+    C = D / np.maximum(norma, 1e-12)[None, :]
+    C[filas, grupo_de] = -1.0
+    C[:, tam < 2] = -1.0
+    lejos = (t[:, None] < ini[None, :] - ventana) | (t[:, None] > fin[None, :] + ventana)
+    C[lejos] = -1.0
+    mejor = C.argmax(axis=1)
+    cos_mejor = C[filas, mejor]
+    mover = (cos_mejor >= PARAMS["reubicar_min"]) & (cos_mejor >= cos_propio + PARAMS["reubicar_margen"])
+    if PARAMS.get("reubicar_max_origen"):
+        mover &= tam[grupo_de] <= PARAMS["reubicar_max_origen"]
+    nuevos = [list(g) for g in grupos]
+    for i in np.nonzero(mover)[0]:
+        nuevos[grupo_de[i]].remove(int(i))
+        nuevos[mejor[i]].append(int(i))
+    print(f"reubicar: {int(mover.sum())} notas", file=sys.stderr)
+    return [g for g in nuevos if g]
+
+
+def adjuntar_sueltas(grupos, tiempos, umbral):
+    """Iteración 8 (12/12): un grupo de un solo diario no llega a ser tema y sus notas se pierden (las de
+    contexto de Santucho, las sueltas de la Carta Orgánica). Se pega al grupo de dos diarios o más cuyo
+    centro más se le parezca, si llega al umbral y está dentro de la ventana."""
+    from sklearn.preprocessing import normalize
+    diarios = [len({_DIARIOS[i] for i in g}) for g in grupos]
+    grandes = [k for k, d in enumerate(diarios) if d >= 2]
+    if not grandes:
+        return grupos
+    C = normalize(np.vstack([np.asarray(_VECTORES[grupos[k]].mean(axis=0)) for k in range(len(grupos))]))
+    ventana = PARAMS["ventana_horas"] * 3600
+    destino = {}
+    for k, d in enumerate(diarios):
+        if d >= 2:
+            continue
+        mejor, sim_mejor = None, umbral
+        t0, t1 = min(tiempos[i] for i in grupos[k]), max(tiempos[i] for i in grupos[k])
+        for j in grandes:
+            u0, u1 = min(tiempos[i] for i in grupos[j]), max(tiempos[i] for i in grupos[j])
+            if t0 - u1 > ventana or u0 - t1 > ventana:
+                continue
+            v = float(C[k] @ C[j])
+            if v >= sim_mejor:
+                mejor, sim_mejor = j, v
+        if mejor is not None:
+            destino[k] = mejor
+    salida = {j: list(grupos[j]) for j in range(len(grupos)) if j not in destino}
+    for k, j in destino.items():
+        salida[j].extend(grupos[k])
+    return list(salida.values())
+
+
+def unir_por_nombres_y_asunto(grupos, tiempos):
+    """Segunda pasada doble (11/12): une dos grupos solo si sus centros comparten los nombres propios Y
+    lo que cuentan. Así un asunto que evoluciona se junta (Santucho, la Carta Orgánica con Redrado), pero
+    un mismo protagonista con asuntos distintos no (el Papa)."""
+    from scipy.cluster.hierarchy import fcluster, linkage
+    from scipy.spatial.distance import squareform
+    from sklearn.preprocessing import normalize
+    def centros(V):
+        return normalize(np.vstack([np.asarray(V[g].mean(axis=0)) for g in grupos]))
+    Cn, Cc = centros(_VECTORES_NOMBRES), centros(_VECTORES_COMUN)
+    s = np.minimum((Cn @ Cn.T) / PARAMS["centro_nombres"], (Cc @ Cc.T) / PARAMS["centro_comun"])
+    ini = np.array([min(tiempos[i] for i in g) for g in grupos])
+    fin = np.array([max(tiempos[i] for i in g) for g in grupos])
+    ventana = PARAMS["ventana_horas"] * 3600
+    s[(ini[:, None] - fin[None, :] > ventana) | (ini[None, :] - fin[:, None] > ventana)] = 0.0
+    dist = 1.0 - np.clip(s, 0.0, 1.0)
+    np.fill_diagonal(dist, 0.0)
+    etiquetas = fcluster(linkage(squareform(dist, checks=False), method="complete"), t=1e-9, criterion="distance")
+    unidos = defaultdict(list)
+    for g, e in zip(grupos, etiquetas):
+        unidos[e].extend(g)
+    return list(unidos.values())
+
+
+def unir_por_centro(grupos, tiempos, umbral):
+    """Segunda pasada (11/12): un asunto que evoluciona se parte en pedazos parecidos entre sí. Se unen
+    los grupos cuyos centros (promedio de sus notas) se parecen, por promedio y dentro de la ventana."""
+    from scipy.cluster.hierarchy import fcluster, linkage
+    from scipy.spatial.distance import squareform
+    from sklearn.preprocessing import normalize
+    V = _VECTORES_COMPLETOS if PARAMS.get("centroide_con_nombres") else _VECTORES
+    C = normalize(np.vstack([np.asarray(V[g].mean(axis=0)) for g in grupos]))
+    sim_c = C @ C.T
+    ini = np.array([min(tiempos[i] for i in g) for g in grupos])
+    fin = np.array([max(tiempos[i] for i in g) for g in grupos])
+    ventana = PARAMS["ventana_horas"] * 3600
+    separados = (ini[:, None] - fin[None, :] > ventana) | (ini[None, :] - fin[:, None] > ventana)
+    sim_c[separados] = 0.0
+    dist = 1.0 - np.clip(sim_c, 0.0, 1.0)
+    np.fill_diagonal(dist, 0.0)
+    etiquetas = fcluster(linkage(squareform(dist, checks=False), method="average"), t=1.0 - umbral, criterion="distance")
+    unidos = defaultdict(list)
+    for g, e in zip(grupos, etiquetas):
+        unidos[e].extend(g)
+    return list(unidos.values())
+
+
 def podar(g, sim):
     """Saca las notas que entraron a un grupo chico por un solo lazo débil (encadenamiento).
     Ej.: «La política argentina ante la inteligencia artificial» se unía a «Tether invierte en Lemon…
@@ -147,6 +824,8 @@ def podar(g, sim):
 
 
 def agrupar(indices, sim, tiempos, umbral):
+    if PARAMS.get("metodo") == "promedio":
+        return grupos_promedio(indices, sim, tiempos, PARAMS["umbral_promedio"])
     salida = []
     for g in componentes(indices, sim, tiempos, umbral):
         if len(g) > PARAMS["max_grupo"] and umbral < 0.9:
@@ -414,6 +1093,9 @@ def cargar_notas(carpeta, secciones=None):
 
 
 def main(ahora=None):
+    global _VECTORES
+    if PARAMS.get("palabras_prensa"):
+        STOPWORDS.update(PALABRAS_PRENSA)
     ahora = ahora or datetime.now(timezone.utc)
     hoy = ahora.astimezone(AR).date()
     todas = cargar_notas(NOTAS, SECCIONES)
@@ -435,10 +1117,59 @@ def main(ahora=None):
     # Las notas de servicio (cotización del día, pronóstico) no forman temas; siguen en la búsqueda
     # y en «Afecta tu día».
     semana = [n for n in semana_todas if not n["_servicio"]]
+    if PARAMS.get("incluir_otros"):
+        # Iteración 9 (12/12): una nota que el clasificador manda a «otros» (columnas, notas de contexto,
+        # secciones que no son de Informado) puede ser parte de un asunto. Entra al agrupamiento, pero
+        # un grupo solo cuenta como tema por sus notas de las seis secciones.
+        semana = semana + [n for n in todas if n["tema"] == "otros" and n["_t"] >= desde.timestamp()
+                           and not n["_servicio"]]
     X = vec.transform([texto_nota(n) for n in semana])
     sim = (X @ X.T).toarray()
+    if PARAMS.get("peso_comun"):
+        # 11/12: la similitud sin nombres propios mide si dos notas hablan de lo mismo (el asunto).
+        vec_c = TfidfVectorizer(analyzer=tokens, sublinear_tf=True, min_df=2, max_df=0.25)
+        vec_c.fit([texto_comun(n) for n in todas])
+        Xc = vec_c.transform([texto_comun(n) for n in semana])
+        a = PARAMS["peso_comun"]
+        sim = (1 - a) * sim + a * (Xc @ Xc.T).toarray()
+        from scipy.sparse import hstack
+        global _VECTORES_COMPLETOS
+        _VECTORES = hstack([X * np.sqrt(1 - a), Xc * np.sqrt(a)]).tocsr()
+        _VECTORES_COMPLETOS = X.tocsr()
+        global _DIARIOS, _NOTAS_SEMANA
+        _DIARIOS = [n["diario"] for n in semana]
+        _NOTAS_SEMANA = semana
+        global _VECTORES_NOMBRES, _VECTORES_COMUN
+        _VECTORES_COMUN = Xc.tocsr()
+        vec_n = TfidfVectorizer(analyzer=tokens, sublinear_tf=True, min_df=1, max_df=0.25)
+        vec_n.fit([texto_nombres(n) or "x" for n in todas])
+        _VECTORES_NOMBRES = vec_n.transform([texto_nombres(n) or "x" for n in semana]).tocsr()
+    if PARAMS.get("peso_significado"):
+        # Iteración 10 (12/12): similitud por significado, con un modelo chico que corre en la máquina
+        # de GitHub (ARQUITECTURA.md, sección 6). Se mezcla con la de palabras.
+        from agrupador.significado import vectores
+        E = vectores(semana, PARAMS["modelo_significado"])
+        b = PARAMS["peso_significado"]
+        base = PARAMS["base_significado"]
+        sim = (1 - b) * sim + b * np.clip((E @ E.T - base) / (1 - base), 0.0, 1.0)
+        if _VECTORES is not None:
+            from scipy.sparse import csr_matrix, hstack
+            _VECTORES = hstack([_VECTORES * np.sqrt(1 - b), csr_matrix(E) * np.sqrt(b)]).tocsr()
+    if PARAMS.get("factor_internacional", 1.0) != 1.0:
+        inter = np.array([n["tema"] == "internacionales" for n in semana])
+        sim = np.where(inter[:, None] != inter[None, :], sim * PARAMS["factor_internacional"], sim)
     tiempos = [n["_t"] for n in semana]
-    grupos = agrupar(list(range(len(semana))), sim, tiempos, PARAMS["umbral"])
+    if PARAMS.get("metodo") == "fijo":
+        # 15/12 (alternativa 1, en prueba): las historias vienen armadas de afuera, con identidad fija
+        # (evaluacion/temas/incremental.py). Una nota que no está en la foto queda sola.
+        foto = json.loads((Path(os.environ["ASIGNACION_DIR"]) /
+                           (ahora.astimezone(AR).strftime("%Y-%m-%dT%H%M") + ".json")).read_text(encoding="utf-8"))
+        por = defaultdict(list)
+        for k, n in enumerate(semana):
+            por[foto.get(n["id"], "suelta:" + n["id"])].append(k)
+        grupos = list(por.values())
+    else:
+        grupos = agrupar(list(range(len(semana))), sim, tiempos, PARAMS["umbral"])
     terminos = np.array(vec.get_feature_names_out())
 
     cfg_temas = yaml.safe_load((CONFIG / "temas.yaml").read_text(encoding="utf-8"))
@@ -447,7 +1178,7 @@ def main(ahora=None):
     temas = []
     for g in grupos:
         notas = [semana[i] for i in g]
-        diarios = {n["diario"] for n in notas}
+        diarios = {n["diario"] for n in notas if n["tema"] != "otros"}
         if len(diarios) < PARAMS["min_diarios_tema"]:
             continue
         sub = sim[np.ix_(g, g)]
@@ -483,7 +1214,11 @@ def main(ahora=None):
         seccion = Counter(n["tema"] for n in notas).most_common(1)[0][0]
         puntaje, conv, jer = puntuar(notas)
         dias = Counter(n["dia"] for n in notas)
-        hoy_n = [n for n in notas if n["dia"] == hoy.isoformat()]
+        if PARAMS.get("hoy_ventana_horas"):
+            corte_hoy = (ahora - timedelta(hours=PARAMS["hoy_ventana_horas"])).timestamp()
+            hoy_n = [n for n in notas if n["_t"] >= corte_hoy]
+        else:
+            hoy_n = [n for n in notas if n["dia"] == hoy.isoformat()]
         notas.sort(key=lambda n: (-(peso_jerarquia(n)), n["_t"]))
         temas.append({
             "id": hashlib.sha1(min(n["id"] for n in notas).encode()).hexdigest()[:10],
