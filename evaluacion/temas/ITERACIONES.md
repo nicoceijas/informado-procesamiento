@@ -281,6 +281,9 @@ Desde el 16/12 Informado está en pausa (pedido de Nico) y el titulador de produ
 | **20a** | **19a + notas fuera de lugar** | **96,7 %** | **37 de 39** | **2** | 100 % | 0 |
 | 20b | 19a + palabras de prensa | 95,9 % | 37 de 39 | 2 | 100 % | 0 |
 | 20c | 20a + palabras de prensa | 96,7 % | 37 de 39 | 2 | 100 % | 0 |
+| 21a | 20a + nombres exclusivos (el 60 % de las menciones de un nombre está en un grupo grande) | 97,0 % | 36 de 39 | 3 | 100 % | 0 |
+| **21b** | **21a con parecido de texto mínimo 0,10 para esos candidatos (final)** | **97,8 %** | **38 de 39** | **1** | 100 % | 0 |
+| 22a | 21b + el grupo se describe con sus notas más parecidas a la nota | 97,0 % | 37 de 39 | 2 | 100 % | 0 |
 
 - **Partidos por ficha (18a)** resuelve Central-Gimnasia también con el juez, y pasa el 95 % de notas bien.
 - **Nota por nota en lotes (19a):** la 14d (que nunca se midió completa) llevada al formato corto. Cada nota de un grupo de hasta 3 se pregunta contra los 2 grupos grandes más parecidos. Suma 1,1 puntos.
@@ -289,3 +292,9 @@ Desde el 16/12 Informado está en pausa (pedido de Nico) y el titulador de produ
 - **Palabras de prensa (20b, sin efecto):** sacar «dura», «crítica», «fuerte», «polémica» y otros adjetivos no despega «duras críticas a la Carta Orgánica» de las otras «duras críticas».
 - **Lo que queda** (Santucho y Redrado) son notas que comparten con su historia un nombre exclusivo («Santucho», «Carta Orgánica») pero poco texto sin nombres: «Quién fue Mario Santucho», «Santucho, Gordon, la UBA y la glorificación del terror», Larrabure, «duras críticas a la modificación de la Carta Orgánica» y «Pese a la nueva Carta Orgánica, el Banco Central seguirá interviniendo». Dos notas de Santucho no están entre las notas de esa hora y no se pueden ubicar.
 - **Arreglos de memoria:** los centros de los grupos en la revisión nota por nota pasan a ser matrices dispersas (con densas, la hora del 11/12 no entraba en 8 GB).
+
+- **Nombres exclusivos (21a y 21b):** si la mayoría de las notas de la semana que nombran a alguien («Santucho», «Carta Orgánica») está en un grupo grande, una nota con ese nombre que quedó en otro grupo se pregunta contra él. Sin piso de texto (21a), el juez unió la CIA con una nota de Maduro y rompió la mesa política; con un parecido mínimo de 0,10 (21b), Santucho queda entero y no se rompe nada. **La 21b es la versión final.**
+- **Describir el grupo con sus notas más parecidas (22a, descartado):** cambia respuestas del juez (Santucho vuelve a partirse) y no arregla Redrado.
+- **Lo que queda: Redrado en 2.** El juez rechaza siempre «Duras críticas a la modificación de la Carta Orgánica» contra el grupo del BCRA, descripto por el acto de Milei, aunque sus instrucciones dicen que las críticas son parte de la historia (con el ejemplo de Redrado).
+- **Costo en producción** (control general del 11/12 con la 21b, vueltas cada 30 minutos, juez sobre lo visible, sin llamar al modelo): 3.862 preguntas nuevas por día en 470 pedidos, unas 6.200 neuronas. En producción va con un tope de 20 pedidos por vuelta.
+- **Memoria:** con el juez sobre todos los grupos de la semana, los centros densos no entraban en 8 GB; con centros dispersos, la vuelta del 11/12 usa 4,5 GB y tarda 81 segundos.
