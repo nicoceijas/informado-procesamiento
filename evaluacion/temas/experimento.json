@@ -1,7 +1,7 @@
 {
  "variantes": [
   {
-   "nombre": "21a: 20a + nombres exclusivos (60 % de las menciones en un grupo grande)",
+   "nombre": "21b: 21a con parecido de texto mínimo 0,10 para los nombres exclusivos",
    "params": {
     "editor": 1,
     "editor_min": 0.15,
@@ -13,7 +13,8 @@
     "editor_notas": 1,
     "editor_vecinos_nota": 2,
     "editor_fuera": 1,
-    "editor_exclusivos": 1
+    "editor_exclusivos": 1,
+    "editor_exclusivos_texto": 0.1
    },
    "env": {
     "EDITOR_PROVEEDOR": "cloudflare",

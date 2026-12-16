@@ -109,6 +109,7 @@ PARAMS = {
     "editor_fuera_margen": 0.05,
     "editor_exclusivos": 0,        # 16/12: 1 = también pregunta por el grupo que concentra un nombre de la nota
     "editor_exclusivos_parte": 0.6,
+    "editor_exclusivos_texto": 0.0,   # parecido de texto mínimo con ese grupo
 }
 _VECTORES_NOMBRES = None
 _VECTORES_COMUN = None
@@ -451,7 +452,7 @@ def editar_en_lotes(grupos, tiempos):
                     if exclusivo:
                         for col in _VECTORES_NOMBRES[i].indices:
                             gk = exclusivo.get(int(col), (None,))[0]
-                            if gk is not None and gk != k:
+                            if gk is not None and gk != k and c[gk] >= PARAMS.get("editor_exclusivos_texto", 0.0):
                                 j = gk
                                 break
                     if j is None:
