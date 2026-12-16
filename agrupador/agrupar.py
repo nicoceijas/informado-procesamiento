@@ -86,6 +86,7 @@ PARAMS = {
     "editor_chico": 3,             # notas máximas de un grupo «chico»
     "editor_min_nota": 0.15,       # similitud mínima entre una nota y el centro de un grupo para preguntar
     "editor_vecinos_nota": 1,      # cuántos grupos se consultan por nota
+    "editor_min_nota_nombres": 0.0,  # 16/12: también se consultan los grupos grandes con nombres parecidos (0 = no)
     "editor_clave": "descripcion", # «ancla»: una respuesta vale mientras no cambie la nota más vieja de cada grupo
     # Iteración 15 (14/12): preguntas en lotes (un pedido con varios pares). 0 o 1 = de a una, como antes.
     # El proveedor (Cloudflare o GitHub Models) y el modelo van en EDITOR_PROVEEDOR y EDITOR_MODELO.
@@ -338,20 +339,34 @@ def editar_en_lotes(grupos, tiempos):
     # una se muda al primero en que el juez dice que sí. Es la 14d, que nunca se midió completa.
     if PARAMS.get("editor_notas") and len(final) > 1:
         chico = int(PARAMS.get("editor_chico", 3))
-        C2 = normalize(np.vstack([np.asarray(_VECTORES[g].mean(axis=0)) for g in final]))
+        import scipy.sparse as sp
+        filas = np.concatenate([[k] * len(g) for k, g in enumerate(final)])
+        cols = np.concatenate([g for g in final])
+        M = sp.csr_matrix((np.ones(len(cols)), (filas, cols)), shape=(len(final), _VECTORES.shape[0]))
+        C2 = normalize(M @ _VECTORES)          # centros como matriz dispersa (16/12: densa no entraba en memoria)
+        # 16/12: los candidatos salen también por nombres propios. Sin nombres, «Quién fue Mario Santucho»
+        # se parecía más a un grupo de fútbol que al de Santucho.
+        N2 = normalize(M @ _VECTORES_NOMBRES) if _VECTORES_NOMBRES is not None else None
         grande = np.array([len(g) > chico for g in final])
         ini2 = [min(tiempos[i] for i in g) for g in final]
         fin2 = [max(tiempos[i] for i in g) for g in final]
+        k_nota = int(PARAMS.get("editor_vecinos_nota", 2))
         consultas = []
         for k, g in enumerate(final):
             if len(g) > chico or not relevante(g):
                 continue
             for i in g:
-                s = np.where(grande, C2 @ normalize(_VECTORES[i]).toarray().ravel(), -1.0)
-                for j in np.argsort(-s)[:int(PARAMS.get("editor_vecinos_nota", 2))]:
-                    j = int(j)
-                    if s[j] < PARAMS.get("editor_min_nota", 0.15):
-                        break
+                s = np.where(grande, (C2 @ normalize(_VECTORES[i]).T).toarray().ravel(), -1.0)
+                cand = [int(j) for j in np.argsort(-s)[:k_nota] if s[j] >= PARAMS.get("editor_min_nota", 0.15)]
+                if N2 is not None and PARAMS.get("editor_min_nota_nombres"):
+                    sn = np.where(grande, (N2 @ normalize(_VECTORES_NOMBRES[i]).T).toarray().ravel(), -1.0)
+                    cand += [int(j) for j in np.argsort(-sn)[:k_nota]
+                             if sn[j] >= PARAMS["editor_min_nota_nombres"] and int(j) not in cand]
+                if os.environ.get("EDITOR_DEPURAR"):
+                    print(f"  nota {notas[i]['id']} ({len(g)}): candidatos "
+                          f"{[(round(float(s[j]), 3), notas[final[j][0]]['titulo'][:40]) for j in cand]} "
+                          f"| {notas[i]['titulo'][:60]}", file=sys.stderr)
+                for j in cand:
                     if tiempos[i] < ini2[j] - ventana or tiempos[i] > fin2[j] + ventana:
                         continue
                     consultas.append((i, j, ([notas[i]], [notas[x] for x in final[j]], None, centrales(final[j]))))
