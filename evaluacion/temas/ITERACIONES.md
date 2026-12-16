@@ -266,3 +266,26 @@ Medida sobre el volcado del control general del 11/12 (iteración 9, vueltas cad
 - Con la lista de verbos de la investigación daba 5 %. Se sumaron «logró», «renovó», «adjudicó», «obtuvo», «dictaminó», «se realizó», «expulsó», «deportó» e «inauguró», que salieron de esta misma muestra: el 4 % está ajustado a ella y **hay que confirmarlo con otro día**.
 - Lo que se escapa: el bitcoin (lo publicó un solo diario, y la regla pide 2) y el dictamen del presupuesto universitario (las dos notas se parecen poco entre sí).
 - La regla de producción da 647 en la reproducción y 662 en el control: la diferencia son historias que cambian de número entre vueltas.
+
+## Octava serie (16/12): con el juez, hacia el objetivo
+
+Desde el 16/12 Informado está en pausa (pedido de Nico) y el titulador de producción no gasta cupo. Todas con Gemma y las respuestas completas (ninguna variante llegó al tope de pedidos). 39 casos.
+
+| # | Cambio | Notas bien | Casos bien | Partidos | Vigencia | Ocultos |
+|---|---|---|---|---|---|---|
+| 16a | Editor corto (base) | 94,8 % | 36 de 39 | 3 | 100 % | 0 |
+| 18a | 16a + partidos por ficha | 95,2 % | 37 de 39 | 2 | 100 % | 0 |
+| 19a | 18a + nota por nota en lotes (grupos de hasta 3, 2 grupos grandes por nota) | 96,3 % | 37 de 39 | 2 | 100 % | 0 |
+| 19b | 19a + candidatos por nombres (0,15), grupos de hasta 4 | 95,5 % | 34 de 39 | 4 | 100 % | 0 |
+| 19c | 19b con grupos de hasta 5 | 95,5 % | 34 de 39 | 4 | 100 % | 0 |
+| **20a** | **19a + notas fuera de lugar** | **96,7 %** | **37 de 39** | **2** | 100 % | 0 |
+| 20b | 19a + palabras de prensa | 95,9 % | 37 de 39 | 2 | 100 % | 0 |
+| 20c | 20a + palabras de prensa | 96,7 % | 37 de 39 | 2 | 100 % | 0 |
+
+- **Partidos por ficha (18a)** resuelve Central-Gimnasia también con el juez, y pasa el 95 % de notas bien.
+- **Nota por nota en lotes (19a):** la 14d (que nunca se midió completa) llevada al formato corto. Cada nota de un grupo de hasta 3 se pregunta contra los 2 grupos grandes más parecidos. Suma 1,1 puntos.
+- **Candidatos por nombres (19b, descartado):** el juez dice que sí por protagonista. La amenaza al Papa se fue con García Cuerva, la CIA con una nota de Trump sobre Cuba, Messi con su boletín, y con grupos de hasta 4 se revisaron grupos coherentes (Central-Gimnasia y las jubilaciones docentes se rompieron). El parecido de texto no separa las mudanzas buenas (0,10 a 0,23) de las malas (0,04 a 0,38).
+- **Notas fuera de lugar (20a):** una nota de un grupo de cualquier tamaño se pregunta contra otro grupo grande si su centro le queda al menos 0,05 más cerca que el de su propio grupo (sin ella) y pasa 0,15. Las notas que juntó la regla de partidos no se mueven. «La UBA canceló el homenaje», que estaba dentro del grupo de la mesa política, vuelve a Santucho (de 3 pedazos a 2).
+- **Palabras de prensa (20b, sin efecto):** sacar «dura», «crítica», «fuerte», «polémica» y otros adjetivos no despega «duras críticas a la Carta Orgánica» de las otras «duras críticas».
+- **Lo que queda** (Santucho y Redrado) son notas que comparten con su historia un nombre exclusivo («Santucho», «Carta Orgánica») pero poco texto sin nombres: «Quién fue Mario Santucho», «Santucho, Gordon, la UBA y la glorificación del terror», Larrabure, «duras críticas a la modificación de la Carta Orgánica» y «Pese a la nueva Carta Orgánica, el Banco Central seguirá interviniendo». Dos notas de Santucho no están entre las notas de esa hora y no se pueden ubicar.
+- **Arreglos de memoria:** los centros de los grupos en la revisión nota por nota pasan a ser matrices dispersas (con densas, la hora del 11/12 no entraba en 8 GB).
