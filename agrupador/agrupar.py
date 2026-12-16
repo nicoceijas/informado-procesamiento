@@ -107,6 +107,8 @@ PARAMS = {
     "editor_fuera": 0,             # 16/12: 1 = el editor revisa notas fuera de lugar en grupos de cualquier tamaño
     "editor_fuera_min": 0.15,
     "editor_fuera_margen": 0.05,
+    "editor_exclusivos": 0,        # 16/12: 1 = también pregunta por el grupo que concentra un nombre de la nota
+    "editor_exclusivos_parte": 0.6,
 }
 _VECTORES_NOMBRES = None
 _VECTORES_COMUN = None
@@ -414,6 +416,21 @@ def editar_en_lotes(grupos, tiempos):
         fin2 = [max(tiempos[i] for i in g) for g in final]
         fijas = set(_PARTIDOS_POR_FICHA)
         consultas, sim_fuera = [], {}
+        # 16/12: nombres exclusivos. Si la mayoría de las notas de la semana que nombran a alguien («Santucho»,
+        # «Carta Orgánica») está en un grupo grande, una nota con ese nombre que quedó en otro grupo se pregunta
+        # contra él. Los nombres repartidos entre muchas historias (el Papa, Messi, Trump) no cuentan.
+        exclusivo = {}
+        if PARAMS.get("editor_exclusivos") and _VECTORES_NOMBRES is not None:
+            B = (_VECTORES_NOMBRES > 0).astype(float).tocsc()
+            cuentas = (M @ B).tocsc()                                   # grupos × nombres
+            total = np.asarray(B.sum(axis=0)).ravel()
+            for col in range(B.shape[1]):
+                if total[col] < 4:
+                    continue
+                c0 = cuentas[:, col].toarray().ravel()
+                gk = int(c0.argmax())
+                if grande[gk] and c0[gk] >= 3 and c0[gk] / total[col] >= PARAMS.get("editor_exclusivos_parte", 0.6):
+                    exclusivo[col] = (gk, c0[gk] / total[col])
         for k, g in enumerate(final):
             if not relevante(g):
                 continue
@@ -430,10 +447,18 @@ def editar_en_lotes(grupos, tiempos):
                 c[k] = -1.0
                 j = int(c.argmax())
                 if c[j] < PARAMS.get("editor_fuera_min", 0.15) or c[j] < cos_propio + PARAMS.get("editor_fuera_margen", 0.05):
-                    continue
+                    j = None
+                    if exclusivo:
+                        for col in _VECTORES_NOMBRES[i].indices:
+                            gk = exclusivo.get(int(col), (None,))[0]
+                            if gk is not None and gk != k:
+                                j = gk
+                                break
+                    if j is None:
+                        continue
                 if tiempos[i] < ini2[j] - ventana or tiempos[i] > fin2[j] + ventana:
                     continue
-                sim_fuera[(i, j)] = (round(float(cos_propio), 3), round(float(c[j]), 3))
+                sim_fuera[(i, j)] = (round(float(cos_propio), 3), round(float(max(c[j], 0)), 3))
                 consultas.append((i, j, ([notas[i]], [notas[x] for x in final[j]], None, centrales(final[j]))))
         movidas = {}
         if os.environ.get("EDITOR_DEPURAR"):
