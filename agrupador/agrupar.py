@@ -110,6 +110,7 @@ PARAMS = {
     "editor_exclusivos": 0,        # 16/12: 1 = también pregunta por el grupo que concentra un nombre de la nota
     "editor_exclusivos_parte": 0.6,
     "editor_exclusivos_texto": 0.0,   # parecido de texto mínimo con ese grupo
+    "editor_parecidas": 0,         # 16/12: 1 = en las preguntas por una nota, el grupo se describe con sus notas más parecidas
 }
 _VECTORES_NOMBRES = None
 _VECTORES_COMUN = None
@@ -285,6 +286,16 @@ def editar_en_lotes(grupos, tiempos):
         sub = normalize(_VECTORES[g])
         c = normalize(np.asarray(sub.mean(axis=0)))[0]
         return [notas[g[int(k)]] for k in np.argsort(-(sub @ c), kind="stable")[:2]]
+
+    def describir_para(i, g):
+        """16/12: al preguntar por una nota suelta, el grupo se describe con sus 2 notas más parecidas a esa
+        nota y su nota más representativa. Si no, un grupo grande se ve como su parte más nueva (el acto de
+        Milei en el BCRA) y el juez no le junta la crítica a la reforma de la Carta Orgánica."""
+        if not PARAMS.get("editor_parecidas"):
+            return centrales(g)
+        sub = normalize(_VECTORES[g])
+        orden = np.argsort(-(sub @ normalize(_VECTORES[i]).T).toarray().ravel(), kind="stable")[:2]
+        return [notas[g[int(k)]] for k in orden] + (centrales(g) or [])[:1]
     # 1. Separar: una nota internacional en un grupo de notas nacionales.
     consultas = []
     for gi, g in enumerate(grupos):
@@ -381,7 +392,7 @@ def editar_en_lotes(grupos, tiempos):
                     if s[j] < PARAMS.get("editor_min_nota_texto", 0.0):
                         continue
                     sim_nota[(i, j)] = float(s[j])
-                    consultas.append((i, j, ([notas[i]], [notas[x] for x in final[j]], None, centrales(final[j]))))
+                    consultas.append((i, j, ([notas[i]], [notas[x] for x in final[j]], None, describir_para(i, final[j]))))
         movidas = {}
         if consultas:
             r = decidir([c[2] for c in consultas], tam)
@@ -460,7 +471,7 @@ def editar_en_lotes(grupos, tiempos):
                 if tiempos[i] < ini2[j] - ventana or tiempos[i] > fin2[j] + ventana:
                     continue
                 sim_fuera[(i, j)] = (round(float(cos_propio), 3), round(float(max(c[j], 0)), 3))
-                consultas.append((i, j, ([notas[i]], [notas[x] for x in final[j]], None, centrales(final[j]))))
+                consultas.append((i, j, ([notas[i]], [notas[x] for x in final[j]], None, describir_para(i, final[j]))))
         movidas = {}
         if os.environ.get("EDITOR_DEPURAR"):
             for i, j, _ in consultas:

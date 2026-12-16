@@ -71,6 +71,7 @@ jobs:
           k = int(os.environ["K"]); v = c["variantes"][k]
           env = dict(os.environ, PARAMS_EXTRA=json.dumps(v["params"]),
                      EDITOR_CACHE=os.path.abspath("evaluacion/temas/resultados/editor_cache.json"))
+          env.update({x: (os.path.abspath(y) if x == "FICHAS" else y) for x, y in v.get("env", {}).items()})  # 16/12
           args = [sys.executable, "evaluacion/temas/control_general.py", "--config", os.path.abspath("informado/config"),
                   "--titulador", os.path.abspath("titulos"), "--desde", c["desde"], "--hasta", c["hasta"],
                   "--raiz", "proc-main" if v["codigo"] == "main" else ".",
