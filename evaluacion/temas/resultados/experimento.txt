@@ -1,13 +1,13 @@
-### 21b: 21a con parecido de texto mínimo 0,10 para los nombres exclusivos {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3, "editor_version": "v4", "editor_lote": 10, "editor_formato": "corto", "fichas_partidos": 1, "editor_notas": 1, "editor_vecinos_nota": 2, "editor_fuera": 1, "editor_exclusivos": 1, "editor_exclusivos_texto": 0.1} {"EDITOR_PROVEEDOR": "cloudflare", "FICHAS": "evaluacion/temas/resultados/fichas.json"}
+### 22a: 21b + el grupo se describe con sus notas más parecidas a la nota {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3, "editor_version": "v4", "editor_lote": 10, "editor_formato": "corto", "fichas_partidos": 1, "editor_notas": 1, "editor_vecinos_nota": 2, "editor_fuera": 1, "editor_exclusivos": 1, "editor_exclusivos_texto": 0.1, "editor_parecidas": 1} {"EDITOR_PROVEEDOR": "cloudflare", "FICHAS": "evaluacion/temas/resultados/fichas.json"}
 {
  "casos": 39,
- "notas_bien_ubicadas_pct": 97.8,
- "composicion_ok_pct": 97.4,
- "asuntos_partidos": 1,
+ "notas_bien_ubicadas_pct": 97.0,
+ "composicion_ok_pct": 94.9,
+ "asuntos_partidos": 2,
  "vigencia_ok_pct": 100.0,
  "vigentes_ocultos": 0
 }
-C✓ V✓ santucho-homenaje-uba: partido en 1, ajenas 0, sin tema 2, vigente True (esperado True) · Stornelli denunció a las autoridades de la UBA por el homenaje a Santucho
+C✗ V✓ santucho-homenaje-uba: partido en 2, ajenas 0, sin tema 4, vigente True (esperado True) · Stornelli denunció a las autoridades de la UBA por el homenaje a Santucho
 C✓ V✓ recesion-tecnica: partido en 1, ajenas 0, sin tema 1, vigente True (esperado True) · “Hay gente que está peor y gente que está mejor”: Caputo tuvo que salir a intentar explicar la recesión
 C✓ V✓ papa-cop31: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · León XIV ve preocupante el fracaso de la COP31 y reclamó mayor responsabilidad de los gobiernos frente a la crisis climática
 C✓ V✓ caballito-deck: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · La Ciudad sancionó a los policías responsables de remover el deck en Caballito y reconoció errores en el operativo
@@ -45,41 +45,41 @@ C✓ V· control-monteoliva-racista: partido en 1, ajenas 0, sin tema 0, vigente
 C✓ V· control-eriksen-retiro: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Christian Eriksen anunció su retiro del fútbol profesional a los 34 años
 C✓ V· control-ice-demanda: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · EE.UU.: demandan al ICE por “condiciones inhumanas” en un centro de detención de migrantes
 C✓ V· control-ice-huelga: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Cientos de inmigrantes presos en Estados Unidos inician huelga de hambre
-C✗ V✓ bcra-carta-organica-redrado: partido en 2, ajenas 0, sin tema 1, vigente True (esperado True) · Video: el momento en que Milei descolgó un cartel del BCRA y festejó con sus funcionarios
+C✗ V✓ bcra-carta-organica-redrado: partido en 2, ajenas 0, sin tema 0, vigente True (esperado True) · La reforma del BCRA: independencia para endeudar
 
 [2026-11-24T18:00] editor: nota por nota, 1 preguntas, 1 notas mudadas
 [2026-11-24T18:00] editor: fuera de lugar, 16 preguntas, 8 notas mudadas
-[2026-11-24T18:00] editor: 38 preguntas, 0 nuevas, 0 pedidos
+[2026-11-24T18:00] editor: 38 preguntas, 16 nuevas, 3 pedidos
 [2026-11-25T12:00] editor: nota por nota, 3 preguntas, 1 notas mudadas
-[2026-11-25T12:00] editor: fuera de lugar, 23 preguntas, 10 notas mudadas
-[2026-11-25T12:00] editor: 55 preguntas, 0 nuevas, 0 pedidos
+[2026-11-25T12:00] editor: fuera de lugar, 23 preguntas, 11 notas mudadas
+[2026-11-25T12:00] editor: 55 preguntas, 24 nuevas, 4 pedidos
 [2026-11-25T20:00] editor: nota por nota, 3 preguntas, 0 notas mudadas
 [2026-11-25T20:00] editor: fuera de lugar, 22 preguntas, 9 notas mudadas
-[2026-11-25T20:00] editor: 55 preguntas, 0 nuevas, 0 pedidos
-[2026-11-26T18:00] editor: nota por nota, 7 preguntas, 1 notas mudadas
-[2026-11-26T18:00] editor: fuera de lugar, 21 preguntas, 5 notas mudadas
-[2026-11-26T18:00] editor: 87 preguntas, 0 nuevas, 0 pedidos
-[2026-11-27T12:00] editor: nota por nota, 9 preguntas, 0 notas mudadas
-[2026-11-27T12:00] editor: fuera de lugar, 36 preguntas, 15 notas mudadas
-[2026-11-27T12:00] editor: 106 preguntas, 0 nuevas, 0 pedidos
-[2026-11-27T18:00] editor: nota por nota, 13 preguntas, 3 notas mudadas
-[2026-11-27T18:00] editor: fuera de lugar, 20 preguntas, 8 notas mudadas
-[2026-11-27T18:00] editor: 103 preguntas, 0 nuevas, 0 pedidos
-[2026-11-28T12:00] editor: nota por nota, 2 preguntas, 1 notas mudadas
+[2026-11-25T20:00] editor: 55 preguntas, 15 nuevas, 3 pedidos
+[2026-11-26T18:00] editor: nota por nota, 7 preguntas, 2 notas mudadas
+[2026-11-26T18:00] editor: fuera de lugar, 20 preguntas, 9 notas mudadas
+[2026-11-26T18:00] editor: 86 preguntas, 23 nuevas, 3 pedidos
+[2026-11-27T12:00] editor: nota por nota, 9 preguntas, 1 notas mudadas
+[2026-11-27T12:00] editor: fuera de lugar, 35 preguntas, 13 notas mudadas
+[2026-11-27T12:00] editor: 105 preguntas, 32 nuevas, 4 pedidos
+[2026-11-27T18:00] editor: nota por nota, 13 preguntas, 4 notas mudadas
+[2026-11-27T18:00] editor: fuera de lugar, 20 preguntas, 9 notas mudadas
+[2026-11-27T18:00] editor: 103 preguntas, 19 nuevas, 2 pedidos
+[2026-11-28T12:00] editor: nota por nota, 2 preguntas, 0 notas mudadas
 [2026-11-28T12:00] editor: fuera de lugar, 23 preguntas, 9 notas mudadas
-[2026-11-28T12:00] editor: 81 preguntas, 0 nuevas, 0 pedidos
-[2026-12-01T18:00] editor: nota por nota, 7 preguntas, 3 notas mudadas
+[2026-11-28T12:00] editor: 81 preguntas, 17 nuevas, 2 pedidos
+[2026-12-01T18:00] editor: nota por nota, 7 preguntas, 2 notas mudadas
 [2026-12-01T18:00] editor: fuera de lugar, 26 preguntas, 13 notas mudadas
-[2026-12-01T18:00] editor: 88 preguntas, 0 nuevas, 0 pedidos
-[2026-12-03T12:00] editor: nota por nota, 7 preguntas, 0 notas mudadas
-[2026-12-03T12:00] editor: fuera de lugar, 21 preguntas, 9 notas mudadas
-[2026-12-03T12:00] editor: 73 preguntas, 0 nuevas, 0 pedidos
+[2026-12-01T18:00] editor: 88 preguntas, 29 nuevas, 4 pedidos
+[2026-12-03T12:00] editor: nota por nota, 7 preguntas, 3 notas mudadas
+[2026-12-03T12:00] editor: fuera de lugar, 18 preguntas, 10 notas mudadas
+[2026-12-03T12:00] editor: 70 preguntas, 24 nuevas, 3 pedidos
 [2026-12-05T18:00] editor: nota por nota, 5 preguntas, 1 notas mudadas
-[2026-12-05T18:00] editor: fuera de lugar, 12 preguntas, 5 notas mudadas
-[2026-12-05T18:00] editor: 48 preguntas, 0 nuevas, 0 pedidos
-[2026-12-09T18:00] editor: nota por nota, 5 preguntas, 0 notas mudadas
-[2026-12-09T18:00] editor: fuera de lugar, 9 preguntas, 4 notas mudadas
-[2026-12-09T18:00] editor: 35 preguntas, 0 nuevas, 0 pedidos
-[2026-12-11T18:00] editor: nota por nota, 3 preguntas, 1 notas mudadas
-[2026-12-11T18:00] editor: fuera de lugar, 13 preguntas, 7 notas mudadas
-[2026-12-11T18:00] editor: 42 preguntas, 0 nuevas, 0 pedidos
+[2026-12-05T18:00] editor: fuera de lugar, 12 preguntas, 4 notas mudadas
+[2026-12-05T18:00] editor: 48 preguntas, 16 nuevas, 3 pedidos
+[2026-12-09T18:00] editor: nota por nota, 5 preguntas, 1 notas mudadas
+[2026-12-09T18:00] editor: fuera de lugar, 11 preguntas, 6 notas mudadas
+[2026-12-09T18:00] editor: 37 preguntas, 14 nuevas, 2 pedidos
+[2026-12-11T18:00] editor: nota por nota, 3 preguntas, 2 notas mudadas
+[2026-12-11T18:00] editor: fuera de lugar, 15 preguntas, 9 notas mudadas
+[2026-12-11T18:00] editor: 44 preguntas, 14 nuevas, 3 pedidos
