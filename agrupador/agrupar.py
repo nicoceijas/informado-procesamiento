@@ -317,9 +317,13 @@ def editar_en_lotes(grupos, tiempos):
             nuevos.append(quedan)
     nuevos += [[i] for i in sorted(fuera)]
     grupos = nuevos
-    # 2. Unir: pares de grupos parecidos dentro de la ventana.
-    C = normalize(np.vstack([np.asarray(_VECTORES[g].mean(axis=0)) for g in grupos]))
-    S = C @ C.T
+    # 2. Unir: pares de grupos parecidos dentro de la ventana. (16/12: centros dispersos; densos no entraban
+    # en memoria con todos los grupos de la semana.)
+    import scipy.sparse as sp
+    _f = np.concatenate([[k] * len(g) for k, g in enumerate(grupos)])
+    _c = np.concatenate([g for g in grupos])
+    C = normalize(sp.csr_matrix((np.ones(len(_c)), (_f, _c)), shape=(len(grupos), _VECTORES.shape[0])) @ _VECTORES)
+    S = (C @ C.T).toarray()
     np.fill_diagonal(S, 0.0)
     ventana = PARAMS["ventana_horas"] * 3600
     ini = [min(tiempos[i] for i in g) for g in grupos]
@@ -436,13 +440,13 @@ def editar_en_lotes(grupos, tiempos):
             B = (_VECTORES_NOMBRES > 0).astype(float).tocsc()
             cuentas = (M @ B).tocsc()                                   # grupos × nombres
             total = np.asarray(B.sum(axis=0)).ravel()
-            for col in range(B.shape[1]):
-                if total[col] < 4:
-                    continue
-                c0 = cuentas[:, col].toarray().ravel()
-                gk = int(c0.argmax())
-                if grande[gk] and c0[gk] >= 3 and c0[gk] / total[col] >= PARAMS.get("editor_exclusivos_parte", 0.6):
-                    exclusivo[col] = (gk, c0[gk] / total[col])
+            maximo = np.asarray(cuentas.max(axis=0).todense()).ravel()
+            donde = np.asarray(cuentas.argmax(axis=0)).ravel()
+            parte_min = PARAMS.get("editor_exclusivos_parte", 0.6)
+            for col in np.nonzero((total >= 4) & (maximo >= 3) & (maximo >= parte_min * np.maximum(total, 1)))[0]:
+                gk = int(donde[col])
+                if grande[gk]:
+                    exclusivo[int(col)] = (gk, maximo[col] / total[col])
         for k, g in enumerate(final):
             if not relevante(g):
                 continue
@@ -554,9 +558,13 @@ def editar(grupos, tiempos):
                         continue
             nuevos.append(g)
         grupos = nuevos
-    # 2. Unir: pares de grupos parecidos dentro de la ventana.
-    C = normalize(np.vstack([np.asarray(_VECTORES[g].mean(axis=0)) for g in grupos]))
-    S = C @ C.T
+    # 2. Unir: pares de grupos parecidos dentro de la ventana. (16/12: centros dispersos; densos no entraban
+    # en memoria con todos los grupos de la semana.)
+    import scipy.sparse as sp
+    _f = np.concatenate([[k] * len(g) for k, g in enumerate(grupos)])
+    _c = np.concatenate([g for g in grupos])
+    C = normalize(sp.csr_matrix((np.ones(len(_c)), (_f, _c)), shape=(len(grupos), _VECTORES.shape[0])) @ _VECTORES)
+    S = (C @ C.T).toarray()
     np.fill_diagonal(S, 0.0)
     ventana = PARAMS["ventana_horas"] * 3600
     ini = [min(tiempos[i] for i in g) for g in grupos]
