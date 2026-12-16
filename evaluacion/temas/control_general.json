@@ -3,12 +3,28 @@
  "hasta": "2026-12-12T00:00:00-03:00",
  "variantes": [
   {
-   "nombre": "10 min · iteración 9, 12 de Hoy, con volcado para la regla de títulos (15/12)",
+   "nombre": "21b (final), vueltas cada 30 min, juez sobre lo visible en cada vuelta, 12 de Hoy (16/12)",
    "codigo": "rama",
-   "cada": 10,
-   "params": {},
+   "cada": 30,
+   "params": {
+    "editor": 1,
+    "editor_min": 0.15,
+    "editor_vecinos": 3,
+    "editor_version": "v4",
+    "editor_lote": 10,
+    "editor_formato": "corto",
+    "fichas_partidos": 1,
+    "editor_notas": 1,
+    "editor_vecinos_nota": 2,
+    "editor_fuera": 1,
+    "editor_exclusivos": 1,
+    "editor_exclusivos_texto": 0.1
+   },
    "tope_hoy": 12,
-   "volcar": 1
+   "editor_cada": 30,
+   "env": {
+    "FICHAS": "evaluacion/temas/resultados/fichas.json"
+   }
   }
  ]
 }
