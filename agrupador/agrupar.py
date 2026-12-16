@@ -332,9 +332,44 @@ def editar_en_lotes(grupos, tiempos):
     unidos = defaultdict(list)
     for k, g in enumerate(grupos):
         unidos[raiz(k)].extend(g)
+    final = list(unidos.values())
+    # 3. Iteración 19 (16/12): nota por nota, en lotes. Las notas de los grupos chicos (hasta
+    # «editor_chico» notas, sueltas incluidas) se preguntan contra los grupos grandes más parecidos; cada
+    # una se muda al primero en que el juez dice que sí. Es la 14d, que nunca se midió completa.
+    if PARAMS.get("editor_notas") and len(final) > 1:
+        chico = int(PARAMS.get("editor_chico", 3))
+        C2 = normalize(np.vstack([np.asarray(_VECTORES[g].mean(axis=0)) for g in final]))
+        grande = np.array([len(g) > chico for g in final])
+        ini2 = [min(tiempos[i] for i in g) for g in final]
+        fin2 = [max(tiempos[i] for i in g) for g in final]
+        consultas = []
+        for k, g in enumerate(final):
+            if len(g) > chico or not relevante(g):
+                continue
+            for i in g:
+                s = np.where(grande, C2 @ normalize(_VECTORES[i]).toarray().ravel(), -1.0)
+                for j in np.argsort(-s)[:int(PARAMS.get("editor_vecinos_nota", 2))]:
+                    j = int(j)
+                    if s[j] < PARAMS.get("editor_min_nota", 0.15):
+                        break
+                    if tiempos[i] < ini2[j] - ventana or tiempos[i] > fin2[j] + ventana:
+                        continue
+                    consultas.append((i, j, ([notas[i]], [notas[x] for x in final[j]], None, centrales(final[j]))))
+        movidas = {}
+        if consultas:
+            r = decidir([c[2] for c in consultas], tam)
+            for (i, j, _), x in zip(consultas, r):
+                if x and i not in movidas:
+                    movidas[i] = j
+        if movidas:
+            nuevos = [[i for i in g if i not in movidas] for g in final]
+            for i, j in movidas.items():
+                nuevos[j].append(i)
+            final = [g for g in nuevos if g]
+        print(f"editor: nota por nota, {len(consultas)} preguntas, {len(movidas)} notas mudadas", file=sys.stderr)
     editor.guardar_cache()
     print(f"editor: {editor.preguntas} preguntas, {editor.nuevas} nuevas, {editor.pedidos} pedidos", file=sys.stderr)
-    return list(unidos.values())
+    return final
 
 
 def editar(grupos, tiempos):

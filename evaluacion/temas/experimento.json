@@ -1,17 +1,37 @@
 {
  "variantes": [
   {
-   "nombre": "16a: editor v4 corto en Gemma (hasta 3 títulos sin bajadas, lotes de 10, una letra por par)",
+   "nombre": "18a: 16a + partidos por ficha",
    "params": {
     "editor": 1,
     "editor_min": 0.15,
     "editor_vecinos": 3,
     "editor_version": "v4",
     "editor_lote": 10,
-    "editor_formato": "corto"
+    "editor_formato": "corto",
+    "fichas_partidos": 1
    },
    "env": {
-    "EDITOR_PROVEEDOR": "cloudflare"
+    "EDITOR_PROVEEDOR": "cloudflare",
+    "FICHAS": "evaluacion/temas/resultados/fichas.json"
+   }
+  },
+  {
+   "nombre": "19a: 18a + nota por nota (grupos de hasta 3, 2 grupos grandes por nota)",
+   "params": {
+    "editor": 1,
+    "editor_min": 0.15,
+    "editor_vecinos": 3,
+    "editor_version": "v4",
+    "editor_lote": 10,
+    "editor_formato": "corto",
+    "fichas_partidos": 1,
+    "editor_notas": 1,
+    "editor_vecinos_nota": 2
+   },
+   "env": {
+    "EDITOR_PROVEEDOR": "cloudflare",
+    "FICHAS": "evaluacion/temas/resultados/fichas.json"
    }
   }
  ]
