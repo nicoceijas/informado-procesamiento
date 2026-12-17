@@ -4,6 +4,8 @@ on:
   push:
     branches: [iteracion-temas]
     paths: [".github/workflows/latencia_google.yml", "evaluacion/temas/latencia_google.py"]
+permissions:
+  contents: write
 jobs:
   medir:
     runs-on: ubuntu-latest

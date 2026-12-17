@@ -298,3 +298,9 @@ Desde el 16/12 Informado está en pausa (pedido de Nico) y el titulador de produ
 - **Lo que queda: Redrado en 2.** El juez rechaza siempre «Duras críticas a la modificación de la Carta Orgánica» contra el grupo del BCRA, descripto por el acto de Milei, aunque sus instrucciones dicen que las críticas son parte de la historia (con el ejemplo de Redrado).
 - **Costo en producción** (control general del 11/12 con la 21b, vueltas cada 30 minutos, juez sobre lo visible, sin llamar al modelo): 3.862 preguntas nuevas por día en 470 pedidos, unas 6.200 neuronas. En producción va con un tope de 20 pedidos por vuelta.
 - **Memoria:** con el juez sobre todos los grupos de la semana, los centros densos no entraban en 8 GB; con centros dispersos, la vuelta del 11/12 usa 4,5 GB y tarda 81 segundos.
+
+## Novena serie (17/12): el juez en la API de Gemini
+
+- **23a (la 21b con el juez en Google, Gemma 4 26B gratis): no se pudo medir.** En 2 horas el workflow hizo 32 pedidos y guardó 99 respuestas, de unas 1.500, y se cortó por tiempo.
+- **Diagnóstico** (`latencia_google.py`, 17/12 a las 12:37): Gemma 4 26B en Google contestó las 3 veces «503: el modelo tiene mucha demanda»; Gemma 4 31B contestó 1 de 3, en 71 segundos y razonando en voz alta sin dar las respuestas, y las otras 2 con 503. Cloudflare contestó las 3 en un segundo (16 neuronas por lote de 10 pares).
+- **Conclusión:** el cupo gratis de Gemma en Google existe, pero hoy el modelo está saturado. No sirve como base del juez; a lo sumo como primer intento con Cloudflare de respaldo inmediato.
