@@ -45,7 +45,8 @@ SECCIONES = None                  # secciones.json del clasificador de procesami
 AR = timezone(timedelta(hours=-3))
 
 PARAMS = {
-    # 16/12: en producción, la variante 21b (97,8 % de notas bien, 1 asunto partido en 39 casos; ITERACIONES.md).
+    # 17/12: en producción, la variante 24a: la 21b con lotes de 20 y el juez en Groq (Qwen 3.8 27B). 98,5 % de
+    # notas bien, ningún asunto partido en 39 casos (ITERACIONES.md, novena serie).
     "umbral": 0.30,            # similitud mínima para unir dos notas
     "umbral_paso": 0.06,       # cuánto se endurece al partir un grupo grande
     "max_grupo": 35,           # notas máximas antes de partir un grupo
@@ -91,7 +92,7 @@ PARAMS = {
     "editor_clave": "descripcion", # «ancla»: una respuesta vale mientras no cambie la nota más vieja de cada grupo
     # Iteración 15 (14/12): preguntas en lotes (un pedido con varios pares). 0 o 1 = de a una, como antes.
     # El proveedor (Cloudflare o GitHub Models) y el modelo van en EDITOR_PROVEEDOR y EDITOR_MODELO.
-    "editor_lote": 10,
+    "editor_lote": 20,
     "editor_formato": "corto",          # «corto» (15/12): hasta 3 títulos sin bajadas y una letra por par
     # Iteración 17 (15/12): reubicar notas. Después de agrupar, cada nota compara el centro de su grupo
     # (sin ella) con el de los otros grupos; se muda si otro le queda a más de «reubicar_margen» y llega a
