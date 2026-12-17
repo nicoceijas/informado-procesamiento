@@ -94,6 +94,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # 17/12: el juez en la API de Gemini (Gemma 4, cupo gratis de Google)
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
           if grep -q '"google"' evaluacion/temas/experimento.json && [ -z "$GEMINI_API_KEY" ]; then
             echo "::error::Falta el secreto GEMINI_API_KEY en informado-procesamiento"; exit 1
