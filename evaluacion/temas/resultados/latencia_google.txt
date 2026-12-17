@@ -1,0 +1,10 @@
+modelos gemma en Google: ['models/gemma-4-26b-a4b-it', 'models/gemma-4-31b-it']
+google gemma-4-26b-a4b-it (0.2, 503, '[{\n  "error": {\n    "code": 503,\n    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",\n    "status": "UNAVAILABLE"\n  }\n}\n]', None)
+google gemma-4-26b-a4b-it (0.2, 503, '[{\n  "error": {\n    "code": 503,\n    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",\n    "status": "UNAVAILABLE"\n  }\n}\n]', None)
+google gemma-4-26b-a4b-it (0.2, 503, '[{\n  "error": {\n    "code": 503,\n    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",\n    "status": "UNAVAILABLE"\n  }\n}\n]', None)
+google gemma-4-31b-it (0.2, 503, '[{\n  "error": {\n    "code": 503,\n    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",\n    "status": "UNAVAILABLE"\n  }\n}\n]', None)
+google gemma-4-31b-it (60.3, 503, '[{\n  "error": {\n    "code": 503,\n    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",\n    "status": "UNAVAILABLE"\n  }\n}\n]', None)
+google gemma-4-31b-it (80.8, 200, '<thought>*   Role: Editor of an Argentine newspaper.\n    *  ', {'completion_tokens': 0, 'prompt_tokens': 1480, 'total_tokens': 1577})
+cloudflare (1.3, 200, '1S 2N 3N 4N 5N 6N 7S 8N 9S 10N', {'prompt_tokens': 1674, 'completion_tokens': 31, 'total_tokens': 1705, 'prompt_tokens_details': {'cached_tokens': 0}, 'neurons': 16.063636779785156})
+cloudflare (1.5, 200, '1N 2N 3S 4N 5N 6S 7N 8S 9N 10N', {'prompt_tokens': 1659, 'completion_tokens': 31, 'total_tokens': 1690, 'prompt_tokens_details': {'cached_tokens': 0}, 'neurons': 15.927271842956543})
+cloudflare (1.0, 200, '1N 2N 3N 4N 5N 6N 7N 8N 9N 10S', {'prompt_tokens': 1496, 'completion_tokens': 31, 'total_tokens': 1527, 'prompt_tokens_details': {'cached_tokens': 0}, 'neurons': 14.445453643798828})
