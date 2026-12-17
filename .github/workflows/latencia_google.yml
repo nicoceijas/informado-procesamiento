@@ -1,0 +1,32 @@
+name: Latencia de Google (diagnóstico)
+# 17/12: mide cuánto tarda Gemma 4 en la API de Gemini frente a Cloudflare con lotes típicos del juez.
+on:
+  push:
+    branches: [iteracion-temas]
+    paths: [".github/workflows/latencia_google.yml", "evaluacion/temas/latencia_google.py"]
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Medir
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CF_CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_CLAVE: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python evaluacion/temas/latencia_google.py | tee /tmp/latencia.txt
+      - name: Guardar
+        if: always()
+        run: |
+          cp /tmp/latencia.txt evaluacion/temas/resultados/latencia_google.txt || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evaluacion/temas/resultados/latencia_google.txt
+          git commit -q -m "Latencia de Google: resultados [skip ci]" || exit 0
+          git pull -q --rebase origin iteracion-temas
+          git push -q origin HEAD:iteracion-temas
