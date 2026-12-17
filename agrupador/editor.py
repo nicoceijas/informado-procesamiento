@@ -252,6 +252,12 @@ def componer(notas, maximo_llamadas, maximo_notas=15):
 URL_GITHUB = "https://models.github.ai/inference/chat/completions"
 URL_GOOGLE = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"   # 17/12
 MODELO_GOOGLE = "gemma-4-26b-a4b-it"
+URL_GROQ = "https://api.groq.com/openai/v1/chat/completions"   # 17/12
+MODELO_GROQ = "qwen/qwen3.8-27b"
+
+
+def modelo_groq():
+    return os.environ.get("GROQ_MODELO", MODELO_GROQ)
 SISTEMA_LOTE = SISTEMA_V4.replace(
     "Te paso dos grupos de notas. Decidí si son parte de la MISMA HISTORIA",
     "Te paso varios pares de grupos de notas, numerados. Para cada par, decidí si los dos grupos son parte "
@@ -270,6 +276,8 @@ def _clave_lote(a, b):
     modelo = os.environ.get("EDITOR_MODELO", MODELO) if proveedor() == "github" else MODELO
     if proveedor() == "google":
         modelo = os.environ.get("GEMINI_MODELO", MODELO_GOOGLE)
+    if proveedor() == "groq":
+        modelo = modelo_groq()
     return f"{proveedor()}:{modelo}:{VERSION}:" + hashlib.sha1("\n||\n".join(sorted([a, b])).encode()).hexdigest()
 
 
@@ -427,7 +435,11 @@ def decidir_lote_corto(pares, tamano=10):
         pedidos += -(-len(faltan) // tamano)
         return [cache[c]["mismo_asunto"] for c in claves]
     google = proveedor() == "google"
-    if google:
+    groq = proveedor() == "groq"
+    if groq:
+        # 17/12: Groq (cupo gratis: 100 pedidos y 200.000 tokens por día por modelo, 8.000 tokens por minuto).
+        url, clave, cuenta = URL_GROQ, os.environ.get("GROQ_API_KEY"), "groq"
+    elif google:
         # 17/12: el mismo Gemma 4 26B en la API de Gemini (Google AI Studio, cupo gratis aparte del de
         # Cloudflare). Usa los nombres estándar de la API y no acepta los de la plantilla.
         url, clave = URL_GOOGLE, os.environ.get("GEMINI_API_KEY")
@@ -448,10 +460,18 @@ def decidir_lote_corto(pares, tamano=10):
             cuerpo["model"] = os.environ.get("GEMINI_MODELO", MODELO_GOOGLE)
             cuerpo.pop("chat_template_kwargs")
             cuerpo["max_tokens"] = cuerpo.pop("max_completion_tokens")
+        if groq:
+            cuerpo["model"] = modelo_groq()
+            cuerpo.pop("chat_template_kwargs")
+            if "gpt-oss" in cuerpo["model"]:
+                # gpt-oss no se puede apagar: razona poco y no devuelve el razonamiento (los tokens igual cuentan)
+                cuerpo.update({"reasoning_effort": "low", "include_reasoning": False, "max_completion_tokens": 1500})
+            else:
+                cuerpo["reasoning_effort"] = "none"
         cache["_pedidos"] = cache.get("_pedidos", 0) + 1
         pedidos += 1
         resp = None
-        for intento in range(5 if google else 1):
+        for intento in range(5 if (google or groq) else 1):
             try:
                 req = urllib.request.Request(url, data=json.dumps(cuerpo).encode(),
                                              headers={"Authorization": f"Bearer {clave}", "Content-Type": "application/json"})
@@ -460,16 +480,25 @@ def decidir_lote_corto(pares, tamano=10):
                 break
             except urllib.error.HTTPError as e:
                 print(f"editor: error del modelo: HTTP {e.code}: {e.read().decode(errors='replace')[:200]}", file=sys.stderr)
-                if google and e.code in (429, 500, 503):   # límite por minuto o servicio ocupado: esperar y reintentar
-                    time.sleep(20 * (intento + 1))
+                if (google or groq) and e.code in (429, 500, 503):   # límite por minuto o servicio ocupado
+                    espera = e.headers.get("retry-after") if e.headers else None
+                    try:
+                        espera = float(espera)
+                    except (TypeError, ValueError):
+                        espera = 20 * (intento + 1)
+                    if espera > 600:      # límite diario: no tiene sentido esperar
+                        break
+                    time.sleep(espera + 1)
                     continue
                 break
             except Exception as e:
                 print(f"editor: error del modelo: {e}", file=sys.stderr)
                 break
-        if resp is None and google and os.environ.get("CF_CUENTA") and os.environ.get("CF_CLAVE"):
-            # 17/12: respaldo. Si Google falla (o se agotó su cupo), este lote se pregunta a Cloudflare.
-            cuerpo_cf = {"model": MODELO, "temperature": 0, "max_completion_tokens": cuerpo["max_tokens"],
+        if (resp is None and (google or groq) and os.environ.get("CF_CUENTA") and os.environ.get("CF_CLAVE")
+                and not os.environ.get("EDITOR_SIN_RESPALDO")):
+            # 17/12: respaldo. Si Google o Groq fallan (o se agotó su cupo), este lote se pregunta a Cloudflare.
+            # Para medir un modelo, EDITOR_SIN_RESPALDO=1 lo apaga.
+            cuerpo_cf = {"model": MODELO, "temperature": 0, "max_completion_tokens": 8 * len(grupo) + 20,
                          "chat_template_kwargs": {"enable_thinking": False}, "messages": cuerpo["messages"]}
             try:
                 req = urllib.request.Request(URL.format(cuenta=os.environ["CF_CUENTA"]), data=json.dumps(cuerpo_cf).encode(),
