@@ -467,6 +467,19 @@ def decidir_lote_corto(pares, tamano=10):
             except Exception as e:
                 print(f"editor: error del modelo: {e}", file=sys.stderr)
                 break
+        if resp is None and google and os.environ.get("CF_CUENTA") and os.environ.get("CF_CLAVE"):
+            # 17/12: respaldo. Si Google falla (o se agotó su cupo), este lote se pregunta a Cloudflare.
+            cuerpo_cf = {"model": MODELO, "temperature": 0, "max_completion_tokens": cuerpo["max_tokens"],
+                         "chat_template_kwargs": {"enable_thinking": False}, "messages": cuerpo["messages"]}
+            try:
+                req = urllib.request.Request(URL.format(cuenta=os.environ["CF_CUENTA"]), data=json.dumps(cuerpo_cf).encode(),
+                                             headers={"Authorization": f"Bearer {os.environ['CF_CLAVE']}",
+                                                      "Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    resp = json.loads(r.read())
+                cache["_respaldo_cloudflare"] = cache.get("_respaldo_cloudflare", 0) + 1
+            except Exception as e:
+                print(f"editor: el respaldo en Cloudflare también falló: {e}", file=sys.stderr)
         if resp is None:
             continue
         uso = resp.get("usage") or {}
