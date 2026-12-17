@@ -66,7 +66,7 @@ def pedir(modelo, lote):
         try:
             req = urllib.request.Request(editor.URL_GROQ, data=json.dumps(cuerpo).encode(),
                                          headers={"Authorization": f"Bearer {os.environ['GROQ_API_KEY']}",
-                                                  "Content-Type": "application/json"})
+                                                  "Content-Type": "application/json", "User-Agent": editor.AGENTE})
             with urllib.request.urlopen(req, timeout=120) as r:
                 resp = json.loads(r.read())
             salida = (resp["choices"][0]["message"].get("content") or "").strip()

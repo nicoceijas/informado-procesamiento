@@ -253,6 +253,8 @@ URL_GITHUB = "https://models.github.ai/inference/chat/completions"
 URL_GOOGLE = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"   # 17/12
 MODELO_GOOGLE = "gemma-4-26b-a4b-it"
 URL_GROQ = "https://api.groq.com/openai/v1/chat/completions"   # 17/12
+# 17/12: la API de Groq rechaza el identificador por defecto de Python («Python-urllib», error 1010).
+AGENTE = "informado-agrupador/1.0 (+https://github.com/nicoceijas/informado-procesamiento)"
 MODELO_GROQ = "qwen/qwen3.8-27b"
 
 
@@ -474,7 +476,8 @@ def decidir_lote_corto(pares, tamano=10):
         for intento in range(5 if (google or groq) else 1):
             try:
                 req = urllib.request.Request(url, data=json.dumps(cuerpo).encode(),
-                                             headers={"Authorization": f"Bearer {clave}", "Content-Type": "application/json"})
+                                             headers={"Authorization": f"Bearer {clave}", "Content-Type": "application/json",
+                                                      "User-Agent": AGENTE})
                 with urllib.request.urlopen(req, timeout=120) as r:
                     resp = json.loads(r.read())
                 break
