@@ -1,19 +1,19 @@
 {
- "verificado": "2026-12-16T14:03:38+00:00",
- "recoleccion_fin": "2026-12-16T14:01:49+00:00",
- "informado_commit": "06f4c25",
- "procesamiento_commit": "d010d60",
+ "verificado": "2026-12-17T23:30:27+00:00",
+ "recoleccion_fin": "2026-12-17T23:27:47+00:00",
+ "informado_commit": "3bd4114",
+ "procesamiento_commit": "694d249",
  "estado": "identico",
  "ventana": {
-  "desde": "2026-12-09",
-  "hasta": "2026-12-16",
-  "notas": 9971,
-  "iguales": 9971,
+  "desde": "2026-12-10",
+  "hasta": "2026-12-17",
+  "notas": 10836,
+  "iguales": 10836,
   "distintas": 0,
   "descartadas": 0
  },
  "fuera_de_ventana": {
-  "notas": 18369,
+  "notas": 18232,
   "distintas": 0
  },
  "ejemplos": []
