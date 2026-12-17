@@ -1,13 +1,13 @@
-### 22a: 21b + el grupo se describe con sus notas más parecidas a la nota {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3, "editor_version": "v4", "editor_lote": 10, "editor_formato": "corto", "fichas_partidos": 1, "editor_notas": 1, "editor_vecinos_nota": 2, "editor_fuera": 1, "editor_exclusivos": 1, "editor_exclusivos_texto": 0.1, "editor_parecidas": 1} {"EDITOR_PROVEEDOR": "cloudflare", "FICHAS": "evaluacion/temas/resultados/fichas.json"}
+### 24a: 21b con el juez en Groq (Qwen 3.8 27B), lotes de 20, sin respaldo {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3, "editor_version": "v4", "editor_lote": 20, "editor_formato": "corto", "fichas_partidos": 1, "editor_notas": 1, "editor_vecinos_nota": 2, "editor_fuera": 1, "editor_exclusivos": 1, "editor_exclusivos_texto": 0.1} {"EDITOR_PROVEEDOR": "groq", "GROQ_MODELO": "qwen/qwen3.8-27b", "EDITOR_TOPE_PEDIDOS": "68", "EDITOR_PAUSA": "8", "EDITOR_SIN_RESPALDO": "1", "FICHAS": "evaluacion/temas/resultados/fichas.json"}
 {
  "casos": 39,
- "notas_bien_ubicadas_pct": 97.0,
- "composicion_ok_pct": 94.9,
- "asuntos_partidos": 2,
+ "notas_bien_ubicadas_pct": 98.5,
+ "composicion_ok_pct": 100.0,
+ "asuntos_partidos": 0,
  "vigencia_ok_pct": 100.0,
  "vigentes_ocultos": 0
 }
-C✗ V✓ santucho-homenaje-uba: partido en 2, ajenas 0, sin tema 4, vigente True (esperado True) · Stornelli denunció a las autoridades de la UBA por el homenaje a Santucho
+C✓ V✓ santucho-homenaje-uba: partido en 1, ajenas 0, sin tema 2, vigente True (esperado True) · Stornelli denunció a las autoridades de la UBA por el homenaje a Santucho
 C✓ V✓ recesion-tecnica: partido en 1, ajenas 0, sin tema 1, vigente True (esperado True) · “Hay gente que está peor y gente que está mejor”: Caputo tuvo que salir a intentar explicar la recesión
 C✓ V✓ papa-cop31: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · León XIV ve preocupante el fracaso de la COP31 y reclamó mayor responsabilidad de los gobiernos frente a la crisis climática
 C✓ V✓ caballito-deck: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · La Ciudad sancionó a los policías responsables de remover el deck en Caballito y reconoció errores en el operativo
@@ -36,7 +36,7 @@ C✓ V· control-auh-diciembre: partido en 1, ajenas 0, sin tema 0, vigente Fals
 C✓ V· control-menem-reelecto: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Menem fue reelecto en Diputados en medio de fuertes cruces por el reparto de cargos a aliados
 C✓ V· control-camuzzi-vaca-muerta: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Camuzzi invertirá US$12 millones para llevar gas a los sets de fractura de Vaca Muerta
 C✓ V· control-vicuna-rigi: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · BHP y Lundin confirmaron una inversión de u$s8.700 millones para desarrollar el proyecto de cobre Vicuña en San Juan
-C✓ V· control-michael-caine: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Cómo Michael Caine se convirtió en el actor de cabecera de Christopher Nolan
+C✓ V· control-michael-caine: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Falleció Michael Caine, el actor hincha del Chelsea que brilló junto a Pelé y Ardiles en Escape a la Victoria
 C✓ V· control-milei-medio-oriente: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Javier Milei reconoció que subestimó la duración de la guerra en Medio Oriente y atribuyó la recesión al conflicto
 C✓ V· control-final-river-central: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Yael Falcón Pérez será el árbitro de la final entre River y Rosario Central
 C✓ V· control-trump-cuba: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Trump habla de cambios políticos en Cuba "en los próximos dos años, quizás mucho antes"
@@ -45,41 +45,44 @@ C✓ V· control-monteoliva-racista: partido en 1, ajenas 0, sin tema 0, vigente
 C✓ V· control-eriksen-retiro: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Christian Eriksen anunció su retiro del fútbol profesional a los 34 años
 C✓ V· control-ice-demanda: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · EE.UU.: demandan al ICE por “condiciones inhumanas” en un centro de detención de migrantes
 C✓ V· control-ice-huelga: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Cientos de inmigrantes presos en Estados Unidos inician huelga de hambre
-C✗ V✓ bcra-carta-organica-redrado: partido en 2, ajenas 0, sin tema 0, vigente True (esperado True) · La reforma del BCRA: independencia para endeudar
+C✓ V✓ bcra-carta-organica-redrado: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · La reforma del BCRA: independencia para endeudar
 
 [2026-11-24T18:00] editor: nota por nota, 1 preguntas, 1 notas mudadas
-[2026-11-24T18:00] editor: fuera de lugar, 16 preguntas, 8 notas mudadas
-[2026-11-24T18:00] editor: 38 preguntas, 16 nuevas, 3 pedidos
+[2026-11-24T18:00] editor: fuera de lugar, 12 preguntas, 9 notas mudadas
+[2026-11-24T18:00] editor: 34 preguntas, 34 nuevas, 4 pedidos
 [2026-11-25T12:00] editor: nota por nota, 3 preguntas, 1 notas mudadas
-[2026-11-25T12:00] editor: fuera de lugar, 23 preguntas, 11 notas mudadas
-[2026-11-25T12:00] editor: 55 preguntas, 24 nuevas, 4 pedidos
+[2026-11-25T12:00] editor: fuera de lugar, 19 preguntas, 14 notas mudadas
+[2026-11-25T12:00] editor: 51 preguntas, 47 nuevas, 4 pedidos
 [2026-11-25T20:00] editor: nota por nota, 3 preguntas, 0 notas mudadas
-[2026-11-25T20:00] editor: fuera de lugar, 22 preguntas, 9 notas mudadas
-[2026-11-25T20:00] editor: 55 preguntas, 15 nuevas, 3 pedidos
-[2026-11-26T18:00] editor: nota por nota, 7 preguntas, 2 notas mudadas
-[2026-11-26T18:00] editor: fuera de lugar, 20 preguntas, 9 notas mudadas
-[2026-11-26T18:00] editor: 86 preguntas, 23 nuevas, 3 pedidos
-[2026-11-27T12:00] editor: nota por nota, 9 preguntas, 1 notas mudadas
-[2026-11-27T12:00] editor: fuera de lugar, 35 preguntas, 13 notas mudadas
-[2026-11-27T12:00] editor: 105 preguntas, 32 nuevas, 4 pedidos
-[2026-11-27T18:00] editor: nota por nota, 13 preguntas, 4 notas mudadas
-[2026-11-27T18:00] editor: fuera de lugar, 20 preguntas, 9 notas mudadas
-[2026-11-27T18:00] editor: 103 preguntas, 19 nuevas, 2 pedidos
-[2026-11-28T12:00] editor: nota por nota, 2 preguntas, 0 notas mudadas
-[2026-11-28T12:00] editor: fuera de lugar, 23 preguntas, 9 notas mudadas
-[2026-11-28T12:00] editor: 81 preguntas, 17 nuevas, 2 pedidos
+[2026-11-25T20:00] editor: fuera de lugar, 31 preguntas, 20 notas mudadas
+[2026-11-25T20:00] editor: 63 preguntas, 56 nuevas, 6 pedidos
+[2026-11-26T18:00] editor: nota por nota, 8 preguntas, 3 notas mudadas
+[2026-11-26T18:00] editor: fuera de lugar, 18 preguntas, 10 notas mudadas
+[2026-11-26T18:00] editor: 85 preguntas, 75 nuevas, 5 pedidos
+[2026-11-27T12:00] editor: nota por nota, 10 preguntas, 2 notas mudadas
+[2026-11-27T12:00] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on input tokens per minute (ITPM): Limit 7000, Used 5453,
+[2026-11-27T12:00] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on input tokens per minute (ITPM): Limit 7000, Used 5752,
+[2026-11-27T12:00] editor: fuera de lugar, 47 preguntas, 26 notas mudadas
+[2026-11-27T12:00] editor: 118 preguntas, 90 nuevas, 7 pedidos
+[2026-11-27T18:00] editor: nota por nota, 10 preguntas, 2 notas mudadas
+[2026-11-27T18:00] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on input tokens per minute (ITPM): Limit 7000, Used 4915,
+[2026-11-27T18:00] editor: fuera de lugar, 44 preguntas, 22 notas mudadas
+[2026-11-27T18:00] editor: 124 preguntas, 79 nuevas, 6 pedidos
+[2026-11-28T12:00] editor: nota por nota, 2 preguntas, 1 notas mudadas
+[2026-11-28T12:00] editor: fuera de lugar, 24 preguntas, 13 notas mudadas
+[2026-11-28T12:00] editor: 82 preguntas, 58 nuevas, 6 pedidos
 [2026-12-01T18:00] editor: nota por nota, 7 preguntas, 2 notas mudadas
-[2026-12-01T18:00] editor: fuera de lugar, 26 preguntas, 13 notas mudadas
-[2026-12-01T18:00] editor: 88 preguntas, 29 nuevas, 4 pedidos
-[2026-12-03T12:00] editor: nota por nota, 7 preguntas, 3 notas mudadas
-[2026-12-03T12:00] editor: fuera de lugar, 18 preguntas, 10 notas mudadas
-[2026-12-03T12:00] editor: 70 preguntas, 24 nuevas, 3 pedidos
-[2026-12-05T18:00] editor: nota por nota, 5 preguntas, 1 notas mudadas
-[2026-12-05T18:00] editor: fuera de lugar, 12 preguntas, 4 notas mudadas
-[2026-12-05T18:00] editor: 48 preguntas, 16 nuevas, 3 pedidos
-[2026-12-09T18:00] editor: nota por nota, 5 preguntas, 1 notas mudadas
-[2026-12-09T18:00] editor: fuera de lugar, 11 preguntas, 6 notas mudadas
-[2026-12-09T18:00] editor: 37 preguntas, 14 nuevas, 2 pedidos
+[2026-12-01T18:00] editor: fuera de lugar, 26 preguntas, 11 notas mudadas
+[2026-12-01T18:00] editor: 89 preguntas, 74 nuevas, 6 pedidos
+[2026-12-03T12:00] editor: nota por nota, 7 preguntas, 0 notas mudadas
+[2026-12-03T12:00] editor: fuera de lugar, 20 preguntas, 6 notas mudadas
+[2026-12-03T12:00] editor: 72 preguntas, 59 nuevas, 5 pedidos
+[2026-12-05T18:00] editor: nota por nota, 0 preguntas, 0 notas mudadas
+[2026-12-05T18:00] editor: fuera de lugar, 14 preguntas, 3 notas mudadas
+[2026-12-05T18:00] editor: 45 preguntas, 43 nuevas, 4 pedidos
+[2026-12-09T18:00] editor: nota por nota, 3 preguntas, 0 notas mudadas
+[2026-12-09T18:00] editor: fuera de lugar, 9 preguntas, 4 notas mudadas
+[2026-12-09T18:00] editor: 33 preguntas, 29 nuevas, 4 pedidos
 [2026-12-11T18:00] editor: nota por nota, 3 preguntas, 2 notas mudadas
-[2026-12-11T18:00] editor: fuera de lugar, 15 preguntas, 9 notas mudadas
-[2026-12-11T18:00] editor: 44 preguntas, 14 nuevas, 3 pedidos
+[2026-12-11T18:00] editor: fuera de lugar, 18 preguntas, 13 notas mudadas
+[2026-12-11T18:00] editor: 47 preguntas, 41 nuevas, 4 pedidos
