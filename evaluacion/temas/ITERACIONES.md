@@ -304,3 +304,20 @@ Desde el 16/12 Informado está en pausa (pedido de Nico) y el titulador de produ
 - **23a (la 21b con el juez en Google, Gemma 4 26B gratis): no se pudo medir.** En 2 horas el workflow hizo 32 pedidos y guardó 99 respuestas, de unas 1.500, y se cortó por tiempo.
 - **Diagnóstico** (`latencia_google.py`, 17/12 a las 12:37): Gemma 4 26B en Google contestó las 3 veces «503: el modelo tiene mucha demanda»; Gemma 4 31B contestó 1 de 3, en 71 segundos y razonando en voz alta sin dar las respuestas, y las otras 2 con 503. Cloudflare contestó las 3 en un segundo (16 neuronas por lote de 10 pares).
 - **Conclusión:** el cupo gratis de Gemma en Google existe, pero hoy el modelo está saturado. No sirve como base del juez; a lo sumo como primer intento con Cloudflare de respaldo inmediato.
+- **Groq (17/12):** la API rechazaba los pedidos con «403, error code: 1010» por el identificador por defecto de Python; con un identificador propio anda.
+- **Prueba de acuerdo** (`acuerdo_juez.py`, 300 pares que ya contestó Gemma, mitad «sí» y mitad «no»; 32 se pueden juzgar con los casos):
+
+| Modelo | Coincide con Gemma | Acierta en los casos (32) | Segundos por pedido |
+|---|---|---|---|
+| Gemma 4 26B (Cloudflare) | — | 81,2 % | ~1 |
+| **Qwen 3.8 27B (Groq)** | **83,3 %** | **96,9 %** | **0,4** |
+| gpt-oss-120b (Groq) | 81,0 % | 81,2 % | 1,3 |
+| gpt-oss-20b (Groq) | 74,3 % | 59,4 % | 0,5 |
+
+| # | Cambio | Notas bien | Casos bien | Partidos | Vigencia | Ocultos |
+|---|---|---|---|---|---|---|
+| 21b | Final con Gemma en Cloudflare | 97,8 % | 38 de 39 | 1 | 100 % | 0 |
+| **24a** | **21b con el juez en Groq (Qwen 3.8 27B), lotes de 20, sin respaldo** | **98,5 %** | **39 de 39** | **0** | **100 %** | **0** |
+
+- **24a cumple los cuatro objetivos.** 685 respuestas en 61 pedidos, sin errores. Qwen usa unos 140 tokens por decisión sin razonamiento (`reasoning_effort: none`), así que el cupo gratis de Groq (100 pedidos y 200.000 tokens por día) da para unas 1.400 decisiones diarias; lo que sobra va a Cloudflare.
+- **A producción:** `informado-procesamiento` #5.
