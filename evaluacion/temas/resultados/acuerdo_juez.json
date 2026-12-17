@@ -1,0 +1,37 @@
+{
+ "pares": 300,
+ "etiquetados": 32,
+ "modelos": {
+  "qwen/qwen3.8-27b": {
+   "respondidos": 0,
+   "acuerdo_con_gemma": 0.0,
+   "si_de_gemma_que_dice_si": 0.0,
+   "no_de_gemma_que_dice_no": 0.0,
+   "acierto_casos": 0.0,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "segundos_por_pedido": 0.0
+  },
+  "openai/gpt-oss-120b": {
+   "respondidos": 0,
+   "acuerdo_con_gemma": 0.0,
+   "si_de_gemma_que_dice_si": 0.0,
+   "no_de_gemma_que_dice_no": 0.0,
+   "acierto_casos": 0.0,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "segundos_por_pedido": 0.0
+  },
+  "openai/gpt-oss-20b": {
+   "respondidos": 0,
+   "acuerdo_con_gemma": 0.0,
+   "si_de_gemma_que_dice_si": 0.0,
+   "no_de_gemma_que_dice_no": 0.0,
+   "acierto_casos": 0.0,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "segundos_por_pedido": 0.0
+  }
+ },
+ "gemma_acierto_casos": 81.2
+}
