@@ -45,353 +45,6 @@
    "tag"
   ]
  },
- "2026-12-14": [
-  {
-   "count": 14,
-   "dimensions": {
-    "datetimeHour": "2026-12-14T01:00:00Z",
-    "modelId": "@cf/google/gemma-4-26b-a4b-it"
-   },
-   "sum": {
-    "totalAudioSeconds": 0,
-    "totalCostMetricValue1": 16052,
-    "totalCostMetricValue2": 2014,
-    "totalInferenceSteps": 0,
-    "totalInferenceTimeMs": 48115,
-    "totalInputLength": 0,
-    "totalInputTokens": 16052,
-    "totalNeurons": 196.19998836517334,
-    "totalOutputTokens": 2014,
-    "totalProcessedPixels": 0,
-    "totalProcessedTiles": 0,
-    "totalRequestBytesIn": 62916,
-    "totalRequestBytesOut": 16359,
-    "totalTiles": 0
-   }
-  },
-  {
-   "count": 7,
-   "dimensions": {
-    "datetimeHour": "2026-12-14T03:00:00Z",
-    "modelId": "@cf/google/gemma-4-26b-a4b-it"
-   },
-   "sum": {
-    "totalAudioSeconds": 0,
-    "totalCostMetricValue1": 9584,
-    "totalCostMetricValue2": 1062,
-    "totalInferenceSteps": 0,
-    "totalInferenceTimeMs": 21417,
-    "totalInputLength": 0,
-    "totalInputTokens": 9584,
-    "totalNeurons": 116.09090614318848,
-    "totalOutputTokens": 1062,
-    "totalProcessedPixels": 0,
-    "totalProcessedTiles": 0,
-    "totalRequestBytesIn": 36651,
-    "totalRequestBytesOut": 7966,
-    "totalTiles": 0
-   }
-  },
-  {
-   "count": 6,
-   "dimensions": {
-    "datetimeHour": "2026-12-14T05:00:00Z",
-    "modelId": "@cf/google/gemma-4-26b-a4b-it"
-   },
-   "sum": {
-    "totalAudioSeconds": 0,
-    "totalCostMetricValue1": 8332,
-    "totalCostMetricValue2": 957,
-    "totalInferenceSteps": 0,
-    "totalInferenceTimeMs": 26503,
-    "totalInputLength": 0,
-    "totalInputTokens": 8332,
-    "totalNeurons": 99.51817893981934,
-    "totalOutputTokens": 957,
-    "totalProcessedPixels": 0,
-    "totalProcessedTiles": 0,
-    "totalRequestBytesIn": 31797,
-    "totalRequestBytesOut": 7221,
-    "totalTiles": 0
-   }
-  },
-  {
-   "count": 5,
-   "dimensions": {
-    "datetimeHour": "2026-12-14T07:00:00Z",
-    "modelId": "@cf/google/gemma-4-26b-a4b-it"
-   },
-   "sum": {
-    "totalAudioSeconds": 0,
-    "totalCostMetricValue1": 6951,
-    "totalCostMetricValue2": 825,
-    "totalInferenceSteps": 0,
-    "totalInferenceTimeMs": 17657,
-    "totalInputLength": 0,
-    "totalInputTokens": 6951,
-    "totalNeurons": 85.69090747833252,
-    "totalOutputTokens": 825,
-    "totalProcessedPixels": 0,
-    "totalProcessedTiles": 0,
-    "totalRequestBytesIn": 26290,
-    "totalRequestBytesOut": 6123,
-    "totalTiles": 0
-   }
-  },
-  {
-   "count": 9,
-   "dimensions": {
-    "datetimeHour": "2026-12-14T09:00:00Z",
-    "modelId": "@cf/google/gemma-4-26b-a4b-it"
-   },
-   "sum": {
-    "totalAudioSeconds": 0,
-    "totalCostMetricValue1": 11032,
-    "totalCostMetricValue2": 1356,
-    "totalInferenceSteps": 0,
-    "totalInferenceTimeMs": 48947,
-    "totalInputLength": 0,
-    "totalInputTokens": 11032,
-    "totalNeurons": 134.65454006195068,
-    "totalOutputTokens": 1356,
-    "totalProcessedPixels": 0,
-    "totalProcessedTiles": 0,
-    "totalRequestBytesIn": 42881,
-    "totalRequestBytesOut": 11312,
-    "totalTiles": 0
-   }
-  },
-  {
-   "count": 157,
-   "dimensions": {
-    "datetimeHour": "2026-12-14T11:00:00Z",
-    "modelId": "@cf/google/gemma-4-26b-a4b-it"
-   },
-   "sum": {
-    "totalAudioSeconds": 0,
-    "totalCostMetricValue1": 119336,
-    "totalCostMetricValue2": 8691,
-    "totalInferenceSteps": 0,
-    "totalInferenceTimeMs": 479920,
-    "totalInputLength": 0,
-    "totalInputTokens": 119336,
-    "totalNeurons": 1263.7180893421173,
-    "totalOutputTokens": 8691,
-    "totalProcessedPixels": 0,
-    "totalProcessedTiles": 0,
-    "totalRequestBytesIn": 522688,
-    "totalRequestBytesOut": 138640,
-    "totalTiles": 0
-   }
-  },
-  {
-   "count": 538,
-   "dimensions": {
-    "datetimeHour": "2026-12-14T12:00:00Z",
-    "modelId": "@cf/google/gemma-4-26b-a4b-it"
-   },
-   "sum": {
-    "totalAudioSeconds": 0,
-    "totalCostMetricValue1": 302540,
-    "totalCostMetricValue2": 18222,
-    "totalInferenceSteps": 0,
-    "totalInferenceTimeMs": 732030,
-    "totalInputLength": 0,
-    "totalInputTokens": 302540,
-    "totalNeurons": 2896.781409740448,
-    "totalOutputTokens": 18222,
-    "totalProcessedPixels": 0,
-    "totalProcessedTiles": 0,
-    "totalRequestBytesIn": 1973806,
-    "totalRequestBytesOut": 310723,
-    "totalTiles": 0
-   }
-  },
-  {
-   "count": 1,
-   "dimensions": {
-    "datetimeHour": "2026-12-14T13:00:00Z",
-    "modelId": "@cf/google/gemma-4-26b-a4b-it"
-   },
-   "sum": {
-    "totalAudioSeconds": 0,
-    "totalCostMetricValue1": 0,
-    "totalCostMetricValue2": 0,
-    "totalInferenceSteps": 0,
-    "totalInferenceTimeMs": 28,
-    "totalInputLength": 0,
-    "totalInputTokens": 0,
-    "totalNeurons": 0,
-    "totalOutputTokens": 0,
-    "totalProcessedPixels": 0,
-    "totalProcessedTiles": 0,
-    "totalRequestBytesIn": 6169,
-    "totalRequestBytesOut": 0,
-    "totalTiles": 0
-   }
-  },
-  {
-   "count": 25,
-   "dimensions": {
-    "datetimeHour": "2026-12-14T15:00:00Z",
-    "modelId": "@cf/google/gemma-4-26b-a4b-it"
-   },
-   "sum": {
-    "totalAudioSeconds": 0,
-    "totalCostMetricValue1": 27270,
-    "totalCostMetricValue2": 3573,
-    "totalInferenceSteps": 0,
-    "totalInferenceTimeMs": 139612,
-    "totalInputLength": 0,
-    "totalInputTokens": 27270,
-    "totalNeurons": 338.3727140426636,
-    "totalOutputTokens": 3573,
-    "totalProcessedPixels": 0,
-    "totalProcessedTiles": 0,
-    "totalRequestBytesIn": 108869,
-    "totalRequestBytesOut": 28871,
-    "totalTiles": 0
-   }
-  },
-  {
-   "count": 15,
-   "dimensions": {
-    "datetimeHour": "2026-12-14T16:00:00Z",
-    "modelId": "@cf/google/gemma-4-26b-a4b-it"
-   },
-   "sum": {
-    "totalAudioSeconds": 0,
-    "totalCostMetricValue1": 17521,
-    "totalCostMetricValue2": 2360,
-    "totalInferenceSteps": 0,
-    "totalInferenceTimeMs": 71029,
-    "totalInputLength": 0,
-    "totalInputTokens": 17521,
-    "totalNeurons": 216.6636257171631,
-    "totalOutputTokens": 2360,
-    "totalProcessedPixels": 0,
-    "totalProcessedTiles": 0,
-    "totalRequestBytesIn": 68117,
-    "totalRequestBytesOut": 18447,
-    "totalTiles": 0
-   }
-  },
-  {
-   "count": 22,
-   "dimensions": {
-    "datetimeHour": "2026-12-14T17:00:00Z",
-    "modelId": "@cf/google/gemma-4-26b-a4b-it"
-   },
-   "sum": {
-    "totalAudioSeconds": 0,
-    "totalCostMetricValue1": 26223,
-    "totalCostMetricValue2": 3170,
-    "totalInferenceSteps": 0,
-    "totalInferenceTimeMs": 101527,
-    "totalInputLength": 0,
-    "totalInputTokens": 26223,
-    "totalNeurons": 324.8454484939575,
-    "totalOutputTokens": 3170,
-    "totalProcessedPixels": 0,
-    "totalProcessedTiles": 0,
-    "totalRequestBytesIn": 103129,
-    "totalRequestBytesOut": 25998,
-    "totalTiles": 0
-   }
-  },
-  {
-   "count": 21,
-   "dimensions": {
-    "datetimeHour": "2026-12-14T19:00:00Z",
-    "modelId": "@cf/google/gemma-4-26b-a4b-it"
-   },
-   "sum": {
-    "totalAudioSeconds": 0,
-    "totalCostMetricValue1": 23909,
-    "totalCostMetricValue2": 3239,
-    "totalInferenceSteps": 0,
-    "totalInferenceTimeMs": 87212,
-    "totalInputLength": 0,
-    "totalInputTokens": 23909,
-    "totalNeurons": 303.3636236190796,
-    "totalOutputTokens": 3239,
-    "totalProcessedPixels": 0,
-    "totalProcessedTiles": 0,
-    "totalRequestBytesIn": 94068,
-    "totalRequestBytesOut": 25758,
-    "totalTiles": 0
-   }
-  },
-  {
-   "count": 21,
-   "dimensions": {
-    "datetimeHour": "2026-12-14T21:00:00Z",
-    "modelId": "@cf/google/gemma-4-26b-a4b-it"
-   },
-   "sum": {
-    "totalAudioSeconds": 0,
-    "totalCostMetricValue1": 25886,
-    "totalCostMetricValue2": 3135,
-    "totalInferenceSteps": 0,
-    "totalInferenceTimeMs": 83300,
-    "totalInputLength": 0,
-    "totalInputTokens": 25886,
-    "totalNeurons": 313.84543895721436,
-    "totalOutputTokens": 3135,
-    "totalProcessedPixels": 0,
-    "totalProcessedTiles": 0,
-    "totalRequestBytesIn": 100438,
-    "totalRequestBytesOut": 23715,
-    "totalTiles": 0
-   }
-  },
-  {
-   "count": 2,
-   "dimensions": {
-    "datetimeHour": "2026-12-14T22:00:00Z",
-    "modelId": "@cf/google/gemma-4-26b-a4b-it"
-   },
-   "sum": {
-    "totalAudioSeconds": 0,
-    "totalCostMetricValue1": 2728,
-    "totalCostMetricValue2": 334,
-    "totalInferenceSteps": 0,
-    "totalInferenceTimeMs": 7580,
-    "totalInputLength": 0,
-    "totalInputTokens": 2728,
-    "totalNeurons": 33.90909004211426,
-    "totalOutputTokens": 334,
-    "totalProcessedPixels": 0,
-    "totalProcessedTiles": 0,
-    "totalRequestBytesIn": 10455,
-    "totalRequestBytesOut": 2422,
-    "totalTiles": 0
-   }
-  },
-  {
-   "count": 25,
-   "dimensions": {
-    "datetimeHour": "2026-12-14T23:00:00Z",
-    "modelId": "@cf/google/gemma-4-26b-a4b-it"
-   },
-   "sum": {
-    "totalAudioSeconds": 0,
-    "totalCostMetricValue1": 29820,
-    "totalCostMetricValue2": 3668,
-    "totalInferenceSteps": 0,
-    "totalInferenceTimeMs": 77406,
-    "totalInputLength": 0,
-    "totalInputTokens": 29820,
-    "totalNeurons": 368.79998779296875,
-    "totalOutputTokens": 3668,
-    "totalProcessedPixels": 0,
-    "totalProcessedTiles": 0,
-    "totalRequestBytesIn": 117777,
-    "totalRequestBytesOut": 29821,
-    "totalTiles": 0
-   }
-  }
- ],
  "2026-12-15": [
   {
    "count": 5,
@@ -1013,6 +666,100 @@
     "totalProcessedTiles": 0,
     "totalRequestBytesIn": 237663,
     "totalRequestBytesOut": 42694,
+    "totalTiles": 0
+   }
+  },
+  {
+   "count": 78,
+   "dimensions": {
+    "datetimeHour": "2026-12-16T16:00:00Z",
+    "modelId": "@cf/google/gemma-4-26b-a4b-it"
+   },
+   "sum": {
+    "totalAudioSeconds": 0,
+    "totalCostMetricValue1": 73904,
+    "totalCostMetricValue2": 1428,
+    "totalInferenceSteps": 0,
+    "totalInferenceTimeMs": 337740,
+    "totalInputLength": 0,
+    "totalInputTokens": 73904,
+    "totalNeurons": 705.8545160293579,
+    "totalOutputTokens": 1428,
+    "totalProcessedPixels": 0,
+    "totalProcessedTiles": 0,
+    "totalRequestBytesIn": 305239,
+    "totalRequestBytesOut": 52741,
+    "totalTiles": 0
+   }
+  },
+  {
+   "count": 36,
+   "dimensions": {
+    "datetimeHour": "2026-12-16T17:00:00Z",
+    "modelId": "@cf/google/gemma-4-26b-a4b-it"
+   },
+   "sum": {
+    "totalAudioSeconds": 0,
+    "totalCostMetricValue1": 35114,
+    "totalCostMetricValue2": 743,
+    "totalInferenceSteps": 0,
+    "totalInferenceTimeMs": 74378,
+    "totalInputLength": 0,
+    "totalInputTokens": 35114,
+    "totalNeurons": 338.60907554626465,
+    "totalOutputTokens": 743,
+    "totalProcessedPixels": 0,
+    "totalProcessedTiles": 0,
+    "totalRequestBytesIn": 143842,
+    "totalRequestBytesOut": 23963,
+    "totalTiles": 0
+   }
+  }
+ ],
+ "2026-12-17": [
+  {
+   "count": 6,
+   "dimensions": {
+    "datetimeHour": "2026-12-17T15:00:00Z",
+    "modelId": "@cf/google/gemma-4-26b-a4b-it"
+   },
+   "sum": {
+    "totalAudioSeconds": 0,
+    "totalCostMetricValue1": 9658,
+    "totalCostMetricValue2": 186,
+    "totalInferenceSteps": 0,
+    "totalInferenceTimeMs": 6498,
+    "totalInputLength": 0,
+    "totalInputTokens": 9658,
+    "totalNeurons": 92.87272453308105,
+    "totalOutputTokens": 186,
+    "totalProcessedPixels": 0,
+    "totalProcessedTiles": 0,
+    "totalRequestBytesIn": 39436,
+    "totalRequestBytesOut": 3738,
+    "totalTiles": 0
+   }
+  },
+  {
+   "count": 44,
+   "dimensions": {
+    "datetimeHour": "2026-12-17T23:00:00Z",
+    "modelId": "@cf/google/gemma-4-26b-a4b-it"
+   },
+   "sum": {
+    "totalAudioSeconds": 0,
+    "totalCostMetricValue1": 66911,
+    "totalCostMetricValue2": 16807,
+    "totalInferenceSteps": 0,
+    "totalInferenceTimeMs": 428559,
+    "totalInputLength": 0,
+    "totalInputTokens": 66911,
+    "totalNeurons": 1062.5817966461182,
+    "totalOutputTokens": 16807,
+    "totalProcessedPixels": 0,
+    "totalProcessedTiles": 0,
+    "totalRequestBytesIn": 250111,
+    "totalRequestBytesOut": 78487,
     "totalTiles": 0
    }
   }
