@@ -92,7 +92,12 @@ jobs:
           # GitHub Models: pedidos por corrida (el cupo es de unos 150 por día y por modelo).
           EDITOR_TOPE_PEDIDOS: "140"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # 17/12: el juez en la API de Gemini (Gemma 4, cupo gratis de Google)
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
+          if grep -q '"google"' evaluacion/temas/experimento.json && [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::Falta el secreto GEMINI_API_KEY en informado-procesamiento"; exit 1
+          fi
           python - <<'PY'
           import json
           d = json.load(open("evaluacion/temas/casos.json"))

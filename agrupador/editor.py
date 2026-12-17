@@ -250,6 +250,8 @@ def componer(notas, maximo_llamadas, maximo_notas=15):
 # nivel bajo), así que cada pedido lleva un lote de pares. Las respuestas se guardan con una clave que
 # incluye el proveedor y el modelo, para no mezclarlas con las de Gemma.
 URL_GITHUB = "https://models.github.ai/inference/chat/completions"
+URL_GOOGLE = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"   # 17/12
+MODELO_GOOGLE = "gemma-4-26b-a4b-it"
 SISTEMA_LOTE = SISTEMA_V4.replace(
     "Te paso dos grupos de notas. Decidí si son parte de la MISMA HISTORIA",
     "Te paso varios pares de grupos de notas, numerados. Para cada par, decidí si los dos grupos son parte "
@@ -266,6 +268,8 @@ def proveedor():
 
 def _clave_lote(a, b):
     modelo = os.environ.get("EDITOR_MODELO", MODELO) if proveedor() == "github" else MODELO
+    if proveedor() == "google":
+        modelo = os.environ.get("GEMINI_MODELO", MODELO_GOOGLE)
     return f"{proveedor()}:{modelo}:{VERSION}:" + hashlib.sha1("\n||\n".join(sorted([a, b])).encode()).hexdigest()
 
 
@@ -422,7 +426,15 @@ def decidir_lote_corto(pares, tamano=10):
             cache[claves[k]] = {"mismo_asunto": None, "contada": True}
         pedidos += -(-len(faltan) // tamano)
         return [cache[c]["mismo_asunto"] for c in claves]
-    cuenta, clave = os.environ.get("CF_CUENTA"), os.environ.get("CF_CLAVE")
+    google = proveedor() == "google"
+    if google:
+        # 17/12: el mismo Gemma 4 26B en la API de Gemini (Google AI Studio, cupo gratis aparte del de
+        # Cloudflare). Usa los nombres estándar de la API y no acepta los de la plantilla.
+        url, clave = URL_GOOGLE, os.environ.get("GEMINI_API_KEY")
+        cuenta = "google"
+    else:
+        cuenta, clave = os.environ.get("CF_CUENTA"), os.environ.get("CF_CLAVE")
+        url = URL.format(cuenta=cuenta)
     tope = int(os.environ.get("EDITOR_TOPE_PEDIDOS", "0") or 0)
     for i in range(0, len(faltan), tamano):
         if not cuenta or not clave or (tope and cache.get("_pedidos", 0) >= tope):
@@ -432,15 +444,30 @@ def decidir_lote_corto(pares, tamano=10):
         cuerpo = {"model": MODELO, "temperature": 0, "max_completion_tokens": 8 * len(grupo) + 20,
                   "chat_template_kwargs": {"enable_thinking": False},
                   "messages": [{"role": "system", "content": SISTEMA_CORTO}, {"role": "user", "content": texto}]}
+        if google:
+            cuerpo["model"] = os.environ.get("GEMINI_MODELO", MODELO_GOOGLE)
+            cuerpo.pop("chat_template_kwargs")
+            cuerpo["max_tokens"] = cuerpo.pop("max_completion_tokens")
         cache["_pedidos"] = cache.get("_pedidos", 0) + 1
         pedidos += 1
-        try:
-            req = urllib.request.Request(URL.format(cuenta=cuenta), data=json.dumps(cuerpo).encode(),
-                                         headers={"Authorization": f"Bearer {clave}", "Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=120) as r:
-                resp = json.loads(r.read())
-        except Exception as e:
-            print(f"editor: error del modelo: {e}", file=sys.stderr)
+        resp = None
+        for intento in range(5 if google else 1):
+            try:
+                req = urllib.request.Request(url, data=json.dumps(cuerpo).encode(),
+                                             headers={"Authorization": f"Bearer {clave}", "Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    resp = json.loads(r.read())
+                break
+            except urllib.error.HTTPError as e:
+                print(f"editor: error del modelo: HTTP {e.code}: {e.read().decode(errors='replace')[:200]}", file=sys.stderr)
+                if google and e.code in (429, 500, 503):   # límite por minuto o servicio ocupado: esperar y reintentar
+                    time.sleep(20 * (intento + 1))
+                    continue
+                break
+            except Exception as e:
+                print(f"editor: error del modelo: {e}", file=sys.stderr)
+                break
+        if resp is None:
             continue
         uso = resp.get("usage") or {}
         cache["_tokens_entrada"] = cache.get("_tokens_entrada", 0) + uso.get("prompt_tokens", 0)

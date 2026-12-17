@@ -1,7 +1,7 @@
 {
  "variantes": [
   {
-   "nombre": "22a: 21b + el grupo se describe con sus notas más parecidas a la nota",
+   "nombre": "23a: 21b con el juez en la API de Gemini (Gemma 4 26B, cupo gratis de Google)",
    "params": {
     "editor": 1,
     "editor_min": 0.15,
@@ -14,11 +14,12 @@
     "editor_vecinos_nota": 2,
     "editor_fuera": 1,
     "editor_exclusivos": 1,
-    "editor_exclusivos_texto": 0.1,
-    "editor_parecidas": 1
+    "editor_exclusivos_texto": 0.1
    },
    "env": {
-    "EDITOR_PROVEEDOR": "cloudflare",
+    "EDITOR_PROVEEDOR": "google",
+    "EDITOR_TOPE_PEDIDOS": "1500",
+    "EDITOR_PAUSA": "2.5",
     "FICHAS": "evaluacion/temas/resultados/fichas.json"
    }
   }
