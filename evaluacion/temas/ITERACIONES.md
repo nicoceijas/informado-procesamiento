@@ -383,3 +383,18 @@ Idea de Nico (18/12): las palabras proponen, y algo con sentido confirma o frena
 - **Mortalidad en la Argentina queda sin tema** porque sus dos notas son de «otros», que solo forman tema junto a notas de las seis secciones: hay que revisar si el caso está bien planteado.
 - **Francia queda sin tema** cuando el significado saca sus dos notas: falta que las notas sacadas se vuelvan a juntar entre sí.
 - **Costo:** el freno no usa Groq ni Cloudflare. Las fichas ya están en el presupuesto (~1.900 neuronas por día).
+
+### Prueba 2: el juez de historias (`historias_juez`)
+
+Los pares de temas que las palabras unirían en una historia se le preguntan al juez en un lote; si dice que no, no se unen; sin respuesta, vale la regla de palabras. Son muy pocos pares: de 1 a 2 por hora de los casos.
+
+| Variante | Notas bien (50) | Partidos | 39 de siempre | 11 del 18/12 |
+|---|---|---|---|---|
+| 24a + juez de historias | 90,2 % | 0 | 39 | 3 (Trofeo, PASO y Senado-Súper RIGI) |
+| **Propuesta completa: freno + significado + juez de historias** | **95,4 %** | **0** | **39** | **6** |
+
+- **El juez de historias separa PASO de Súper RIGI** con 2 pares.
+- **La propuesta completa pasa el 95 % de notas bien ubicadas en los 50 casos**, sin asuntos partidos ni temas vigentes ocultos.
+- **Siguen mal:** Francia (queda sin tema), mortalidad en la Argentina (notas de «otros»: revisar el caso), Tevez (1 ajena), la IA (3 ajenas) e inflación mayorista (Lula).
+- **Groq se agotó de nuevo** en la segunda variante: 5 pares de historias de tres horas de los casos viejos quedaron sin respuesta y usaron la regla de palabras. Las horas del 18/12 tuvieron todas sus respuestas, y los casos viejos se miden por tema, así que no cambia la tabla.
+- **Fichas de la semana:** la corrida sin tope se cortó en el primer pedido porque Cloudflare ya había usado sus 10.000 neuronas del día. Quedan 6.614 por pedir.
