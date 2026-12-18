@@ -73,12 +73,26 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      # 18/12 (aprobado por Nico): con vueltas por franja horaria, cada vuelta mira las neuronas de Workers AI
+      # de las últimas 24 horas. Primero los títulos; el respaldo del juez en Cloudflare, hasta 7.000; las
+      # fichas, hasta 5.000 (agrupador/cupo.py). Para volver atrás: CUPO_JUEZ_HASTA y CUPO_FICHAS_HASTA en 10000.
+      - name: Cupo de Workers AI (últimas 24 horas)
+        continue-on-error: true   # sin dato, cupo.py no escribe nada y las fichas no corren
+        env:
+          CF_CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_CLAVE: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CUPO_JUEZ_HASTA: "7000"
+          CUPO_FICHAS_HASTA: "5000"
+          CUPO_FICHAS_VUELTA: "600"
+        run: python -m agrupador.cupo "$GITHUB_ENV"
+
       - name: Fichas del hecho de las notas nuevas
+        if: env.FICHAS_TOPE != '' && env.FICHAS_TOPE != '0'
         continue-on-error: true   # sin fichas, los partidos se agrupan solo por palabras
         env:
           CF_CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_CLAVE: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: python -m agrupador.fichas recolector/datos/notas /tmp/estado/fichas.json --dias 8 --tope 600
+        run: python -m agrupador.fichas recolector/datos/notas /tmp/estado/fichas.json --dias 8 --tope "$FICHAS_TOPE"
 
       - name: Notas de las historias visibles (el editor pregunta solo por ellas)
         run: |
@@ -108,6 +122,7 @@ jobs:
               for k in claves[:-20000]:
                   del c[k]
               json.dump(c, open(ruta, "w"), ensure_ascii=False)
+              json.dump({k: v for k, v in c.items() if k.startswith("_")}, open("/tmp/estado/antes.json", "w"))
           PY
 
       - name: Procesar
@@ -126,11 +141,31 @@ jobs:
           EDITOR_SOLO_IDS: /tmp/estado/visibles.json
           EDITOR_TOPE_PEDIDOS: "15"   # 17/12: 15 lotes de 20 pares por vuelta; si responde Cloudflare, ~450 neuronas. Lo que no entra se pregunta en la vuelta siguiente
           FICHAS: /tmp/estado/fichas.json
+          # 18/12: EDITOR_SIN_RESPALDO lo escribe el paso «Cupo de Workers AI» (1 = solo Groq).
         run: |
           # Qué lanzó la corrida (4/12): el aviso de Informado llega como workflow_dispatch; el respaldo, por horario.
           DISPARO=$([ "${{ github.event_name }}" = "schedule" ] && echo respaldo || echo aviso)
           python procesar.py informado salida --datos recolector/datos --anterior /tmp/anterior.json --actual-anterior /tmp/actual_anterior.json --disparo "$DISPARO" ${{ inputs.forzar && '--forzar' || '' }}
           echo "ESTADO=$(cat salida/estado)" >> "$GITHUB_ENV"
+
+      # 18/12: qué hizo el juez en esta vuelta (antes no se veía, porque el agrupador solo muestra sus
+      # mensajes si falla).
+      - name: Qué hizo el juez
+        if: always()
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          import json, os
+          r = "/tmp/estado/editor_cache.json"
+          if not os.path.exists(r):
+              raise SystemExit("juez: sin memoria")
+          c = json.load(open(r))
+          a = json.load(open("/tmp/estado/antes.json")) if os.path.exists("/tmp/estado/antes.json") else {}
+          d = lambda k: c.get(k, 0) - a.get(k, 0)
+          print(f"juez: {c.get('_pedidos', 0)} pedidos; {d('_respaldo_cloudflare')} lotes al respaldo de Cloudflare "
+                f"({d('_neuronas'):.0f} neuronas); respaldo {'apagado' if os.environ.get('EDITOR_SIN_RESPALDO') else 'prendido'}; "
+                f"cupo de las últimas 24 horas antes de la vuelta: {os.environ.get('CUPO_24H') or 'sin dato'}")
+          PY
 
       - name: Publicar en la rama «publicado»
         if: env.ESTADO == 'publicar'
