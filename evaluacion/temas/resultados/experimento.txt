@@ -1,9 +1,9 @@
-### P3-0 · 24a (main), 50 casos {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3, "editor_version": "v4", "editor_lote": 20, "editor_formato": "corto", "fichas_partidos": 1, "editor_notas": 1, "editor_vecinos_nota": 2, "editor_fuera": 1, "editor_exclusivos": 1, "editor_exclusivos_texto": 0.1} {"EDITOR_PROVEEDOR": "groq", "GROQ_MODELO": "qwen/qwen3.8-27b", "EDITOR_TOPE_PEDIDOS": "68", "EDITOR_PAUSA": "8", "EDITOR_SIN_RESPALDO": "1", "FICHAS": "evaluacion/temas/resultados/fichas.json", "SIGNIFICADO_CACHE": ".cache_significado"}
+### P4-0 · 24a (main), 50 casos, fichas completas {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3, "editor_version": "v4", "editor_lote": 20, "editor_formato": "corto", "fichas_partidos": 1, "editor_notas": 1, "editor_vecinos_nota": 2, "editor_fuera": 1, "editor_exclusivos": 1, "editor_exclusivos_texto": 0.1} {"EDITOR_PROVEEDOR": "groq", "GROQ_MODELO": "qwen/qwen3.8-27b", "EDITOR_TOPE_PEDIDOS": "68", "EDITOR_PAUSA": "8", "EDITOR_SIN_RESPALDO": "1", "FICHAS": "evaluacion/temas/resultados/fichas.json", "SIGNIFICADO_CACHE": ".cache_significado"}
 {
  "casos": 50,
- "notas_bien_ubicadas_pct": 87.0,
- "composicion_ok_pct": 78.0,
- "asuntos_partidos": 2,
+ "notas_bien_ubicadas_pct": 87.8,
+ "composicion_ok_pct": 80.0,
+ "asuntos_partidos": 0,
  "vigencia_ok_pct": 100.0,
  "vigentes_ocultos": 0
 }
@@ -51,12 +51,12 @@ C✗ V· r18-mortalidad-argentina: partido en 1, ajenas 4, sin tema 0, vigente T
 C✗ V· r18-francia-deber-conyugal: partido en 1, ajenas 4, sin tema 0, vigente True (esperado None) · Francia pone fin al “deber conyugal” en los matrimonios
 C✗ V· r18-zelenski-renuncia: partido en 1, ajenas 3, sin tema 0, vigente True (esperado None) · Francia pone fin al “deber conyugal” en los matrimonios
 C✗ V· r18-milei-doral: partido en 1, ajenas 2, sin tema 0, vigente True (esperado None) · Milei recibió la 'Llave de la Ciudad' de Doral, en el cierre de su visita a Estados Unidos
-C✗ V· r18-despedida-tevez: partido en 1, ajenas 2, sin tema 0, vigente True (esperado None) · Messi y otras estrellas mundiales: la lista completa de invitados a la despedida de Carlos Tevez
+C✗ V· r18-despedida-tevez: partido en 1, ajenas 3, sin tema 0, vigente True (esperado None) · Messi y otras estrellas mundiales: la lista completa de invitados a la despedida de Carlos Tevez
 C✗ V· r18-milei-g20-ia: partido en 1, ajenas 9, sin tema 0, vigente True (esperado None) · Wall Street se disparó hasta 4,1% ante un renovado optimismo en torno a la inteligencia artificial
-C✗ V· r18-trofeo-river-belgrano: partido en 2, ajenas 1, sin tema 0, vigente True (esperado None) · Belgrano se prepara para el Trofeo de Campeones tras un mes sin partidos oficiales
+C✓ V· r18-trofeo-river-belgrano: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Belgrano se prepara para el Trofeo de Campeones tras un mes sin partidos oficiales
 C✗ V· r18-inflacion-mayorista: partido en 1, ajenas 1, sin tema 0, vigente True (esperado None) · Milei festejó que la inflación mayorista dio 0%: "La estamos aniquilando"
-C✗ V· r18-historia-paso: partido en 2, ajenas 5, sin tema 0, vigente True (esperado None) · Sin PASO, ni veda: los cambios de la reforma electoral que Diputados convirtió en ley
-C✗ V· r18-historia-senado-presupuesto-rigi: partido en 1, ajenas 3, sin tema 0, vigente True (esperado None) · Sin PASO, ni veda: los cambios de la reforma electoral que Diputados convirtió en ley
+C✗ V· r18-historia-paso: partido en 1, ajenas 5, sin tema 0, vigente True (esperado None) · El Senado aprobó el Súper RIGI, pero por los cambios vuelve a Diputados
+C✗ V· r18-historia-senado-presupuesto-rigi: partido en 1, ajenas 4, sin tema 0, vigente True (esperado None) · El Senado aprobó el Súper RIGI, pero por los cambios vuelve a Diputados
 
 [2026-11-24T18:00] editor: nota por nota, 1 preguntas, 1 notas mudadas
 [2026-11-24T18:00] editor: fuera de lugar, 12 preguntas, 9 notas mudadas
@@ -89,31 +89,25 @@ C✗ V· r18-historia-senado-presupuesto-rigi: partido en 1, ajenas 3, sin tema 
 [2026-12-05T18:00] editor: fuera de lugar, 14 preguntas, 3 notas mudadas
 [2026-12-05T18:00] editor: 45 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
 [2026-12-09T18:00] editor: nota por nota, 3 preguntas, 0 notas mudadas
-[2026-12-09T18:00] editor: fuera de lugar, 9 preguntas, 4 notas mudadas
-[2026-12-09T18:00] editor: 33 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
-[2026-12-11T18:00] editor: nota por nota, 4 preguntas, 2 notas mudadas
-[2026-12-11T18:00] editor: fuera de lugar, 19 preguntas, 13 notas mudadas
-[2026-12-11T18:00] editor: 50 preguntas, 2 nuevas, 2 pedidos, 0 reusadas
-[2026-12-18T08:30] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested
-[2026-12-18T08:30] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested
-[2026-12-18T08:30] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested
-[2026-12-18T08:30] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested
-[2026-12-18T08:30] editor: nota por nota, 6 preguntas, 0 notas mudadas
-[2026-12-18T08:30] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested
-[2026-12-18T08:30] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested
-[2026-12-18T08:30] editor: fuera de lugar, 27 preguntas, 0 notas mudadas
-[2026-12-18T08:30] editor: 84 preguntas, 84 nuevas, 6 pedidos, 0 reusadas
-### P3-1 · 24a + significado como filtro (MiniLM): cohesión 0.35, historias 0.6 {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3, "editor_version": "v4", "editor_lote": 20, "editor_formato": "corto", "fichas_partidos": 1, "editor_notas": 1, "editor_vecinos_nota": 2, "editor_fuera": 1, "editor_exclusivos": 1, "editor_exclusivos_texto": 0.1, "modelo_significado": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2", "cohesion_significado": 0.35, "historias_significado": 0.6} {"EDITOR_PROVEEDOR": "groq", "GROQ_MODELO": "qwen/qwen3.8-27b", "EDITOR_TOPE_PEDIDOS": "68", "EDITOR_PAUSA": "8", "EDITOR_SIN_RESPALDO": "1", "FICHAS": "evaluacion/temas/resultados/fichas.json", "SIGNIFICADO_CACHE": ".cache_significado"}
+[2026-12-09T18:00] editor: fuera de lugar, 8 preguntas, 4 notas mudadas
+[2026-12-09T18:00] editor: 32 preguntas, 1 nuevas, 1 pedidos, 0 reusadas
+[2026-12-11T18:00] editor: nota por nota, 5 preguntas, 2 notas mudadas
+[2026-12-11T18:00] editor: fuera de lugar, 14 preguntas, 8 notas mudadas
+[2026-12-11T18:00] editor: 46 preguntas, 3 nuevas, 2 pedidos, 0 reusadas
+[2026-12-18T08:30] editor: nota por nota, 5 preguntas, 2 notas mudadas
+[2026-12-18T08:30] editor: fuera de lugar, 30 preguntas, 23 notas mudadas
+[2026-12-18T08:30] editor: 90 preguntas, 21 nuevas, 3 pedidos, 0 reusadas
+### P4-1 · 24a + partir por sección {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3, "editor_version": "v4", "editor_lote": 20, "editor_formato": "corto", "fichas_partidos": 1, "editor_notas": 1, "editor_vecinos_nota": 2, "editor_fuera": 1, "editor_exclusivos": 1, "editor_exclusivos_texto": 0.1, "partir_seccion": 1} {"EDITOR_PROVEEDOR": "groq", "GROQ_MODELO": "qwen/qwen3.8-27b", "EDITOR_TOPE_PEDIDOS": "68", "EDITOR_PAUSA": "8", "EDITOR_SIN_RESPALDO": "1", "FICHAS": "evaluacion/temas/resultados/fichas.json", "SIGNIFICADO_CACHE": ".cache_significado"}
 {
  "casos": 50,
- "notas_bien_ubicadas_pct": 87.5,
- "composicion_ok_pct": 80.0,
+ "notas_bien_ubicadas_pct": 87.0,
+ "composicion_ok_pct": 76.0,
  "asuntos_partidos": 2,
  "vigencia_ok_pct": 100.0,
  "vigentes_ocultos": 0
 }
 C✓ V✓ santucho-homenaje-uba: partido en 1, ajenas 0, sin tema 2, vigente True (esperado True) · Stornelli denunció a las autoridades de la UBA por el homenaje a Santucho
-C✓ V✓ recesion-tecnica: partido en 1, ajenas 0, sin tema 2, vigente True (esperado True) · “Hay gente que está peor y gente que está mejor”: Caputo tuvo que salir a intentar explicar la recesión
+C✓ V✓ recesion-tecnica: partido en 1, ajenas 0, sin tema 1, vigente True (esperado True) · “Hay gente que está peor y gente que está mejor”: Caputo tuvo que salir a intentar explicar la recesión
 C✓ V✓ papa-cop31: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · León XIV ve preocupante el fracaso de la COP31 y reclamó mayor responsabilidad de los gobiernos frente a la crisis climática
 C✓ V✓ caballito-deck: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · La Ciudad sancionó a los policías responsables de remover el deck en Caballito y reconoció errores en el operativo
 C✓ V✓ caballito-trambus-sentido: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · Trambus en Caballito: cuáles son las calles que cambian de sentido desde hoy
@@ -121,12 +115,12 @@ C✓ V· control-messi-balon-de-oro: partido en 1, ajenas 0, sin tema 0, vigente
 C✓ V· control-central-gimnasia: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Rosario Central venció a Gimnasia de Mendoza y avanzó a los cuartos del Clausura
 C✓ V· control-maximo-kirchner-pj: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Máximo Kirchner presidirá el Congreso del PJ bonaerense
 C✓ V· control-markle: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El padre de Meghan Markle, más complicado: un tribunal de EE.UU. lo acusó por la posesión de imágenes de abuso sexual infantil
-C✓ V· control-iran-grossi: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Fuerte condena del Gobierno a las amenazas de Irán contra Rafael Grossi
-C✓ V· control-brecha-cambiaria: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · La suba del dólar oficial se tomó un respiro en medio del feriado en EEUU, pero cerró arriba de los $1.600
-C✓ V· control-pelicot: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Editorial de hoy: Argenarnia
+C✗ V· control-iran-grossi: partido en 2, ajenas 0, sin tema 0, vigente False (esperado None) · Fuerte condena del Gobierno a las amenazas de Irán contra Rafael Grossi
+C✓ V· control-brecha-cambiaria: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · El MSCI Merval subió por tercera rueda gracias a las energéticas, aunque sin la referencia de Wall Street
+C✓ V· control-pelicot: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · “Estoy en shock”: Gisèle Pelicot denunció que una editorial usó fotos íntimas suyas para promocionar un ensayo
 C✓ V✓ papa-amenaza: partido en 1, ajenas 0, sin tema 1, vigente False (esperado False) · Procesaron al hombre acusado de llamar al 911 y amenazar con matar al Papa León XIV
 C✓ V· recesion-sin-francia: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · La recesión es parte del plan
-C✓ V✓ papa-garcia-cuerva: partido en 1, ajenas 0, sin tema 0, vigente False (esperado False) · El papa León XIV nombró a García Cuerva en un nuevo cargo del Vaticano vinculado a la tarea pastoral en las cárceles
+C✗ V✓ papa-garcia-cuerva: partido en 2, ajenas 0, sin tema 0, vigente False (esperado False) · León XIV creó el Servicio de Animación de la Pastoral Penitenciaria: Qué cambia en la pastoral de las cárceles
 C✓ V· control-belgrano-cargas: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Sáenz anunció fondos para los ramales C-14 y C-15, pero el acuerdo todavía debe concretarse
 C✓ V· control-mesa-politica-agenda: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Karina Milei reunió a la mesa política para ordenar la agenda legislativa
 C✓ V· control-lla-ucr-la-pampa: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El vocero Ravier impulsa un acuerdo electoral entre La Libertad Avanza y la UCR en La Pampa
@@ -137,11 +131,11 @@ C✓ V✓ papa-cisjordania: partido en 1, ajenas 0, sin tema 0, vigente True (es
 C✓ V✓ papa-lefebvrianos: partido en 1, ajenas 0, sin tema 0, vigente False (esperado False) · León XIV cierra definitivamente la disputa con los lefebvrianos y confirma la excomunión de sus obispos, curas y diáconos
 C✓ V· control-armada-eeuu: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El Gobierno autorizó el despliegue de la Armada en Estados Unidos para ejercicios adiestramiento naval
 C✓ V· control-larreta-cfk: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Horacio Larreta dijo que se reuniría conversar con Cristina Kirchner: "No tendría problema"
-C✓ V· control-auh-diciembre: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · ANSES oficializó lo montos de diciembre para jubilaciones y asignaciones
+C✓ V· control-auh-diciembre: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Fernando Espinoza: "Hay que duplicar lo que cobra cada jubilada y jubilado"
 C✓ V· control-menem-reelecto: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Menem fue reelecto en Diputados en medio de fuertes cruces por el reparto de cargos a aliados
 C✓ V· control-camuzzi-vaca-muerta: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Camuzzi invertirá US$12 millones para llevar gas a los sets de fractura de Vaca Muerta
 C✓ V· control-vicuna-rigi: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · BHP y Lundin confirmaron una inversión de u$s8.700 millones para desarrollar el proyecto de cobre Vicuña en San Juan
-C✓ V· control-michael-caine: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Cómo Michael Caine se convirtió en el actor de cabecera de Christopher Nolan
+C✓ V· control-michael-caine: partido en 1, ajenas 0, sin tema 1, vigente False (esperado None) · Video: la clase magistral de actuación de Michael Caine
 C✓ V· control-milei-medio-oriente: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Javier Milei reconoció que subestimó la duración de la guerra en Medio Oriente y atribuyó la recesión al conflicto
 C✓ V· control-final-river-central: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Yael Falcón Pérez será el árbitro de la final entre River y Rosario Central
 C✓ V· control-trump-cuba: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Trump habla de cambios políticos en Cuba "en los próximos dos años, quizás mucho antes"
@@ -155,13 +149,13 @@ C✗ V· r18-peru-alud: partido en 1, ajenas 6, sin tema 0, vigente True (espera
 C✗ V· r18-mortalidad-argentina: partido en 1, ajenas 4, sin tema 0, vigente True (esperado None) · Menos muertes en la Argentina: las principales causas, la situación provincia por provincia y las cifras que aún preocupan
 C✗ V· r18-francia-deber-conyugal: partido en 1, ajenas 4, sin tema 0, vigente True (esperado None) · Francia pone fin al “deber conyugal” en los matrimonios
 C✗ V· r18-zelenski-renuncia: partido en 1, ajenas 3, sin tema 0, vigente True (esperado None) · Francia pone fin al “deber conyugal” en los matrimonios
-C✓ V· r18-milei-doral: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Milei recibió la 'Llave de la Ciudad' de Doral, en el cierre de su visita a Estados Unidos
-C✗ V· r18-despedida-tevez: partido en 1, ajenas 1, sin tema 0, vigente True (esperado None) · Messi y otras estrellas mundiales: la lista completa de invitados a la despedida de Carlos Tevez
+C✗ V· r18-milei-doral: partido en 1, ajenas 1, sin tema 0, vigente True (esperado None) · Milei recibió la 'Llave de la Ciudad' de Doral, en el cierre de su visita a Estados Unidos
+C✗ V· r18-despedida-tevez: partido en 1, ajenas 3, sin tema 0, vigente True (esperado None) · Messi y otras estrellas mundiales: la lista completa de invitados a la despedida de Carlos Tevez
 C✗ V· r18-milei-g20-ia: partido en 1, ajenas 9, sin tema 0, vigente True (esperado None) · Wall Street se disparó hasta 4,1% ante un renovado optimismo en torno a la inteligencia artificial
-C✗ V· r18-trofeo-river-belgrano: partido en 2, ajenas 1, sin tema 0, vigente True (esperado None) · Belgrano se prepara para el Trofeo de Campeones tras un mes sin partidos oficiales
+C✓ V· r18-trofeo-river-belgrano: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Belgrano se prepara para el Trofeo de Campeones tras un mes sin partidos oficiales
 C✗ V· r18-inflacion-mayorista: partido en 1, ajenas 1, sin tema 0, vigente True (esperado None) · Milei festejó que la inflación mayorista dio 0%: "La estamos aniquilando"
-C✗ V· r18-historia-paso: partido en 2, ajenas 5, sin tema 0, vigente True (esperado None) · Sin PASO, ni veda: los cambios de la reforma electoral que Diputados convirtió en ley
-C✗ V· r18-historia-senado-presupuesto-rigi: partido en 1, ajenas 3, sin tema 0, vigente True (esperado None) · Sin PASO, ni veda: los cambios de la reforma electoral que Diputados convirtió en ley
+C✗ V· r18-historia-paso: partido en 1, ajenas 5, sin tema 0, vigente True (esperado None) · El Senado aprobó el Súper RIGI, pero por los cambios vuelve a Diputados
+C✗ V· r18-historia-senado-presupuesto-rigi: partido en 1, ajenas 4, sin tema 0, vigente True (esperado None) · El Senado aprobó el Súper RIGI, pero por los cambios vuelve a Diputados
 
 [2026-11-24T18:00] editor: nota por nota, 1 preguntas, 1 notas mudadas
 [2026-11-24T18:00] editor: fuera de lugar, 12 preguntas, 9 notas mudadas
@@ -194,162 +188,53 @@ C✗ V· r18-historia-senado-presupuesto-rigi: partido en 1, ajenas 3, sin tema 
 [2026-12-05T18:00] editor: fuera de lugar, 14 preguntas, 3 notas mudadas
 [2026-12-05T18:00] editor: 45 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
 [2026-12-09T18:00] editor: nota por nota, 3 preguntas, 0 notas mudadas
-[2026-12-09T18:00] editor: fuera de lugar, 9 preguntas, 4 notas mudadas
-[2026-12-09T18:00] editor: 33 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
-[2026-12-11T18:00] editor: nota por nota, 4 preguntas, 2 notas mudadas
-[2026-12-11T18:00] editor: fuera de lugar, 19 preguntas, 13 notas mudadas
-[2026-12-11T18:00] editor: 50 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
-[2026-12-18T08:30] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested
-[2026-12-18T08:30] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested
-[2026-12-18T08:30] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested
-[2026-12-18T08:30] editor: nota por nota, 11 preguntas, 0 notas mudadas
-[2026-12-18T08:30] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested
-[2026-12-18T08:30] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested
-[2026-12-18T08:30] editor: fuera de lugar, 26 preguntas, 0 notas mudadas
-[2026-12-18T08:30] editor: 91 preguntas, 89 nuevas, 6 pedidos, 0 reusadas
-### P3-2 · 24a + significado como filtro (MiniLM): cohesión 0.45, historias 0.7 {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3, "editor_version": "v4", "editor_lote": 20, "editor_formato": "corto", "fichas_partidos": 1, "editor_notas": 1, "editor_vecinos_nota": 2, "editor_fuera": 1, "editor_exclusivos": 1, "editor_exclusivos_texto": 0.1, "modelo_significado": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2", "cohesion_significado": 0.45, "historias_significado": 0.7} {"EDITOR_PROVEEDOR": "groq", "GROQ_MODELO": "qwen/qwen3.8-27b", "EDITOR_TOPE_PEDIDOS": "68", "EDITOR_PAUSA": "8", "EDITOR_SIN_RESPALDO": "1", "FICHAS": "evaluacion/temas/resultados/fichas.json", "SIGNIFICADO_CACHE": ".cache_significado"}
+[2026-12-09T18:00] editor: fuera de lugar, 8 preguntas, 4 notas mudadas
+[2026-12-09T18:00] editor: 32 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
+[2026-12-11T18:00] editor: nota por nota, 5 preguntas, 2 notas mudadas
+[2026-12-11T18:00] editor: fuera de lugar, 14 preguntas, 8 notas mudadas
+[2026-12-11T18:00] editor: 46 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
+[2026-12-18T08:30] editor: nota por nota, 5 preguntas, 2 notas mudadas
+[2026-12-18T08:30] editor: fuera de lugar, 30 preguntas, 23 notas mudadas
+[2026-12-18T08:30] editor: 90 preguntas, 1 nuevas, 1 pedidos, 0 reusadas
+### P4-2 · 24a + partir por sección y país {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3, "editor_version": "v4", "editor_lote": 20, "editor_formato": "corto", "fichas_partidos": 1, "editor_notas": 1, "editor_vecinos_nota": 2, "editor_fuera": 1, "editor_exclusivos": 1, "editor_exclusivos_texto": 0.1, "partir_seccion": 1, "partir_pais": 1} {"EDITOR_PROVEEDOR": "groq", "GROQ_MODELO": "qwen/qwen3.8-27b", "EDITOR_TOPE_PEDIDOS": "68", "EDITOR_PAUSA": "8", "EDITOR_SIN_RESPALDO": "1", "FICHAS": "evaluacion/temas/resultados/fichas.json", "SIGNIFICADO_CACHE": ".cache_significado"}
 {
  "casos": 50,
- "notas_bien_ubicadas_pct": 88.6,
- "composicion_ok_pct": 80.0,
- "asuntos_partidos": 2,
+ "notas_bien_ubicadas_pct": 90.5,
+ "composicion_ok_pct": 78.0,
+ "asuntos_partidos": 3,
  "vigencia_ok_pct": 100.0,
  "vigentes_ocultos": 0
 }
 C✓ V✓ santucho-homenaje-uba: partido en 1, ajenas 0, sin tema 2, vigente True (esperado True) · Stornelli denunció a las autoridades de la UBA por el homenaje a Santucho
-C✓ V✓ recesion-tecnica: partido en 1, ajenas 0, sin tema 2, vigente True (esperado True) · “Hay gente que está peor y gente que está mejor”: Caputo tuvo que salir a intentar explicar la recesión
-C✓ V✓ papa-cop31: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · León XIV ve preocupante el fracaso de la COP31 y reclamó mayor responsabilidad de los gobiernos frente a la crisis climática
-C✓ V✓ caballito-deck: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · La Ciudad sancionó a los policías responsables de remover el deck en Caballito y reconoció errores en el operativo
-C✓ V✓ caballito-trambus-sentido: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · Trambus en Caballito: cuáles son las calles que cambian de sentido desde hoy
-C✓ V· control-messi-balon-de-oro: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Los cuatro argentinos que Lionel Messi eligió en sus 11 votaciones del Balón de Oro y el Trofeo Kopa
-C✓ V· control-central-gimnasia: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Rosario Central venció a Gimnasia de Mendoza y avanzó a los cuartos del Clausura
-C✓ V· control-maximo-kirchner-pj: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Máximo Kirchner presidirá el Congreso del PJ bonaerense
-C✓ V· control-markle: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El padre de Meghan Markle, más complicado: un tribunal de EE.UU. lo acusó por la posesión de imágenes de abuso sexual infantil
-C✓ V· control-iran-grossi: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Fuerte condena del Gobierno a las amenazas de Irán contra Rafael Grossi
-C✓ V· control-brecha-cambiaria: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · La suba del dólar oficial se tomó un respiro en medio del feriado en EEUU, pero cerró arriba de los $1.600
-C✓ V· control-pelicot: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · “Estoy en shock”: Gisèle Pelicot denunció que una editorial usó fotos íntimas suyas para promocionar un ensayo
-C✓ V✓ papa-amenaza: partido en 1, ajenas 0, sin tema 1, vigente False (esperado False) · Procesaron al hombre acusado de llamar al 911 y amenazar con matar al Papa León XIV
-C✓ V· recesion-sin-francia: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · La recesión es parte del plan
-C✓ V✓ papa-garcia-cuerva: partido en 1, ajenas 0, sin tema 0, vigente False (esperado False) · El papa León XIV nombró a García Cuerva en un nuevo cargo del Vaticano vinculado a la tarea pastoral en las cárceles
-C✓ V· control-belgrano-cargas: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Sáenz anunció fondos para los ramales C-14 y C-15, pero el acuerdo todavía debe concretarse
-C✓ V· control-mesa-politica-agenda: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Karina Milei reunió a la mesa política para ordenar la agenda legislativa
-C✓ V· control-lla-ucr-la-pampa: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El vocero Ravier impulsa un acuerdo electoral entre La Libertad Avanza y la UCR en La Pampa
-C✓ V· control-hotel-once: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · La Ciudad recuperó un hotel de ocho pisos en pleno Once, usurpado y subalquilado por los okupas
-C✓ V· control-atletas-franceses-chile: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Detuvieron a 14 atletas franceses en Chile por ingresar sin autorización al Gigante de Tarapacá para grabar una publicidad
-C✓ V· jubilaciones-docentes-sin-aguinaldo: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Las jubilaciones docentes subirán en diciembre entre 3% y 5,44% y los nuevos montos impactarán en el aguinaldo
-C✓ V✓ papa-cisjordania: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · Colonos israelíes incendiaron y vandalizaron dos iglesias en Cisjordania: León XIV los calificó de “racistas”
-C✓ V✓ papa-lefebvrianos: partido en 1, ajenas 0, sin tema 0, vigente False (esperado False) · León XIV cierra definitivamente la disputa con los lefebvrianos y confirma la excomunión de sus obispos, curas y diáconos
-C✓ V· control-armada-eeuu: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El Gobierno autorizó el despliegue de la Armada en Estados Unidos para ejercicios adiestramiento naval
-C✓ V· control-larreta-cfk: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Horacio Larreta dijo que se reuniría conversar con Cristina Kirchner: "No tendría problema"
-C✓ V· control-auh-diciembre: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · ANSES oficializó lo montos de diciembre para jubilaciones y asignaciones
-C✓ V· control-menem-reelecto: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Menem fue reelecto en Diputados en medio de fuertes cruces por el reparto de cargos a aliados
-C✓ V· control-camuzzi-vaca-muerta: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Camuzzi invertirá US$12 millones para llevar gas a los sets de fractura de Vaca Muerta
-C✓ V· control-vicuna-rigi: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · BHP y Lundin confirmaron una inversión de u$s8.700 millones para desarrollar el proyecto de cobre Vicuña en San Juan
-C✓ V· control-michael-caine: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Cómo Michael Caine se convirtió en el actor de cabecera de Christopher Nolan
-C✓ V· control-milei-medio-oriente: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Javier Milei reconoció que subestimó la duración de la guerra en Medio Oriente y atribuyó la recesión al conflicto
-C✓ V· control-final-river-central: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Yael Falcón Pérez será el árbitro de la final entre River y Rosario Central
-C✓ V· control-trump-cuba: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Trump habla de cambios políticos en Cuba "en los próximos dos años, quizás mucho antes"
-C✓ V· control-cia-cuba: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El director de la CIA reveló la advertencia que le hizo al gobierno cubano: “Podrían enfrentarse a una operación similar a la de Venezuela”
-C✓ V· control-monteoliva-racista: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Monteoliva echó a un funcionario por sus comentarios racistas y su “defensa” fue todavía más racista
-C✓ V· control-eriksen-retiro: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Christian Eriksen anunció su retiro del fútbol profesional a los 34 años
-C✓ V· control-ice-demanda: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · EE.UU.: demandan al ICE por “condiciones inhumanas” en un centro de detención de migrantes
-C✓ V· control-ice-huelga: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Cientos de inmigrantes presos en Estados Unidos inician huelga de hambre
-C✓ V✓ bcra-carta-organica-redrado: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · La reforma del BCRA: independencia para endeudar
-C✗ V· r18-peru-alud: partido en 1, ajenas 6, sin tema 0, vigente True (esperado None) · Menos muertes en la Argentina: las principales causas, la situación provincia por provincia y las cifras que aún preocupan
-C✗ V· r18-mortalidad-argentina: partido en 1, ajenas 4, sin tema 0, vigente True (esperado None) · Menos muertes en la Argentina: las principales causas, la situación provincia por provincia y las cifras que aún preocupan
-C✗ V· r18-francia-deber-conyugal: partido en 1, ajenas 3, sin tema 1, vigente True (esperado None) · El régimen de Irán aseguró que no hay negociaciones en curso con Estados Unidos para poner fin a la guerra
-C✗ V· r18-zelenski-renuncia: partido en 1, ajenas 2, sin tema 0, vigente True (esperado None) · El régimen de Irán aseguró que no hay negociaciones en curso con Estados Unidos para poner fin a la guerra
-C✓ V· r18-milei-doral: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Milei recibió la 'Llave de la Ciudad' de Doral, en el cierre de su visita a Estados Unidos
-C✗ V· r18-despedida-tevez: partido en 1, ajenas 1, sin tema 0, vigente True (esperado None) · Messi y otras estrellas mundiales: la lista completa de invitados a la despedida de Carlos Tevez
-C✗ V· r18-milei-g20-ia: partido en 1, ajenas 7, sin tema 0, vigente True (esperado None) · Wall Street se disparó hasta 4,1% ante un renovado optimismo en torno a la inteligencia artificial
-C✗ V· r18-trofeo-river-belgrano: partido en 2, ajenas 0, sin tema 0, vigente True (esperado None) · Belgrano se prepara para el Trofeo de Campeones tras un mes sin partidos oficiales
-C✗ V· r18-inflacion-mayorista: partido en 1, ajenas 1, sin tema 0, vigente True (esperado None) · Milei festejó que la inflación mayorista dio 0%: "La estamos aniquilando"
-C✗ V· r18-historia-paso: partido en 2, ajenas 5, sin tema 0, vigente True (esperado None) · Sin PASO, ni veda: los cambios de la reforma electoral que Diputados convirtió en ley
-C✗ V· r18-historia-senado-presupuesto-rigi: partido en 1, ajenas 3, sin tema 0, vigente True (esperado None) · Sin PASO, ni veda: los cambios de la reforma electoral que Diputados convirtió en ley
-
-[2026-11-24T18:00] editor: nota por nota, 1 preguntas, 1 notas mudadas
-[2026-11-24T18:00] editor: fuera de lugar, 12 preguntas, 9 notas mudadas
-[2026-11-24T18:00] editor: 34 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
-[2026-11-25T12:00] editor: nota por nota, 3 preguntas, 1 notas mudadas
-[2026-11-25T12:00] editor: fuera de lugar, 19 preguntas, 14 notas mudadas
-[2026-11-25T12:00] editor: 51 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
-[2026-11-25T20:00] editor: nota por nota, 3 preguntas, 0 notas mudadas
-[2026-11-25T20:00] editor: fuera de lugar, 31 preguntas, 20 notas mudadas
-[2026-11-25T20:00] editor: 63 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
-[2026-11-26T18:00] editor: nota por nota, 8 preguntas, 3 notas mudadas
-[2026-11-26T18:00] editor: fuera de lugar, 18 preguntas, 10 notas mudadas
-[2026-11-26T18:00] editor: 85 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
-[2026-11-27T12:00] editor: nota por nota, 10 preguntas, 2 notas mudadas
-[2026-11-27T12:00] editor: fuera de lugar, 47 preguntas, 26 notas mudadas
-[2026-11-27T12:00] editor: 118 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
-[2026-11-27T18:00] editor: nota por nota, 10 preguntas, 2 notas mudadas
-[2026-11-27T18:00] editor: fuera de lugar, 44 preguntas, 22 notas mudadas
-[2026-11-27T18:00] editor: 124 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
-[2026-11-28T12:00] editor: nota por nota, 2 preguntas, 1 notas mudadas
-[2026-11-28T12:00] editor: fuera de lugar, 24 preguntas, 13 notas mudadas
-[2026-11-28T12:00] editor: 82 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
-[2026-12-01T18:00] editor: nota por nota, 7 preguntas, 2 notas mudadas
-[2026-12-01T18:00] editor: fuera de lugar, 26 preguntas, 11 notas mudadas
-[2026-12-01T18:00] editor: 89 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
-[2026-12-03T12:00] editor: nota por nota, 7 preguntas, 0 notas mudadas
-[2026-12-03T12:00] editor: fuera de lugar, 20 preguntas, 6 notas mudadas
-[2026-12-03T12:00] editor: 72 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
-[2026-12-05T18:00] editor: nota por nota, 0 preguntas, 0 notas mudadas
-[2026-12-05T18:00] editor: fuera de lugar, 14 preguntas, 3 notas mudadas
-[2026-12-05T18:00] editor: 45 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
-[2026-12-09T18:00] editor: nota por nota, 3 preguntas, 0 notas mudadas
-[2026-12-09T18:00] editor: fuera de lugar, 9 preguntas, 4 notas mudadas
-[2026-12-09T18:00] editor: 33 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
-[2026-12-11T18:00] editor: nota por nota, 4 preguntas, 2 notas mudadas
-[2026-12-11T18:00] editor: fuera de lugar, 19 preguntas, 13 notas mudadas
-[2026-12-11T18:00] editor: 50 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
-[2026-12-18T08:30] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested
-[2026-12-18T08:30] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested
-[2026-12-18T08:30] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested
-[2026-12-18T08:30] editor: nota por nota, 11 preguntas, 0 notas mudadas
-[2026-12-18T08:30] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested
-[2026-12-18T08:30] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested
-[2026-12-18T08:30] editor: fuera de lugar, 26 preguntas, 0 notas mudadas
-[2026-12-18T08:30] editor: 91 preguntas, 77 nuevas, 5 pedidos, 0 reusadas
-### P3-3 · 24a + significado como filtro (MiniLM): cohesión 0.55, historias 0.8 {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3, "editor_version": "v4", "editor_lote": 20, "editor_formato": "corto", "fichas_partidos": 1, "editor_notas": 1, "editor_vecinos_nota": 2, "editor_fuera": 1, "editor_exclusivos": 1, "editor_exclusivos_texto": 0.1, "modelo_significado": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2", "cohesion_significado": 0.55, "historias_significado": 0.8} {"EDITOR_PROVEEDOR": "groq", "GROQ_MODELO": "qwen/qwen3.8-27b", "EDITOR_TOPE_PEDIDOS": "68", "EDITOR_PAUSA": "8", "EDITOR_SIN_RESPALDO": "1", "FICHAS": "evaluacion/temas/resultados/fichas.json", "SIGNIFICADO_CACHE": ".cache_significado"}
-{
- "casos": 50,
- "notas_bien_ubicadas_pct": 90.5,
- "composicion_ok_pct": 82.0,
- "asuntos_partidos": 1,
- "vigencia_ok_pct": 100.0,
- "vigentes_ocultos": 0
-}
-C✓ V✓ santucho-homenaje-uba: partido en 1, ajenas 0, sin tema 5, vigente True (esperado True) · Stornelli denunció a las autoridades de la UBA por el homenaje a Santucho
-C✓ V✓ recesion-tecnica: partido en 1, ajenas 0, sin tema 2, vigente True (esperado True) · “Hay gente que está peor y gente que está mejor”: Caputo tuvo que salir a intentar explicar la recesión
-C✓ V✓ papa-cop31: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · León XIV ve preocupante el fracaso de la COP31 y reclamó mayor responsabilidad de los gobiernos frente a la crisis climática
+C✓ V✓ recesion-tecnica: partido en 1, ajenas 0, sin tema 1, vigente True (esperado True) · “Hay gente que está peor y gente que está mejor”: Caputo tuvo que salir a intentar explicar la recesión
+C✓ V✓ papa-cop31: partido en 1, ajenas 0, sin tema 1, vigente True (esperado True) · El papa León XIV criticó el fracaso de la cumbre climática COP 31: “Es preocupante”
 C✓ V✓ caballito-deck: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · La Ciudad sancionó a los policías responsables de remover el deck en Caballito y reconoció errores en el operativo
 C✓ V✓ caballito-trambus-sentido: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · Trambus en Caballito: cuáles son las calles que cambian de sentido desde hoy
 C✓ V· control-messi-balon-de-oro: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El Balón de Oro reveló todos los jugadores que votó Messi a lo largo de la historia: cuatro son argentinos
 C✓ V· control-central-gimnasia: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Rosario Central venció a Gimnasia de Mendoza y avanzó a los cuartos del Clausura
 C✓ V· control-maximo-kirchner-pj: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Máximo Kirchner presidirá el Congreso del PJ bonaerense
 C✓ V· control-markle: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El padre de Meghan Markle, más complicado: un tribunal de EE.UU. lo acusó por la posesión de imágenes de abuso sexual infantil
-C✓ V· control-iran-grossi: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Fuerte condena del Gobierno a las amenazas de Irán contra Rafael Grossi
-C✓ V· control-brecha-cambiaria: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · La suba del dólar oficial se tomó un respiro en medio del feriado en EEUU, pero cerró arriba de los $1.600
+C✗ V· control-iran-grossi: partido en 2, ajenas 0, sin tema 0, vigente False (esperado None) · Fuerte condena del Gobierno a las amenazas de Irán contra Rafael Grossi
+C✓ V· control-brecha-cambiaria: partido en 1, ajenas 0, sin tema 1, vigente True (esperado None) · El MSCI Merval subió por tercera rueda gracias a las energéticas, aunque sin la referencia de Wall Street
 C✓ V· control-pelicot: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · “Estoy en shock”: Gisèle Pelicot denunció que una editorial usó fotos íntimas suyas para promocionar un ensayo
 C✓ V✓ papa-amenaza: partido en 1, ajenas 0, sin tema 1, vigente False (esperado False) · Procesaron al hombre acusado de llamar al 911 y amenazar con matar al Papa León XIV
 C✓ V· recesion-sin-francia: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · La recesión es parte del plan
-C✓ V✓ papa-garcia-cuerva: partido en 1, ajenas 0, sin tema 0, vigente False (esperado False) · El papa León XIV nombró a García Cuerva en un nuevo cargo del Vaticano vinculado a la tarea pastoral en las cárceles
+C✗ V✓ papa-garcia-cuerva: partido en 2, ajenas 0, sin tema 0, vigente False (esperado False) · León XIV creó el Servicio de Animación de la Pastoral Penitenciaria: Qué cambia en la pastoral de las cárceles
 C✓ V· control-belgrano-cargas: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Sáenz anunció fondos para los ramales C-14 y C-15, pero el acuerdo todavía debe concretarse
 C✓ V· control-mesa-politica-agenda: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Karina Milei reunió a la mesa política para ordenar la agenda legislativa
 C✓ V· control-lla-ucr-la-pampa: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El vocero Ravier impulsa un acuerdo electoral entre La Libertad Avanza y la UCR en La Pampa
 C✓ V· control-hotel-once: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · La Ciudad recuperó un hotel de ocho pisos en pleno Once, usurpado y subalquilado por los okupas
 C✓ V· control-atletas-franceses-chile: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Detuvieron a 14 atletas franceses en Chile por ingresar sin autorización al Gigante de Tarapacá para grabar una publicidad
 C✓ V· jubilaciones-docentes-sin-aguinaldo: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Las jubilaciones docentes subirán en diciembre entre 3% y 5,44% y los nuevos montos impactarán en el aguinaldo
-C✓ V✓ papa-cisjordania: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · Colonos israelíes incendiaron y vandalizaron dos iglesias en Cisjordania: León XIV los calificó de “racistas”
+C✓ V✓ papa-cisjordania: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · Colonos israelíes vandalizan iglesias cristianas en Cisjordania
 C✓ V✓ papa-lefebvrianos: partido en 1, ajenas 0, sin tema 0, vigente False (esperado False) · León XIV cierra definitivamente la disputa con los lefebvrianos y confirma la excomunión de sus obispos, curas y diáconos
 C✓ V· control-armada-eeuu: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El Gobierno autorizó el despliegue de la Armada en Estados Unidos para ejercicios adiestramiento naval
 C✓ V· control-larreta-cfk: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Horacio Larreta dijo que se reuniría conversar con Cristina Kirchner: "No tendría problema"
-C✓ V· control-auh-diciembre: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · ANSES oficializó lo montos de diciembre para jubilaciones y asignaciones
+C✓ V· control-auh-diciembre: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Fernando Espinoza: "Hay que duplicar lo que cobra cada jubilada y jubilado"
 C✓ V· control-menem-reelecto: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Menem fue reelecto en Diputados en medio de fuertes cruces por el reparto de cargos a aliados
 C✓ V· control-camuzzi-vaca-muerta: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Camuzzi invertirá US$12 millones para llevar gas a los sets de fractura de Vaca Muerta
 C✓ V· control-vicuna-rigi: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · BHP y Lundin confirmaron una inversión de u$s8.700 millones para desarrollar el proyecto de cobre Vicuña en San Juan
-C✓ V· control-michael-caine: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Cómo Michael Caine se convirtió en el actor de cabecera de Christopher Nolan
+C✓ V· control-michael-caine: partido en 1, ajenas 0, sin tema 1, vigente False (esperado None) · De Alfie al mayordomo de Batman, Michael Caine construyó personajes inolvidables que transformaron el cine británico e impactaron en Hollywood
 C✓ V· control-milei-medio-oriente: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Javier Milei reconoció que subestimó la duración de la guerra en Medio Oriente y atribuyó la recesión al conflicto
 C✓ V· control-final-river-central: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Yael Falcón Pérez será el árbitro de la final entre River y Rosario Central
 C✓ V· control-trump-cuba: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Trump habla de cambios políticos en Cuba "en los próximos dos años, quizás mucho antes"
@@ -358,18 +243,18 @@ C✓ V· control-monteoliva-racista: partido en 1, ajenas 0, sin tema 0, vigente
 C✓ V· control-eriksen-retiro: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Christian Eriksen anunció su retiro del fútbol profesional a los 34 años
 C✓ V· control-ice-demanda: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · EE.UU.: demandan al ICE por “condiciones inhumanas” en un centro de detención de migrantes
 C✓ V· control-ice-huelga: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Cientos de inmigrantes presos en Estados Unidos inician huelga de hambre
-C✓ V✓ bcra-carta-organica-redrado: partido en 1, ajenas 0, sin tema 1, vigente True (esperado True) · La reforma del BCRA: independencia para endeudar
-C✗ V· r18-peru-alud: partido en 1, ajenas 4, sin tema 0, vigente True (esperado None) · Avalancha de lodo en Perú: al menos 13 muertos y cuatro desaparecidos en Huancavelica
-C✗ V· r18-mortalidad-argentina: partido en 1, ajenas 3, sin tema 0, vigente True (esperado None) · Avalancha de lodo en Perú: al menos 13 muertos y cuatro desaparecidos en Huancavelica
-C✗ V· r18-francia-deber-conyugal: partido en 1, ajenas 2, sin tema 1, vigente False (esperado None) · Volodimir Zelenski amagó con renunciar si Rusia pone fin a la guerra: "Si el problema soy yo, podemos resolverlo"
-C✗ V· r18-zelenski-renuncia: partido en 1, ajenas 1, sin tema 0, vigente False (esperado None) · Volodimir Zelenski amagó con renunciar si Rusia pone fin a la guerra: "Si el problema soy yo, podemos resolverlo"
-C✓ V· r18-milei-doral: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Milei recibió la 'Llave de la Ciudad' de Doral, en el cierre de su visita a Estados Unidos
+C✓ V✓ bcra-carta-organica-redrado: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · La reforma del BCRA: independencia para endeudar
+C✓ V· r18-peru-alud: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Un alud al sur de Perú provocó 13 muertes, varios heridos, y numerosas casas destrozadas
+C✗ V· r18-mortalidad-argentina: partido en 0, ajenas 0, sin tema 2, vigente False (esperado None) · None
+C✗ V· r18-francia-deber-conyugal: partido en 1, ajenas 1, sin tema 0, vigente True (esperado None) · Francia pone fin al “deber conyugal” en los matrimonios
+C✗ V· r18-zelenski-renuncia: partido en 1, ajenas 2, sin tema 1, vigente True (esperado None) · Francia pone fin al “deber conyugal” en los matrimonios
+C✗ V· r18-milei-doral: partido en 1, ajenas 1, sin tema 0, vigente True (esperado None) · Milei recibió la 'Llave de la Ciudad' de Doral, en el cierre de su visita a Estados Unidos
 C✗ V· r18-despedida-tevez: partido en 1, ajenas 1, sin tema 0, vigente True (esperado None) · Messi y otras estrellas mundiales: la lista completa de invitados a la despedida de Carlos Tevez
-C✗ V· r18-milei-g20-ia: partido en 1, ajenas 4, sin tema 0, vigente True (esperado None) · Milei en el cierre del G20, con exposiciones sobre energía e inteligencia artificial
-C✓ V· r18-trofeo-river-belgrano: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Luis Artime: "Ya olfateamos sangre en una final con River y la ganamos"
+C✗ V· r18-milei-g20-ia: partido en 2, ajenas 5, sin tema 0, vigente True (esperado None) · Acuerdo entre The New York Times y Google para usar su contenido en inteligencia artificial
+C✓ V· r18-trofeo-river-belgrano: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Belgrano se prepara para el Trofeo de Campeones tras un mes sin partidos oficiales
 C✗ V· r18-inflacion-mayorista: partido en 1, ajenas 1, sin tema 0, vigente True (esperado None) · Milei festejó que la inflación mayorista dio 0%: "La estamos aniquilando"
-C✗ V· r18-historia-paso: partido en 2, ajenas 5, sin tema 0, vigente True (esperado None) · Sin PASO, ni veda: los cambios de la reforma electoral que Diputados convirtió en ley
-C✗ V· r18-historia-senado-presupuesto-rigi: partido en 1, ajenas 3, sin tema 0, vigente True (esperado None) · Sin PASO, ni veda: los cambios de la reforma electoral que Diputados convirtió en ley
+C✗ V· r18-historia-paso: partido en 1, ajenas 5, sin tema 0, vigente True (esperado None) · El Senado aprobó el Súper RIGI, pero por los cambios vuelve a Diputados
+C✗ V· r18-historia-senado-presupuesto-rigi: partido en 1, ajenas 4, sin tema 0, vigente True (esperado None) · El Senado aprobó el Súper RIGI, pero por los cambios vuelve a Diputados
 
 [2026-11-24T18:00] editor: nota por nota, 1 preguntas, 1 notas mudadas
 [2026-11-24T18:00] editor: fuera de lugar, 12 preguntas, 9 notas mudadas
@@ -402,57 +287,53 @@ C✗ V· r18-historia-senado-presupuesto-rigi: partido en 1, ajenas 3, sin tema 
 [2026-12-05T18:00] editor: fuera de lugar, 14 preguntas, 3 notas mudadas
 [2026-12-05T18:00] editor: 45 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
 [2026-12-09T18:00] editor: nota por nota, 3 preguntas, 0 notas mudadas
-[2026-12-09T18:00] editor: fuera de lugar, 9 preguntas, 4 notas mudadas
-[2026-12-09T18:00] editor: 33 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
-[2026-12-11T18:00] editor: nota por nota, 4 preguntas, 2 notas mudadas
-[2026-12-11T18:00] editor: fuera de lugar, 19 preguntas, 13 notas mudadas
-[2026-12-11T18:00] editor: 50 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
-[2026-12-18T08:30] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested
-[2026-12-18T08:30] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested
-[2026-12-18T08:30] editor: nota por nota, 8 preguntas, 0 notas mudadas
-[2026-12-18T08:30] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested
-[2026-12-18T08:30] editor: error del modelo: HTTP 429: {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma2xtjd2erza5s74grc2bjxj` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested
-[2026-12-18T08:30] editor: fuera de lugar, 26 preguntas, 0 notas mudadas
-[2026-12-18T08:30] editor: 88 preguntas, 74 nuevas, 5 pedidos, 0 reusadas
-### P3-4 · 24a + significado como filtro (mpnet): cohesión 0.45, historias 0.7 {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3, "editor_version": "v4", "editor_lote": 20, "editor_formato": "corto", "fichas_partidos": 1, "editor_notas": 1, "editor_vecinos_nota": 2, "editor_fuera": 1, "editor_exclusivos": 1, "editor_exclusivos_texto": 0.1, "modelo_significado": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2", "cohesion_significado": 0.45, "historias_significado": 0.7} {"EDITOR_PROVEEDOR": "groq", "GROQ_MODELO": "qwen/qwen3.8-27b", "EDITOR_TOPE_PEDIDOS": "68", "EDITOR_PAUSA": "8", "EDITOR_SIN_RESPALDO": "1", "FICHAS": "evaluacion/temas/resultados/fichas.json", "SIGNIFICADO_CACHE": ".cache_significado"}
+[2026-12-09T18:00] editor: fuera de lugar, 8 preguntas, 4 notas mudadas
+[2026-12-09T18:00] editor: 32 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
+[2026-12-11T18:00] editor: nota por nota, 5 preguntas, 2 notas mudadas
+[2026-12-11T18:00] editor: fuera de lugar, 14 preguntas, 8 notas mudadas
+[2026-12-11T18:00] editor: 46 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
+[2026-12-18T08:30] editor: nota por nota, 5 preguntas, 2 notas mudadas
+[2026-12-18T08:30] editor: fuera de lugar, 30 preguntas, 23 notas mudadas
+[2026-12-18T08:30] editor: 90 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
+### P4-3 · P4-2 + historias con freno {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3, "editor_version": "v4", "editor_lote": 20, "editor_formato": "corto", "fichas_partidos": 1, "editor_notas": 1, "editor_vecinos_nota": 2, "editor_fuera": 1, "editor_exclusivos": 1, "editor_exclusivos_texto": 0.1, "partir_seccion": 1, "partir_pais": 1, "historias_freno": 1} {"EDITOR_PROVEEDOR": "groq", "GROQ_MODELO": "qwen/qwen3.8-27b", "EDITOR_TOPE_PEDIDOS": "68", "EDITOR_PAUSA": "8", "EDITOR_SIN_RESPALDO": "1", "FICHAS": "evaluacion/temas/resultados/fichas.json", "SIGNIFICADO_CACHE": ".cache_significado"}
 {
  "casos": 50,
- "notas_bien_ubicadas_pct": 90.8,
- "composicion_ok_pct": 80.0,
- "asuntos_partidos": 0,
+ "notas_bien_ubicadas_pct": 90.5,
+ "composicion_ok_pct": 78.0,
+ "asuntos_partidos": 3,
  "vigencia_ok_pct": 100.0,
  "vigentes_ocultos": 0
 }
 C✓ V✓ santucho-homenaje-uba: partido en 1, ajenas 0, sin tema 2, vigente True (esperado True) · Stornelli denunció a las autoridades de la UBA por el homenaje a Santucho
 C✓ V✓ recesion-tecnica: partido en 1, ajenas 0, sin tema 1, vigente True (esperado True) · “Hay gente que está peor y gente que está mejor”: Caputo tuvo que salir a intentar explicar la recesión
-C✓ V✓ papa-cop31: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · León XIV ve preocupante el fracaso de la COP31 y reclamó mayor responsabilidad de los gobiernos frente a la crisis climática
+C✓ V✓ papa-cop31: partido en 1, ajenas 0, sin tema 1, vigente True (esperado True) · El papa León XIV criticó el fracaso de la cumbre climática COP 31: “Es preocupante”
 C✓ V✓ caballito-deck: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · La Ciudad sancionó a los policías responsables de remover el deck en Caballito y reconoció errores en el operativo
 C✓ V✓ caballito-trambus-sentido: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · Trambus en Caballito: cuáles son las calles que cambian de sentido desde hoy
-C✓ V· control-messi-balon-de-oro: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Los cuatro argentinos que Lionel Messi eligió en sus 11 votaciones del Balón de Oro y el Trofeo Kopa
+C✓ V· control-messi-balon-de-oro: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El Balón de Oro reveló todos los jugadores que votó Messi a lo largo de la historia: cuatro son argentinos
 C✓ V· control-central-gimnasia: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Rosario Central venció a Gimnasia de Mendoza y avanzó a los cuartos del Clausura
 C✓ V· control-maximo-kirchner-pj: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Máximo Kirchner presidirá el Congreso del PJ bonaerense
 C✓ V· control-markle: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El padre de Meghan Markle, más complicado: un tribunal de EE.UU. lo acusó por la posesión de imágenes de abuso sexual infantil
-C✓ V· control-iran-grossi: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Fuerte condena del Gobierno a las amenazas de Irán contra Rafael Grossi
-C✓ V· control-brecha-cambiaria: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · La suba del dólar oficial se tomó un respiro en medio del feriado en EEUU, pero cerró arriba de los $1.600
-C✓ V· control-pelicot: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Editorial de hoy: Argenarnia
+C✗ V· control-iran-grossi: partido en 2, ajenas 0, sin tema 0, vigente False (esperado None) · Fuerte condena del Gobierno a las amenazas de Irán contra Rafael Grossi
+C✓ V· control-brecha-cambiaria: partido en 1, ajenas 0, sin tema 1, vigente True (esperado None) · El MSCI Merval subió por tercera rueda gracias a las energéticas, aunque sin la referencia de Wall Street
+C✓ V· control-pelicot: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · “Estoy en shock”: Gisèle Pelicot denunció que una editorial usó fotos íntimas suyas para promocionar un ensayo
 C✓ V✓ papa-amenaza: partido en 1, ajenas 0, sin tema 1, vigente False (esperado False) · Procesaron al hombre acusado de llamar al 911 y amenazar con matar al Papa León XIV
 C✓ V· recesion-sin-francia: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · La recesión es parte del plan
-C✓ V✓ papa-garcia-cuerva: partido en 1, ajenas 0, sin tema 0, vigente False (esperado False) · El papa León XIV nombró a García Cuerva en un nuevo cargo del Vaticano vinculado a la tarea pastoral en las cárceles
+C✗ V✓ papa-garcia-cuerva: partido en 2, ajenas 0, sin tema 0, vigente False (esperado False) · León XIV creó el Servicio de Animación de la Pastoral Penitenciaria: Qué cambia en la pastoral de las cárceles
 C✓ V· control-belgrano-cargas: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Sáenz anunció fondos para los ramales C-14 y C-15, pero el acuerdo todavía debe concretarse
 C✓ V· control-mesa-politica-agenda: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Karina Milei reunió a la mesa política para ordenar la agenda legislativa
 C✓ V· control-lla-ucr-la-pampa: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El vocero Ravier impulsa un acuerdo electoral entre La Libertad Avanza y la UCR en La Pampa
 C✓ V· control-hotel-once: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · La Ciudad recuperó un hotel de ocho pisos en pleno Once, usurpado y subalquilado por los okupas
 C✓ V· control-atletas-franceses-chile: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Detuvieron a 14 atletas franceses en Chile por ingresar sin autorización al Gigante de Tarapacá para grabar una publicidad
 C✓ V· jubilaciones-docentes-sin-aguinaldo: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Las jubilaciones docentes subirán en diciembre entre 3% y 5,44% y los nuevos montos impactarán en el aguinaldo
-C✓ V✓ papa-cisjordania: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · Colonos israelíes incendiaron y vandalizaron dos iglesias en Cisjordania: León XIV los calificó de “racistas”
+C✓ V✓ papa-cisjordania: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · Colonos israelíes vandalizan iglesias cristianas en Cisjordania
 C✓ V✓ papa-lefebvrianos: partido en 1, ajenas 0, sin tema 0, vigente False (esperado False) · León XIV cierra definitivamente la disputa con los lefebvrianos y confirma la excomunión de sus obispos, curas y diáconos
 C✓ V· control-armada-eeuu: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El Gobierno autorizó el despliegue de la Armada en Estados Unidos para ejercicios adiestramiento naval
 C✓ V· control-larreta-cfk: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Horacio Larreta dijo que se reuniría conversar con Cristina Kirchner: "No tendría problema"
-C✓ V· control-auh-diciembre: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · ANSES oficializó lo montos de diciembre para jubilaciones y asignaciones
+C✓ V· control-auh-diciembre: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Fernando Espinoza: "Hay que duplicar lo que cobra cada jubilada y jubilado"
 C✓ V· control-menem-reelecto: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Menem fue reelecto en Diputados en medio de fuertes cruces por el reparto de cargos a aliados
 C✓ V· control-camuzzi-vaca-muerta: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Camuzzi invertirá US$12 millones para llevar gas a los sets de fractura de Vaca Muerta
 C✓ V· control-vicuna-rigi: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · BHP y Lundin confirmaron una inversión de u$s8.700 millones para desarrollar el proyecto de cobre Vicuña en San Juan
-C✓ V· control-michael-caine: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Cómo Michael Caine se convirtió en el actor de cabecera de Christopher Nolan
+C✓ V· control-michael-caine: partido en 1, ajenas 0, sin tema 1, vigente False (esperado None) · De Alfie al mayordomo de Batman, Michael Caine construyó personajes inolvidables que transformaron el cine británico e impactaron en Hollywood
 C✓ V· control-milei-medio-oriente: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Javier Milei reconoció que subestimó la duración de la guerra en Medio Oriente y atribuyó la recesión al conflicto
 C✓ V· control-final-river-central: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Yael Falcón Pérez será el árbitro de la final entre River y Rosario Central
 C✓ V· control-trump-cuba: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Trump habla de cambios políticos en Cuba "en los próximos dos años, quizás mucho antes"
@@ -462,14 +343,14 @@ C✓ V· control-eriksen-retiro: partido en 1, ajenas 0, sin tema 0, vigente Tru
 C✓ V· control-ice-demanda: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · EE.UU.: demandan al ICE por “condiciones inhumanas” en un centro de detención de migrantes
 C✓ V· control-ice-huelga: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Cientos de inmigrantes presos en Estados Unidos inician huelga de hambre
 C✓ V✓ bcra-carta-organica-redrado: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · La reforma del BCRA: independencia para endeudar
-C✗ V· r18-peru-alud: partido en 1, ajenas 4, sin tema 0, vigente True (esperado None) · Avalancha de lodo en Perú: al menos 13 muertos y cuatro desaparecidos en Huancavelica
-C✗ V· r18-mortalidad-argentina: partido en 1, ajenas 3, sin tema 0, vigente True (esperado None) · Avalancha de lodo en Perú: al menos 13 muertos y cuatro desaparecidos en Huancavelica
-C✗ V· r18-francia-deber-conyugal: partido en 1, ajenas 2, sin tema 1, vigente False (esperado None) · Fin al “deber conyugal” en Francia: el matrimonio ya no implicará una obligación para mantener relaciones sexuales
-C✗ V· r18-zelenski-renuncia: partido en 1, ajenas 1, sin tema 0, vigente False (esperado None) · Fin al “deber conyugal” en Francia: el matrimonio ya no implicará una obligación para mantener relaciones sexuales
-C✓ V· r18-milei-doral: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Milei recibió la 'Llave de la Ciudad' de Doral, en el cierre de su visita a Estados Unidos
-C✗ V· r18-despedida-tevez: partido en 1, ajenas 2, sin tema 0, vigente True (esperado None) · Messi y otras estrellas mundiales: la lista completa de invitados a la despedida de Carlos Tevez
-C✗ V· r18-milei-g20-ia: partido en 1, ajenas 6, sin tema 0, vigente True (esperado None) · Milei en el cierre del G20, con exposiciones sobre energía e inteligencia artificial
-C✗ V· r18-trofeo-river-belgrano: partido en 1, ajenas 1, sin tema 0, vigente True (esperado None) · Luis Artime: "Ya olfateamos sangre en una final con River y la ganamos"
+C✓ V· r18-peru-alud: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Un alud al sur de Perú provocó 13 muertes, varios heridos, y numerosas casas destrozadas
+C✗ V· r18-mortalidad-argentina: partido en 0, ajenas 0, sin tema 2, vigente False (esperado None) · None
+C✗ V· r18-francia-deber-conyugal: partido en 1, ajenas 1, sin tema 0, vigente True (esperado None) · Francia pone fin al “deber conyugal” en los matrimonios
+C✗ V· r18-zelenski-renuncia: partido en 1, ajenas 2, sin tema 1, vigente True (esperado None) · Francia pone fin al “deber conyugal” en los matrimonios
+C✗ V· r18-milei-doral: partido en 1, ajenas 1, sin tema 0, vigente True (esperado None) · Milei recibió la 'Llave de la Ciudad' de Doral, en el cierre de su visita a Estados Unidos
+C✗ V· r18-despedida-tevez: partido en 1, ajenas 1, sin tema 0, vigente True (esperado None) · Messi y otras estrellas mundiales: la lista completa de invitados a la despedida de Carlos Tevez
+C✗ V· r18-milei-g20-ia: partido en 2, ajenas 5, sin tema 0, vigente True (esperado None) · Acuerdo entre The New York Times y Google para usar su contenido en inteligencia artificial
+C✓ V· r18-trofeo-river-belgrano: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Belgrano se prepara para el Trofeo de Campeones tras un mes sin partidos oficiales
 C✗ V· r18-inflacion-mayorista: partido en 1, ajenas 1, sin tema 0, vigente True (esperado None) · Milei festejó que la inflación mayorista dio 0%: "La estamos aniquilando"
 C✗ V· r18-historia-paso: partido en 1, ajenas 5, sin tema 0, vigente True (esperado None) · El Senado aprobó el Súper RIGI, pero por los cambios vuelve a Diputados
 C✗ V· r18-historia-senado-presupuesto-rigi: partido en 1, ajenas 4, sin tema 0, vigente True (esperado None) · El Senado aprobó el Súper RIGI, pero por los cambios vuelve a Diputados
@@ -505,45 +386,45 @@ C✗ V· r18-historia-senado-presupuesto-rigi: partido en 1, ajenas 4, sin tema 
 [2026-12-05T18:00] editor: fuera de lugar, 14 preguntas, 3 notas mudadas
 [2026-12-05T18:00] editor: 45 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
 [2026-12-09T18:00] editor: nota por nota, 3 preguntas, 0 notas mudadas
-[2026-12-09T18:00] editor: fuera de lugar, 9 preguntas, 4 notas mudadas
-[2026-12-09T18:00] editor: 33 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
-[2026-12-11T18:00] editor: nota por nota, 4 preguntas, 2 notas mudadas
-[2026-12-11T18:00] editor: fuera de lugar, 19 preguntas, 13 notas mudadas
-[2026-12-11T18:00] editor: 50 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
-[2026-12-18T08:30] editor: nota por nota, 0 preguntas, 0 notas mudadas
-[2026-12-18T08:30] editor: fuera de lugar, 24 preguntas, 16 notas mudadas
-[2026-12-18T08:30] editor: 78 preguntas, 44 nuevas, 3 pedidos, 0 reusadas
-### P3-5 · 24a + significado como filtro (mpnet): cohesión 0.55, historias 0.8 {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3, "editor_version": "v4", "editor_lote": 20, "editor_formato": "corto", "fichas_partidos": 1, "editor_notas": 1, "editor_vecinos_nota": 2, "editor_fuera": 1, "editor_exclusivos": 1, "editor_exclusivos_texto": 0.1, "modelo_significado": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2", "cohesion_significado": 0.55, "historias_significado": 0.8} {"EDITOR_PROVEEDOR": "groq", "GROQ_MODELO": "qwen/qwen3.8-27b", "EDITOR_TOPE_PEDIDOS": "68", "EDITOR_PAUSA": "8", "EDITOR_SIN_RESPALDO": "1", "FICHAS": "evaluacion/temas/resultados/fichas.json", "SIGNIFICADO_CACHE": ".cache_significado"}
+[2026-12-09T18:00] editor: fuera de lugar, 8 preguntas, 4 notas mudadas
+[2026-12-09T18:00] editor: 32 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
+[2026-12-11T18:00] editor: nota por nota, 5 preguntas, 2 notas mudadas
+[2026-12-11T18:00] editor: fuera de lugar, 14 preguntas, 8 notas mudadas
+[2026-12-11T18:00] editor: 46 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
+[2026-12-18T08:30] editor: nota por nota, 5 preguntas, 2 notas mudadas
+[2026-12-18T08:30] editor: fuera de lugar, 30 preguntas, 23 notas mudadas
+[2026-12-18T08:30] editor: 90 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
+### P4-4 · P4-3 + significado (mpnet, cohesión 0,55, historias 0,8) {"editor": 1, "editor_min": 0.15, "editor_vecinos": 3, "editor_version": "v4", "editor_lote": 20, "editor_formato": "corto", "fichas_partidos": 1, "editor_notas": 1, "editor_vecinos_nota": 2, "editor_fuera": 1, "editor_exclusivos": 1, "editor_exclusivos_texto": 0.1, "partir_seccion": 1, "partir_pais": 1, "historias_freno": 1, "modelo_significado": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2", "cohesion_significado": 0.55, "historias_significado": 0.8} {"EDITOR_PROVEEDOR": "groq", "GROQ_MODELO": "qwen/qwen3.8-27b", "EDITOR_TOPE_PEDIDOS": "68", "EDITOR_PAUSA": "8", "EDITOR_SIN_RESPALDO": "1", "FICHAS": "evaluacion/temas/resultados/fichas.json", "SIGNIFICADO_CACHE": ".cache_significado"}
 {
  "casos": 50,
- "notas_bien_ubicadas_pct": 91.6,
- "composicion_ok_pct": 84.0,
- "asuntos_partidos": 0,
+ "notas_bien_ubicadas_pct": 92.1,
+ "composicion_ok_pct": 82.0,
+ "asuntos_partidos": 2,
  "vigencia_ok_pct": 100.0,
  "vigentes_ocultos": 0
 }
-C✓ V✓ santucho-homenaje-uba: partido en 1, ajenas 0, sin tema 2, vigente True (esperado True) · El montaje oficial por el homenaje a Santucho
+C✓ V✓ santucho-homenaje-uba: partido en 1, ajenas 0, sin tema 2, vigente True (esperado True) · Stornelli denunció a las autoridades de la UBA por el homenaje a Santucho
 C✓ V✓ recesion-tecnica: partido en 1, ajenas 0, sin tema 2, vigente True (esperado True) · “Hay gente que está peor y gente que está mejor”: Caputo tuvo que salir a intentar explicar la recesión
-C✓ V✓ papa-cop31: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · León XIV ve preocupante el fracaso de la COP31 y reclamó mayor responsabilidad de los gobiernos frente a la crisis climática
+C✓ V✓ papa-cop31: partido en 1, ajenas 0, sin tema 1, vigente True (esperado True) · El papa León XIV criticó el fracaso de la cumbre climática COP 31: “Es preocupante”
 C✓ V✓ caballito-deck: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · La Ciudad sancionó a los policías responsables de remover el deck en Caballito y reconoció errores en el operativo
 C✓ V✓ caballito-trambus-sentido: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · Trambus en Caballito: cuáles son las calles que cambian de sentido desde hoy
-C✓ V· control-messi-balon-de-oro: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Los cuatro argentinos que Lionel Messi eligió en sus 11 votaciones del Balón de Oro y el Trofeo Kopa
+C✓ V· control-messi-balon-de-oro: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El Balón de Oro reveló todos los jugadores que votó Messi a lo largo de la historia: cuatro son argentinos
 C✓ V· control-central-gimnasia: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Rosario Central venció a Gimnasia de Mendoza y avanzó a los cuartos del Clausura
 C✓ V· control-maximo-kirchner-pj: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Máximo Kirchner presidirá el Congreso del PJ bonaerense
 C✓ V· control-markle: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El padre de Meghan Markle, más complicado: un tribunal de EE.UU. lo acusó por la posesión de imágenes de abuso sexual infantil
-C✓ V· control-iran-grossi: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Fuerte condena del Gobierno a las amenazas de Irán contra Rafael Grossi
+C✗ V· control-iran-grossi: partido en 2, ajenas 0, sin tema 0, vigente False (esperado None) · Fuerte condena del Gobierno a las amenazas de Irán contra Rafael Grossi
 C✓ V· control-brecha-cambiaria: partido en 1, ajenas 0, sin tema 1, vigente True (esperado None) · La suba del dólar oficial se tomó un respiro en medio del feriado en EEUU, pero cerró arriba de los $1.600
 C✓ V· control-pelicot: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · “Estoy en shock”: Gisèle Pelicot denunció que una editorial usó fotos íntimas suyas para promocionar un ensayo
 C✓ V✓ papa-amenaza: partido en 1, ajenas 0, sin tema 1, vigente False (esperado False) · Procesaron al hombre acusado de llamar al 911 y amenazar con matar al Papa León XIV
 C✓ V· recesion-sin-francia: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · La recesión es parte del plan
-C✓ V✓ papa-garcia-cuerva: partido en 1, ajenas 0, sin tema 0, vigente False (esperado False) · El papa León XIV nombró a García Cuerva en un nuevo cargo del Vaticano vinculado a la tarea pastoral en las cárceles
+C✗ V✓ papa-garcia-cuerva: partido en 2, ajenas 0, sin tema 0, vigente False (esperado False) · León XIV creó el Servicio de Animación de la Pastoral Penitenciaria: Qué cambia en la pastoral de las cárceles
 C✓ V· control-belgrano-cargas: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Sáenz anunció fondos para los ramales C-14 y C-15, pero el acuerdo todavía debe concretarse
 C✓ V· control-mesa-politica-agenda: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Karina Milei reunió a la mesa política para ordenar la agenda legislativa
 C✓ V· control-lla-ucr-la-pampa: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El vocero Ravier impulsa un acuerdo electoral entre La Libertad Avanza y la UCR en La Pampa
 C✓ V· control-hotel-once: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · La Ciudad recuperó un hotel de ocho pisos en pleno Once, usurpado y subalquilado por los okupas
 C✓ V· control-atletas-franceses-chile: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Detuvieron a 14 atletas franceses en Chile por ingresar sin autorización al Gigante de Tarapacá para grabar una publicidad
 C✓ V· jubilaciones-docentes-sin-aguinaldo: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Las jubilaciones docentes subirán en diciembre entre 3% y 5,44% y los nuevos montos impactarán en el aguinaldo
-C✓ V✓ papa-cisjordania: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · Colonos israelíes incendiaron y vandalizaron dos iglesias en Cisjordania: León XIV los calificó de “racistas”
+C✓ V✓ papa-cisjordania: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · Colonos israelíes vandalizan iglesias cristianas en Cisjordania
 C✓ V✓ papa-lefebvrianos: partido en 1, ajenas 0, sin tema 0, vigente False (esperado False) · León XIV cierra definitivamente la disputa con los lefebvrianos y confirma la excomunión de sus obispos, curas y diáconos
 C✓ V· control-armada-eeuu: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · El Gobierno autorizó el despliegue de la Armada en Estados Unidos para ejercicios adiestramiento naval
 C✓ V· control-larreta-cfk: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Horacio Larreta dijo que se reuniría conversar con Cristina Kirchner: "No tendría problema"
@@ -551,7 +432,7 @@ C✓ V· control-auh-diciembre: partido en 1, ajenas 0, sin tema 0, vigente Fals
 C✓ V· control-menem-reelecto: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Menem fue reelecto en Diputados en medio de fuertes cruces por el reparto de cargos a aliados
 C✓ V· control-camuzzi-vaca-muerta: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Camuzzi invertirá US$12 millones para llevar gas a los sets de fractura de Vaca Muerta
 C✓ V· control-vicuna-rigi: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · BHP y Lundin confirmaron una inversión de u$s8.700 millones para desarrollar el proyecto de cobre Vicuña en San Juan
-C✓ V· control-michael-caine: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Cómo Michael Caine se convirtió en el actor de cabecera de Christopher Nolan
+C✓ V· control-michael-caine: partido en 1, ajenas 0, sin tema 1, vigente False (esperado None) · De Alfie al mayordomo de Batman, Michael Caine construyó personajes inolvidables que transformaron el cine británico e impactaron en Hollywood
 C✓ V· control-milei-medio-oriente: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Javier Milei reconoció que subestimó la duración de la guerra en Medio Oriente y atribuyó la recesión al conflicto
 C✓ V· control-final-river-central: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Yael Falcón Pérez será el árbitro de la final entre River y Rosario Central
 C✓ V· control-trump-cuba: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Trump habla de cambios políticos en Cuba "en los próximos dos años, quizás mucho antes"
@@ -561,14 +442,14 @@ C✓ V· control-eriksen-retiro: partido en 1, ajenas 0, sin tema 0, vigente Tru
 C✓ V· control-ice-demanda: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · EE.UU.: demandan al ICE por “condiciones inhumanas” en un centro de detención de migrantes
 C✓ V· control-ice-huelga: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Cientos de inmigrantes presos en Estados Unidos inician huelga de hambre
 C✓ V✓ bcra-carta-organica-redrado: partido en 1, ajenas 0, sin tema 0, vigente True (esperado True) · La reforma del BCRA: independencia para endeudar
-C✗ V· r18-peru-alud: partido en 1, ajenas 4, sin tema 0, vigente True (esperado None) · Avalancha de lodo en Perú: al menos 13 muertos y cuatro desaparecidos en Huancavelica
-C✗ V· r18-mortalidad-argentina: partido en 1, ajenas 3, sin tema 0, vigente True (esperado None) · Avalancha de lodo en Perú: al menos 13 muertos y cuatro desaparecidos en Huancavelica
+C✓ V· r18-peru-alud: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Un alud al sur de Perú provocó 13 muertes, varios heridos, y numerosas casas destrozadas
+C✗ V· r18-mortalidad-argentina: partido en 0, ajenas 0, sin tema 2, vigente False (esperado None) · None
 C✗ V· r18-francia-deber-conyugal: partido en 0, ajenas 0, sin tema 2, vigente False (esperado None) · None
 C✓ V· r18-zelenski-renuncia: partido en 1, ajenas 0, sin tema 0, vigente False (esperado None) · Volodimir Zelenski amagó con renunciar si Rusia pone fin a la guerra: "Si el problema soy yo, podemos resolverlo"
 C✓ V· r18-milei-doral: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Milei recibió la 'Llave de la Ciudad' de Doral, en el cierre de su visita a Estados Unidos
-C✗ V· r18-despedida-tevez: partido en 1, ajenas 2, sin tema 0, vigente True (esperado None) · Messi y otras estrellas mundiales: la lista completa de invitados a la despedida de Carlos Tevez
-C✗ V· r18-milei-g20-ia: partido en 1, ajenas 4, sin tema 0, vigente True (esperado None) · Milei en el cierre del G20, con exposiciones sobre energía e inteligencia artificial
-C✓ V· r18-trofeo-river-belgrano: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Luis Artime: "Ya olfateamos sangre en una final con River y la ganamos"
+C✗ V· r18-despedida-tevez: partido en 1, ajenas 1, sin tema 0, vigente True (esperado None) · Messi y otras estrellas mundiales: la lista completa de invitados a la despedida de Carlos Tevez
+C✗ V· r18-milei-g20-ia: partido en 1, ajenas 3, sin tema 0, vigente True (esperado None) · En el G20, Javier Milei rechazó regular la inteligencia artificial y pidió "innovar en libertad"
+C✓ V· r18-trofeo-river-belgrano: partido en 1, ajenas 0, sin tema 0, vigente True (esperado None) · Belgrano se prepara para el Trofeo de Campeones tras un mes sin partidos oficiales
 C✗ V· r18-inflacion-mayorista: partido en 1, ajenas 1, sin tema 0, vigente True (esperado None) · Milei festejó que la inflación mayorista dio 0%: "La estamos aniquilando"
 C✗ V· r18-historia-paso: partido en 1, ajenas 5, sin tema 0, vigente True (esperado None) · El Senado aprobó el Súper RIGI, pero por los cambios vuelve a Diputados
 C✗ V· r18-historia-senado-presupuesto-rigi: partido en 1, ajenas 4, sin tema 0, vigente True (esperado None) · El Senado aprobó el Súper RIGI, pero por los cambios vuelve a Diputados
@@ -604,11 +485,11 @@ C✗ V· r18-historia-senado-presupuesto-rigi: partido en 1, ajenas 4, sin tema 
 [2026-12-05T18:00] editor: fuera de lugar, 14 preguntas, 3 notas mudadas
 [2026-12-05T18:00] editor: 45 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
 [2026-12-09T18:00] editor: nota por nota, 3 preguntas, 0 notas mudadas
-[2026-12-09T18:00] editor: fuera de lugar, 9 preguntas, 4 notas mudadas
-[2026-12-09T18:00] editor: 33 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
-[2026-12-11T18:00] editor: nota por nota, 4 preguntas, 2 notas mudadas
-[2026-12-11T18:00] editor: fuera de lugar, 19 preguntas, 13 notas mudadas
-[2026-12-11T18:00] editor: 50 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
-[2026-12-18T08:30] editor: nota por nota, 0 preguntas, 0 notas mudadas
-[2026-12-18T08:30] editor: fuera de lugar, 24 preguntas, 16 notas mudadas
-[2026-12-18T08:30] editor: 78 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
+[2026-12-09T18:00] editor: fuera de lugar, 8 preguntas, 4 notas mudadas
+[2026-12-09T18:00] editor: 32 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
+[2026-12-11T18:00] editor: nota por nota, 5 preguntas, 2 notas mudadas
+[2026-12-11T18:00] editor: fuera de lugar, 14 preguntas, 8 notas mudadas
+[2026-12-11T18:00] editor: 46 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
+[2026-12-18T08:30] editor: nota por nota, 5 preguntas, 2 notas mudadas
+[2026-12-18T08:30] editor: fuera de lugar, 30 preguntas, 23 notas mudadas
+[2026-12-18T08:30] editor: 90 preguntas, 0 nuevas, 0 pedidos, 0 reusadas
