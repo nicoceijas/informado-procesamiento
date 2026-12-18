@@ -1,0 +1,119 @@
+name: Experimento de temas
+
+# 12/12: corre la evaluación de los temas con las variantes de evaluacion/temas/experimento.json en la
+# máquina de GitHub (donde se pueden bajar los modelos de significado) y guarda el resumen en la rama.
+# Solo en la rama de trabajo; no toca producción.
+
+on:
+  push:
+    branches: [iteracion-temas, pruebas-nucleo]
+    paths: ["evaluacion/temas/experimento.json", ".github/workflows/experimento_temas.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  models: read   # 14/12: GitHub Models para el editor, con el token del propio workflow
+
+concurrency:
+  group: experimento-temas
+  cancel-in-progress: true
+
+jobs:
+  experimento:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer las notas del recolector
+        uses: actions/checkout@v4
+        with:
+          repository: nicoceijas/informado-recolector
+          path: recolector
+          fetch-depth: 1
+          sparse-checkout: datos/notas
+          sparse-checkout-cone-mode: false
+      - name: Traer la configuración de Informado
+        uses: actions/checkout@v4
+        with:
+          repository: nicoceijas/informado
+          path: informado
+          fetch-depth: 1
+          sparse-checkout: config
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar
+        run: |
+          pip install -r requirements.txt
+          if grep -q significado evaluacion/temas/experimento.json; then
+            pip install torch --index-url https://download.pytorch.org/whl/cpu
+            pip install sentence-transformers
+          fi
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .cache_significado
+            ~/.cache/huggingface
+          key: significado-${{ github.run_id }}
+          restore-keys: significado-
+      - name: Elegir los modelos de GitHub Models (catálogo)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p evaluacion/temas/resultados
+          curl -s -H "Authorization: Bearer $GITHUB_TOKEN" https://models.github.ai/catalog/models > /tmp/catalogo.json || true
+          python - <<'PY'
+          import json, os
+          try:
+              cat = json.load(open("/tmp/catalogo.json"))
+          except Exception:
+              cat = []
+          json.dump([{k: m.get(k) for k in ("id", "rate_limit_tier", "limits", "publisher")} for m in cat],
+                    open("evaluacion/temas/resultados/github_models_catalogo.json", "w"), indent=1)
+          bajos = {m["id"] for m in cat if m.get("rate_limit_tier") == "low"}
+          preferidos = ["openai/gpt-4.1-mini", "openai/gpt-5-mini", "openai/gpt-4o-mini", "meta/llama-3.3-70b-instruct",
+                        "meta/Llama-3.3-70B-Instruct", "mistral-ai/mistral-medium-2505", "openai/gpt-4.1-nano"]
+          elegidos = [m for m in preferidos if m in bajos] or sorted(bajos) or ["openai/gpt-4.1-mini"]
+          elegidos = (elegidos + elegidos)[:2]
+          print("Modelos elegidos:", elegidos)
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write(f"MODELO1={elegidos[0]}\nMODELO2={elegidos[1]}\n")
+          PY
+      - name: Correr las variantes
+        env:
+          # 13/12: el editor (agrupador/editor.py) usa el mismo modelo que el titulador. Tope total de
+          # preguntas por corrida, para no quitarle cupo al titulador de producción.
+          CF_CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_CLAVE: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          EDITOR_CACHE: ${{ github.workspace }}/evaluacion/temas/resultados/editor_cache.json
+          # 14/12: con Gemma, cada pregunta cuesta unas 19 neuronas (no 7,5): 80 preguntas son unas 1.500.
+          EDITOR_TOPE_TOTAL: "80"
+          # GitHub Models: pedidos por corrida (el cupo es de unos 150 por día y por modelo).
+          EDITOR_TOPE_PEDIDOS: "140"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # 17/12: el juez en la API de Gemini (Gemma 4, cupo gratis de Google)
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          if grep -q '"google"' evaluacion/temas/experimento.json && [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::Falta el secreto GEMINI_API_KEY en informado-procesamiento"; exit 1
+          fi
+          python - <<'PY'
+          import json
+          d = json.load(open("evaluacion/temas/casos.json"))
+          json.dump(sorted({i for c in d["casos"] for i in c["notas"] + c.get("no_van", [])}), open("/tmp/solo.json", "w"))
+          PY
+          export EDITOR_SOLO_IDS=/tmp/solo.json
+          python evaluacion/temas/experimento.py evaluacion/temas/notas informado/config evaluacion/temas/resultados/experimento.txt 2>&1 | tee experimento.log
+      - name: Guardar el resumen en la rama
+        if: always()
+        run: |
+          mkdir -p evaluacion/temas/resultados
+          tail -c 20000 experimento.log > evaluacion/temas/resultados/experimento.log 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evaluacion/temas/resultados/
+          git commit -q -m "Experimento de temas: resultados [skip ci]" || exit 0
+          git pull -q --rebase origin ${{ github.ref_name }}
+          git push -q origin HEAD:${{ github.ref_name }}

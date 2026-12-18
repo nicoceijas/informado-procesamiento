@@ -43,6 +43,21 @@ PARAMS_HISTORIAS = {
 
 PARAMS_ROTULO = {"bono_propio": 1.5, "castigo_minuscula": 0.75}
 
+# Prueba 3 del 18/12: vectores de significado por id de nota (los pone agrupar.py). Con
+# PARAMS_HISTORIAS["significado_min"] > 0, dos temas se unen por palabras solo si además se parecen en
+# significado (el promedio de sus notas). Apagado por defecto.
+SIGNIFICADO = None
+
+
+def _centro_significado(tema):
+    if not SIGNIFICADO:
+        return None
+    v = [SIGNIFICADO[n["id"]] for n in tema["notas"] if n["id"] in SIGNIFICADO]
+    if not v:
+        return None
+    c = np.mean(v, axis=0)
+    return c / max(np.linalg.norm(c), 1e-9)
+
 # Palabras que no sirven para el rótulo (además de las palabras vacías).
 NO_ROTULO = {normalizar(w) for w in [
     "hoy", "vivo", "dijo", "tras", "como", "que", "cual", "quien", "sobre", "segun", "ahora", "nuevo", "nueva",
@@ -216,6 +231,8 @@ def unir_temas(temas, analizador, params=PARAMS_HISTORIAS, equipos=None):
     X = TfidfVectorizer(analyzer=analizador, sublinear_tf=True, max_df=0.2).fit_transform(docs)
     S = (X @ X.T).toarray()
     padre = list(range(len(temas)))
+    minimo = float(params.get("significado_min") or 0)
+    centros = [_centro_significado(t) for t in temas] if minimo and SIGNIFICADO else None
 
     def raiz(i):
         while padre[i] != i:
@@ -227,6 +244,8 @@ def unir_temas(temas, analizador, params=PARAMS_HISTORIAS, equipos=None):
         for j in range(i + 1, len(temas)):
             if (temas[i]["seccion"] == temas[j]["seccion"] and temas[i]["seccion"] not in params["secciones_sin_union"]
                     and S[i, j] > params["umbral"]):
+                if centros and centros[i] is not None and centros[j] is not None and float(centros[i] @ centros[j]) < minimo:
+                    continue
                 padre[raiz(i)] = raiz(j)
     # Mismo partido (propuesta M): temas de fútbol que comparten un día y nombran a los mismos dos equipos.
     secs = params.get("union_partido", [])

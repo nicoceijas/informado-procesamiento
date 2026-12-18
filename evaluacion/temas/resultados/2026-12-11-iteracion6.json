@@ -1,0 +1,217 @@
+{
+ "medido": "2026-12-11T20:10:30+00:00",
+ "procesamiento_commit": "dc06a1d",
+ "resumen": {
+  "casos": 11,
+  "notas_bien_ubicadas_pct": 79.2,
+  "composicion_ok_pct": 72.7,
+  "asuntos_partidos": 3,
+  "vigencia_ok_pct": 100.0,
+  "vigentes_ocultos": 0
+ },
+ "resultados": [
+  {
+   "id": "santucho-homenaje-uba",
+   "ahora": "2026-11-24T18:00:00-03:00",
+   "tema": "ec3c880e21",
+   "titulo_del_tema": "Stornelli denunció a las autoridades de la UBA por el homenaje a Santucho",
+   "partido_en": 5,
+   "sin_tema": [
+    "b64bed8703e4",
+    "2e53714a69f7",
+    "153e095ab5ac",
+    "b2e4ef479d68",
+    "c90d9689d228",
+    "06a6c895f4e0",
+    "17689598ec53",
+    "a6ec224817e1",
+    "6e621aad2515"
+   ],
+   "ajenas": [],
+   "notas_bien": 42,
+   "notas_total": 55,
+   "composicion_ok": false,
+   "vigente_esperado": true,
+   "vigente_obtenido": true,
+   "vigencia_ok": true,
+   "vigente_oculto": false
+  },
+  {
+   "id": "recesion-tecnica",
+   "ahora": "2026-11-25T12:00:00-03:00",
+   "tema": "8e57ce2f9e",
+   "titulo_del_tema": "“Hay gente que está peor y gente que está mejor”: Caputo tuvo que salir a intentar explicar la recesión",
+   "partido_en": 1,
+   "sin_tema": [
+    "28d24c2c72df",
+    "f5e2b7cda1da"
+   ],
+   "ajenas": [],
+   "notas_bien": 10,
+   "notas_total": 12,
+   "composicion_ok": true,
+   "vigente_esperado": true,
+   "vigente_obtenido": true,
+   "vigencia_ok": true,
+   "vigente_oculto": false
+  },
+  {
+   "id": "papa-cop31",
+   "ahora": "2026-11-25T20:00:00-03:00",
+   "tema": "43920aa25c",
+   "titulo_del_tema": "León XIV ve preocupante el fracaso de la COP31 y reclamó mayor responsabilidad de los gobiernos frente a la crisis climática",
+   "partido_en": 1,
+   "sin_tema": [
+    "5516a92b5519"
+   ],
+   "ajenas": [],
+   "notas_bien": 9,
+   "notas_total": 10,
+   "composicion_ok": true,
+   "vigente_esperado": true,
+   "vigente_obtenido": true,
+   "vigencia_ok": true,
+   "vigente_oculto": false
+  },
+  {
+   "id": "caballito-deck",
+   "ahora": "2026-11-25T20:00:00-03:00",
+   "tema": "fa5dded6af",
+   "titulo_del_tema": "La Ciudad sancionó a los responsables del escándalo del deck en Caballito",
+   "partido_en": 1,
+   "sin_tema": [
+    "49c75b51daee",
+    "2c1a15d4490e",
+    "c596d5919d6f"
+   ],
+   "ajenas": [],
+   "notas_bien": 7,
+   "notas_total": 10,
+   "composicion_ok": true,
+   "vigente_esperado": true,
+   "vigente_obtenido": true,
+   "vigencia_ok": true,
+   "vigente_oculto": false
+  },
+  {
+   "id": "caballito-trambus-sentido",
+   "ahora": "2026-11-25T20:00:00-03:00",
+   "tema": "47fbf62ba3",
+   "titulo_del_tema": "“Completamente inhabitable”: Indignados, vecinos de Caballito se manifiestan contra los cambios de tránsito por el TramBus",
+   "partido_en": 1,
+   "sin_tema": [],
+   "ajenas": [],
+   "notas_bien": 3,
+   "notas_total": 3,
+   "composicion_ok": true,
+   "vigente_esperado": true,
+   "vigente_obtenido": true,
+   "vigencia_ok": true,
+   "vigente_oculto": false
+  },
+  {
+   "id": "papa-amenaza",
+   "ahora": "2026-11-27T12:00:00-03:00",
+   "tema": "865e6fc8fe",
+   "titulo_del_tema": "Alba tejedora",
+   "partido_en": 1,
+   "sin_tema": [
+    "38e447b5bb8c"
+   ],
+   "ajenas": [],
+   "notas_bien": 11,
+   "notas_total": 12,
+   "composicion_ok": true,
+   "vigente_esperado": false,
+   "vigente_obtenido": false,
+   "vigencia_ok": true,
+   "vigente_oculto": false
+  },
+  {
+   "id": "recesion-sin-francia",
+   "ahora": "2026-11-27T18:00:00-03:00",
+   "tema": "0c1ffac201",
+   "titulo_del_tema": "Caputo afirmó que la suba del dólar no impactará en los precios",
+   "partido_en": 1,
+   "sin_tema": [],
+   "ajenas": [],
+   "notas_bien": 5,
+   "notas_total": 5,
+   "composicion_ok": true,
+   "vigente_esperado": null,
+   "vigente_obtenido": false,
+   "vigencia_ok": null,
+   "vigente_oculto": false
+  },
+  {
+   "id": "papa-garcia-cuerva",
+   "ahora": "2026-11-28T12:00:00-03:00",
+   "tema": "df94256183",
+   "titulo_del_tema": "Ascenso para García Cuerva: el papa León lo nombró al frente de la nueva Pastoral Penitenciaria del Vaticano",
+   "partido_en": 2,
+   "sin_tema": [
+    "ee264d7613e6"
+   ],
+   "ajenas": [],
+   "notas_bien": 10,
+   "notas_total": 12,
+   "composicion_ok": false,
+   "vigente_esperado": false,
+   "vigente_obtenido": false,
+   "vigencia_ok": true,
+   "vigente_oculto": false
+  },
+  {
+   "id": "papa-cisjordania",
+   "ahora": "2026-12-03T12:00:00-03:00",
+   "tema": "dd8b1d31cd",
+   "titulo_del_tema": "“Racistas y anticristianos”: León XIV condenó los ataques de colonos israelíes a iglesias en Cisjordania",
+   "partido_en": 1,
+   "sin_tema": [],
+   "ajenas": [],
+   "notas_bien": 8,
+   "notas_total": 8,
+   "composicion_ok": true,
+   "vigente_esperado": true,
+   "vigente_obtenido": true,
+   "vigencia_ok": true,
+   "vigente_oculto": false
+  },
+  {
+   "id": "papa-lefebvrianos",
+   "ahora": "2026-12-03T12:00:00-03:00",
+   "tema": "582c3a939e",
+   "titulo_del_tema": "León XIV cierra definitivamente la disputa con los lefebvrianos y confirma la excomunión de sus obispos, curas y diáconos",
+   "partido_en": 1,
+   "sin_tema": [
+    "0ed82b89c789"
+   ],
+   "ajenas": [],
+   "notas_bien": 7,
+   "notas_total": 8,
+   "composicion_ok": true,
+   "vigente_esperado": false,
+   "vigente_obtenido": false,
+   "vigencia_ok": true,
+   "vigente_oculto": false
+  },
+  {
+   "id": "bcra-carta-organica-redrado",
+   "ahora": "2026-12-11T18:00:00-03:00",
+   "tema": "d73b108053",
+   "titulo_del_tema": "Martín Redrado, economista: “La reforma del Banco Central es la más importante que se hizo en la era Milei”",
+   "partido_en": 5,
+   "sin_tema": [
+    "fee952dc435f"
+   ],
+   "ajenas": [],
+   "notas_bien": 6,
+   "notas_total": 14,
+   "composicion_ok": false,
+   "vigente_esperado": true,
+   "vigente_obtenido": true,
+   "vigencia_ok": true,
+   "vigente_oculto": false
+  }
+ ]
+}

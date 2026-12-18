@@ -1,0 +1,175 @@
+{
+ "variantes": [
+  {
+   "nombre": "P3-0 · 24a (main), 50 casos",
+   "params": {
+    "editor": 1,
+    "editor_min": 0.15,
+    "editor_vecinos": 3,
+    "editor_version": "v4",
+    "editor_lote": 20,
+    "editor_formato": "corto",
+    "fichas_partidos": 1,
+    "editor_notas": 1,
+    "editor_vecinos_nota": 2,
+    "editor_fuera": 1,
+    "editor_exclusivos": 1,
+    "editor_exclusivos_texto": 0.1
+   },
+   "env": {
+    "EDITOR_PROVEEDOR": "groq",
+    "GROQ_MODELO": "qwen/qwen3.8-27b",
+    "EDITOR_TOPE_PEDIDOS": "68",
+    "EDITOR_PAUSA": "8",
+    "EDITOR_SIN_RESPALDO": "1",
+    "FICHAS": "evaluacion/temas/resultados/fichas.json",
+    "SIGNIFICADO_CACHE": ".cache_significado"
+   }
+  },
+  {
+   "nombre": "P3-1 · 24a + significado como filtro (MiniLM): cohesión 0.35, historias 0.6",
+   "params": {
+    "editor": 1,
+    "editor_min": 0.15,
+    "editor_vecinos": 3,
+    "editor_version": "v4",
+    "editor_lote": 20,
+    "editor_formato": "corto",
+    "fichas_partidos": 1,
+    "editor_notas": 1,
+    "editor_vecinos_nota": 2,
+    "editor_fuera": 1,
+    "editor_exclusivos": 1,
+    "editor_exclusivos_texto": 0.1,
+    "modelo_significado": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "cohesion_significado": 0.35,
+    "historias_significado": 0.6
+   },
+   "env": {
+    "EDITOR_PROVEEDOR": "groq",
+    "GROQ_MODELO": "qwen/qwen3.8-27b",
+    "EDITOR_TOPE_PEDIDOS": "68",
+    "EDITOR_PAUSA": "8",
+    "EDITOR_SIN_RESPALDO": "1",
+    "FICHAS": "evaluacion/temas/resultados/fichas.json",
+    "SIGNIFICADO_CACHE": ".cache_significado"
+   }
+  },
+  {
+   "nombre": "P3-2 · 24a + significado como filtro (MiniLM): cohesión 0.45, historias 0.7",
+   "params": {
+    "editor": 1,
+    "editor_min": 0.15,
+    "editor_vecinos": 3,
+    "editor_version": "v4",
+    "editor_lote": 20,
+    "editor_formato": "corto",
+    "fichas_partidos": 1,
+    "editor_notas": 1,
+    "editor_vecinos_nota": 2,
+    "editor_fuera": 1,
+    "editor_exclusivos": 1,
+    "editor_exclusivos_texto": 0.1,
+    "modelo_significado": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "cohesion_significado": 0.45,
+    "historias_significado": 0.7
+   },
+   "env": {
+    "EDITOR_PROVEEDOR": "groq",
+    "GROQ_MODELO": "qwen/qwen3.8-27b",
+    "EDITOR_TOPE_PEDIDOS": "68",
+    "EDITOR_PAUSA": "8",
+    "EDITOR_SIN_RESPALDO": "1",
+    "FICHAS": "evaluacion/temas/resultados/fichas.json",
+    "SIGNIFICADO_CACHE": ".cache_significado"
+   }
+  },
+  {
+   "nombre": "P3-3 · 24a + significado como filtro (MiniLM): cohesión 0.55, historias 0.8",
+   "params": {
+    "editor": 1,
+    "editor_min": 0.15,
+    "editor_vecinos": 3,
+    "editor_version": "v4",
+    "editor_lote": 20,
+    "editor_formato": "corto",
+    "fichas_partidos": 1,
+    "editor_notas": 1,
+    "editor_vecinos_nota": 2,
+    "editor_fuera": 1,
+    "editor_exclusivos": 1,
+    "editor_exclusivos_texto": 0.1,
+    "modelo_significado": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "cohesion_significado": 0.55,
+    "historias_significado": 0.8
+   },
+   "env": {
+    "EDITOR_PROVEEDOR": "groq",
+    "GROQ_MODELO": "qwen/qwen3.8-27b",
+    "EDITOR_TOPE_PEDIDOS": "68",
+    "EDITOR_PAUSA": "8",
+    "EDITOR_SIN_RESPALDO": "1",
+    "FICHAS": "evaluacion/temas/resultados/fichas.json",
+    "SIGNIFICADO_CACHE": ".cache_significado"
+   }
+  },
+  {
+   "nombre": "P3-4 · 24a + significado como filtro (mpnet): cohesión 0.45, historias 0.7",
+   "params": {
+    "editor": 1,
+    "editor_min": 0.15,
+    "editor_vecinos": 3,
+    "editor_version": "v4",
+    "editor_lote": 20,
+    "editor_formato": "corto",
+    "fichas_partidos": 1,
+    "editor_notas": 1,
+    "editor_vecinos_nota": 2,
+    "editor_fuera": 1,
+    "editor_exclusivos": 1,
+    "editor_exclusivos_texto": 0.1,
+    "modelo_significado": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+    "cohesion_significado": 0.45,
+    "historias_significado": 0.7
+   },
+   "env": {
+    "EDITOR_PROVEEDOR": "groq",
+    "GROQ_MODELO": "qwen/qwen3.8-27b",
+    "EDITOR_TOPE_PEDIDOS": "68",
+    "EDITOR_PAUSA": "8",
+    "EDITOR_SIN_RESPALDO": "1",
+    "FICHAS": "evaluacion/temas/resultados/fichas.json",
+    "SIGNIFICADO_CACHE": ".cache_significado"
+   }
+  },
+  {
+   "nombre": "P3-5 · 24a + significado como filtro (mpnet): cohesión 0.55, historias 0.8",
+   "params": {
+    "editor": 1,
+    "editor_min": 0.15,
+    "editor_vecinos": 3,
+    "editor_version": "v4",
+    "editor_lote": 20,
+    "editor_formato": "corto",
+    "fichas_partidos": 1,
+    "editor_notas": 1,
+    "editor_vecinos_nota": 2,
+    "editor_fuera": 1,
+    "editor_exclusivos": 1,
+    "editor_exclusivos_texto": 0.1,
+    "modelo_significado": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+    "cohesion_significado": 0.55,
+    "historias_significado": 0.8
+   },
+   "env": {
+    "EDITOR_PROVEEDOR": "groq",
+    "GROQ_MODELO": "qwen/qwen3.8-27b",
+    "EDITOR_TOPE_PEDIDOS": "68",
+    "EDITOR_PAUSA": "8",
+    "EDITOR_SIN_RESPALDO": "1",
+    "FICHAS": "evaluacion/temas/resultados/fichas.json",
+    "SIGNIFICADO_CACHE": ".cache_significado"
+   }
+  }
+ ]
+}

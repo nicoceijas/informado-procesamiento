@@ -1,0 +1,161 @@
+{
+ "desde": "2026-12-11T00:00:00-03:00",
+ "hasta": "2026-12-12T00:00:00-03:00",
+ "variantes": [
+  {
+   "nombre": "Prueba 1 (18/12) · franjas · jueves 11/12 · rama, memoria como hoy",
+   "codigo": "rama",
+   "desde": "2026-12-10T18:00:00-03:00",
+   "contar_desde": "2026-12-11T00:00:00-03:00",
+   "hasta": "2026-12-11T23:59:00-03:00",
+   "params": {
+    "editor": 1
+   },
+   "tope_hoy": 12,
+   "editor_cada": 1,
+   "rehacer_regla": "hecho",
+   "env": {
+    "FICHAS": "evaluacion/temas/resultados/fichas.json",
+    "EDITOR_CACHE": "/tmp/sin_memoria.json"
+   },
+   "franjas": {
+    "habil": [
+     [
+      "00:45",
+      120
+     ],
+     [
+      "06:00",
+      30
+     ],
+     [
+      "09:00",
+      20
+     ],
+     [
+      "20:00",
+      30
+     ]
+    ],
+    "finde": [
+     [
+      "00:45",
+      120
+     ],
+     [
+      "06:00",
+      30
+     ],
+     [
+      "20:00",
+      30
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "Prueba 1 (18/12) · franjas · jueves 11/12 · rama, memoria por notas θ 0,5",
+   "codigo": "rama",
+   "desde": "2026-12-10T18:00:00-03:00",
+   "contar_desde": "2026-12-11T00:00:00-03:00",
+   "hasta": "2026-12-11T23:59:00-03:00",
+   "params": {
+    "editor": 1
+   },
+   "tope_hoy": 12,
+   "editor_cada": 1,
+   "rehacer_regla": "hecho",
+   "env": {
+    "FICHAS": "evaluacion/temas/resultados/fichas.json",
+    "EDITOR_CACHE": "/tmp/sin_memoria.json",
+    "EDITOR_REUSO": "0.5"
+   },
+   "franjas": {
+    "habil": [
+     [
+      "00:45",
+      120
+     ],
+     [
+      "06:00",
+      30
+     ],
+     [
+      "09:00",
+      20
+     ],
+     [
+      "20:00",
+      30
+     ]
+    ],
+    "finde": [
+     [
+      "00:45",
+      120
+     ],
+     [
+      "06:00",
+      30
+     ],
+     [
+      "20:00",
+      30
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "Prueba 1 (18/12) · franjas · jueves 11/12 · rama, memoria por notas θ 0,7",
+   "codigo": "rama",
+   "desde": "2026-12-10T18:00:00-03:00",
+   "contar_desde": "2026-12-11T00:00:00-03:00",
+   "hasta": "2026-12-11T23:59:00-03:00",
+   "params": {
+    "editor": 1
+   },
+   "tope_hoy": 12,
+   "editor_cada": 1,
+   "rehacer_regla": "hecho",
+   "env": {
+    "FICHAS": "evaluacion/temas/resultados/fichas.json",
+    "EDITOR_CACHE": "/tmp/sin_memoria.json",
+    "EDITOR_REUSO": "0.7"
+   },
+   "franjas": {
+    "habil": [
+     [
+      "00:45",
+      120
+     ],
+     [
+      "06:00",
+      30
+     ],
+     [
+      "09:00",
+      20
+     ],
+     [
+      "20:00",
+      30
+     ]
+    ],
+    "finde": [
+     [
+      "00:45",
+      120
+     ],
+     [
+      "06:00",
+      30
+     ],
+     [
+      "20:00",
+      30
+     ]
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,141 @@
+name: Control general de temas
+
+# 14/12 (iteraciones 14 y 15): repite un día de producción con las notas congeladas y mide cuánto produce
+# el agrupador (temas, Hoy, historias visibles), cuántos títulos pediría el titulador y cuántas preguntas
+# y pedidos haría el editor. No llama a ningún modelo. Cada variante corre en su propia máquina.
+# 17/12: cada variante puede llevar su desde/hasta, franjas horarias y contar_desde (calentamiento).
+
+on:
+  push:
+    branches: [iteracion-temas, pruebas-nucleo]
+    paths: ["evaluacion/temas/control_general.json", ".github/workflows/control_temas.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: control-temas
+  cancel-in-progress: true
+
+jobs:
+  variantes:
+    runs-on: ubuntu-latest
+    outputs:
+      indices: ${{ steps.v.outputs.indices }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: echo "indices=$(python -c 'import json; print(json.dumps(list(range(len(json.load(open("evaluacion/temas/control_general.json"))["variantes"])))))')" >> "$GITHUB_OUTPUT"
+
+  control:
+    needs: variantes
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        k: ${{ fromJson(needs.variantes.outputs.indices) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer el código de main (para comparar)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: proc-main
+      - name: Traer la configuración de Informado
+        uses: actions/checkout@v4
+        with:
+          repository: nicoceijas/informado
+          path: informado
+          fetch-depth: 1
+          sparse-checkout: config
+      - name: Traer el titulador (su regla de qué se titula)
+        uses: actions/checkout@v4
+        with:
+          repository: nicoceijas/informado-titulos
+          path: titulos
+          fetch-depth: 1
+          sparse-checkout: titulador
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Correr la variante
+        env:
+          K: ${{ matrix.k }}
+        run: |
+          python - <<'PY'
+          import json, os, subprocess, sys
+          c = json.load(open("evaluacion/temas/control_general.json"))
+          k = int(os.environ["K"]); v = c["variantes"][k]
+          env = dict(os.environ, PARAMS_EXTRA=json.dumps(v["params"]),
+                     EDITOR_CACHE=os.path.abspath("evaluacion/temas/resultados/editor_cache.json"))
+          env.update({x: (os.path.abspath(y) if x == "FICHAS" else y) for x, y in v.get("env", {}).items()})  # 16/12
+          args = [sys.executable, "evaluacion/temas/control_general.py", "--config", os.path.abspath("informado/config"),
+                  "--titulador", os.path.abspath("titulos"), "--desde", v.get("desde", c["desde"]),
+                  "--hasta", v.get("hasta", c["hasta"]),
+                  "--raiz", "proc-main" if v["codigo"] == "main" else ".",
+                  "--cada", str(v.get("cada", 30)), "--tope-hoy", str(v.get("tope_hoy", 0)),
+                  "--rehacer-min-notas", str(v.get("rehacer_min_notas", 0)),
+                  "--rehacer-regla", v.get("rehacer_regla", "notas"),
+                  "--rehacer-proporcion", str(v.get("rehacer_proporcion", 0.3)),
+                  "--editor-cada", str(v.get("editor_cada", 0)), "--salida", f"/tmp/variante.json"]
+          os.makedirs("/tmp/salida", exist_ok=True)
+          if v.get("franjas"):          # 17/12: vueltas según la hora del día
+              args += ["--franjas", json.dumps(v["franjas"])]
+          if v.get("contar_desde"):
+              args += ["--contar-desde", v["contar_desde"]]
+          if v.get("volcar"):
+              args += ["--volcar", f"/tmp/salida/volcado_{k}.jsonl.gz"]
+          r = subprocess.run(args, env=env, capture_output=True, text=True)
+          d = {"nombre": v["nombre"]}
+          if r.returncode == 0:
+              d.update(json.load(open("/tmp/variante.json")))
+          else:
+              d["fallo"] = r.stderr[-3000:]
+          os.makedirs("/tmp/salida", exist_ok=True)
+          json.dump(d, open(f"/tmp/salida/variante_{k}.json", "w"), ensure_ascii=False)
+          print(json.dumps(d.get("resumen") or d.get("fallo"), ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: variante-${{ matrix.k }}
+          path: /tmp/salida/
+
+  juntar:
+    needs: control
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/variantes
+      - name: Guardar el resultado en la rama
+        run: |
+          python - <<'PY'
+          import glob, json
+          c = json.load(open("evaluacion/temas/control_general.json"))
+          try:
+              previo = json.load(open("evaluacion/temas/resultados/control_general.json"))["variantes"]
+          except Exception:
+              previo = []
+          nuevas = [json.load(open(f)) for f in sorted(glob.glob("/tmp/variantes/*/variante_*.json"))]
+          import shutil, os
+          for f in glob.glob("/tmp/variantes/*/volcado_*.jsonl.gz"):
+              shutil.copy(f, "evaluacion/temas/resultados/" + os.path.basename(f))
+          nombres = {v["nombre"] for v in nuevas}
+          salida = {"variantes": [v for v in previo if v["nombre"] not in nombres] + nuevas}
+          json.dump(salida, open("evaluacion/temas/resultados/control_general.json", "w"), ensure_ascii=False, indent=1)
+          for v in nuevas:
+              print(v["nombre"], json.dumps(v.get("resumen") or v.get("fallo", "")[-300:], ensure_ascii=False))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evaluacion/temas/resultados/control_general.json
+          git add evaluacion/temas/resultados/volcado_*.jsonl.gz 2>/dev/null || true
+          git commit -q -m "Control general de temas: resultados [skip ci]" || exit 0
+          git pull -q --rebase origin ${{ github.ref_name }}
+          git push -q origin HEAD:${{ github.ref_name }}

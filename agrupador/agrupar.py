@@ -76,6 +76,10 @@ PARAMS = {
     "peso_significado": 0.0,       # cuánto pesa la similitud por significado (embeddings); 0 = no se usa
     "modelo_significado": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
     "base_significado": 0.3,       # similitud de significado que se considera «nada en común» (se lleva a 0)
+    # Prueba 3 del 18/12 (núcleo): el significado como filtro, no para unir. Apagado por defecto.
+    "cohesion_significado": 0.0,   # una nota cuyo parecido de significado con el resto de su grupo es menor, sale
+    "cohesion_min_notas": 2,       # grupos de al menos estas notas se revisan (en uno de 2, se separan las dos)
+    "historias_significado": 0.0,  # dos temas se unen en una historia solo si su significado se parece al menos esto
     "editor": 1,                   # 1 = el modelo decide los casos dudosos (agrupador/editor.py)
     "editor_min": 0.15,            # similitud mínima entre centros para preguntar si dos grupos se unen
     "editor_vecinos": 3,           # cuántos grupos parecidos se consultan por grupo
@@ -118,6 +122,7 @@ _VECTORES_NOMBRES = None
 _VECTORES_COMUN = None
 _DIARIOS = None                    # diario de cada nota de la semana (para adjuntar_sueltas)
 _NOTAS_SEMANA = None               # las notas de la semana (para el editor)
+_SIGNIFICADO = None                # 18/12: vectores de significado de las notas de la semana (prueba 3)
 _VECTORES_COMPLETOS = None
 _VECTORES = None                   # vectores de las notas de la semana, para la segunda pasada
 
@@ -259,7 +264,42 @@ def grupos_promedio(indices, sim, tiempos, umbral):
         grupos = adjuntar_sueltas(grupos, tiempos, PARAMS["umbral_adjuntar"])
     if PARAMS.get("editor") and _VECTORES is not None and len(grupos) > 1:
         grupos = editar(grupos, tiempos)
+    if PARAMS.get("cohesion_significado") and _SIGNIFICADO is not None:
+        grupos = filtrar_por_significado(grupos)
     return grupos
+
+
+def filtrar_por_significado(grupos):
+    """Prueba 3 del 18/12: saca de cada grupo las notas que no se parecen en significado al resto.
+
+    Para cada nota, el parecido es el coseno entre su vector y el promedio de los vectores de las otras
+    notas del grupo. Si es menor que «cohesion_significado», la nota queda sola. En un grupo de 2, si las
+    dos no se parecen, se separan. No une nada: el significado de un modelo chico une por tema general
+    (iteración 10), pero puede servir para ver que dos notas no cuentan lo mismo («muertos», «pone fin»)."""
+    tau = float(PARAMS["cohesion_significado"])
+    minimo = int(PARAMS.get("cohesion_min_notas", 2))
+    E = _SIGNIFICADO
+    nuevos, sacadas = [], 0
+    for g in grupos:
+        if len(g) < minimo:
+            nuevos.append(g)
+            continue
+        sub = E[g]
+        total = sub.sum(axis=0)
+        resto = total[None, :] - sub
+        resto /= np.maximum(np.linalg.norm(resto, axis=1, keepdims=True), 1e-9)
+        parecido = (sub * resto).sum(axis=1)
+        fuera = [g[k] for k in range(len(g)) if parecido[k] < tau]
+        if len(fuera) >= len(g) - 1 and len(g) > 2:
+            # Si casi todas quedan afuera, el grupo no tiene centro claro: se conserva el núcleo más parecido.
+            orden = np.argsort(-parecido, kind="stable")
+            fuera = [g[k] for k in orden[2:] if parecido[k] < tau]
+        quedan = [i for i in g if i not in fuera]
+        nuevos.append(quedan)
+        nuevos += [[i] for i in fuera]
+        sacadas += len(fuera)
+    print(f"significado: {sacadas} notas sacadas de sus grupos (umbral {tau})", file=sys.stderr)
+    return [g for g in nuevos if g]
 
 
 def _solo_ids():
@@ -499,7 +539,7 @@ def editar_en_lotes(grupos, tiempos):
             final = [g for g in nuevos if g]
         print(f"editor: fuera de lugar, {len(consultas)} preguntas, {len(movidas)} notas mudadas", file=sys.stderr)
     editor.guardar_cache()
-    print(f"editor: {editor.preguntas} preguntas, {editor.nuevas} nuevas, {editor.pedidos} pedidos", file=sys.stderr)
+    print(f"editor: {editor.preguntas} preguntas, {editor.nuevas} nuevas, {editor.pedidos} pedidos, {editor.reusadas} reusadas", file=sys.stderr)
     return final
 
 
@@ -1145,6 +1185,14 @@ def main(ahora=None):
         vec_n = TfidfVectorizer(analyzer=tokens, sublinear_tf=True, min_df=1, max_df=0.25)
         vec_n.fit([texto_nombres(n) or "x" for n in todas])
         _VECTORES_NOMBRES = vec_n.transform([texto_nombres(n) or "x" for n in semana]).tocsr()
+    global _SIGNIFICADO
+    _SIGNIFICADO = None
+    if PARAMS.get("cohesion_significado") or PARAMS.get("historias_significado"):
+        from agrupador.significado import vectores
+        from agrupador import historias as _h
+        _SIGNIFICADO = vectores(semana, PARAMS["modelo_significado"])
+        _h.SIGNIFICADO = {n["id"]: _SIGNIFICADO[k] for k, n in enumerate(semana)}
+        _h.PARAMS_HISTORIAS["significado_min"] = float(PARAMS.get("historias_significado") or 0)
     if PARAMS.get("peso_significado"):
         # Iteración 10 (12/12): similitud por significado, con un modelo chico que corre en la máquina
         # de GitHub (ARQUITECTURA.md, sección 6). Se mezcla con la de palabras.

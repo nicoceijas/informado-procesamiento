@@ -418,22 +418,87 @@ def describir_corto(notas, centrales=None, maximo=3):
     return "\n".join(f"- {t}" for t in elegidos)
 
 
+# ---------------------------------------------------------------------------------------------------
+# Prueba 1 del 18/12 (núcleo): memoria del juez por notas. La clave de cada par sale de los títulos que se
+# le muestran al juez, y entre ellos están los más nuevos del grupo: con cada nota nueva, la clave cambia y
+# se vuelve a preguntar lo mismo (el 18/12, unas 817 de 1.868 respuestas de producción repetían un par).
+# Con EDITOR_REUSO=θ (por ejemplo 0.5), cada respuesta guarda los ids de las notas de los dos grupos, y una
+# pregunta nueva usa una respuesta guardada si sus dos grupos se parecen a los de esa respuesta en al menos
+# θ (Jaccard por ids de notas). Apagado por defecto.
+reusadas = 0
+_indice = None
+
+
+def _ids(notas):
+    return sorted({n.get("id") for n in notas if n.get("id")})
+
+
+def _jac(a, b):
+    a, b = set(a), set(b)
+    return len(a & b) / max(1, len(a | b))
+
+
+def _buscar_reuso(cache, ia, ib, umbral):
+    """La clave de una respuesta guardada para dos grupos casi iguales a ia e ib, o None."""
+    global _indice
+    if _indice is None:
+        _indice = {}
+        for k, v in cache.items():
+            if isinstance(v, dict) and v.get("ia"):
+                for i in v["ia"] + v["ib"]:
+                    _indice.setdefault(i, set()).add(k)
+    candidatas = set()
+    for i in ia:
+        candidatas |= _indice.get(i, set())
+    mejor, puntaje = None, 0
+    for k in candidatas:
+        v = cache.get(k) or {}
+        for x, y in ((v.get("ia"), v.get("ib")), (v.get("ib"), v.get("ia"))):
+            if not x:
+                continue
+            ja, jb = _jac(ia, x), _jac(ib, y)
+            if ja >= umbral and jb >= umbral and ja + jb > puntaje:
+                mejor, puntaje = k, ja + jb
+    return mejor
+
+
+def _anotar_ids(cache, clave, ia, ib):
+    global _indice
+    cache[clave]["ia"], cache[clave]["ib"] = ia, ib
+    if _indice is not None:
+        for i in ia + ib:
+            _indice.setdefault(i, set()).add(clave)
+
+
 def decidir_lote_corto(pares, tamano=10):
     """Como decidir_lote, con el pedido corto y una letra por par."""
     import re, time
     global preguntas, nuevas, pedidos
     cache = _cargar_cache()
+    global reusadas
     textos = [(describir_corto(a, ca), describir_corto(b, cb)) for a, b, ca, cb in pares]
     claves = ["corto:" + _clave_lote(a, b) for a, b in textos]
+    umbral = float(os.environ.get("EDITOR_REUSO", "0") or 0)
+    ids = [(_ids(a), _ids(b)) for a, b, _, _ in pares] if umbral else None
     faltan = []
     for k, c in enumerate(claves):
         preguntas += 1
+        if c not in cache and umbral:
+            previa = _buscar_reuso(cache, ids[k][0], ids[k][1], umbral)
+            if previa:
+                cache[c] = {"mismo_asunto": cache[previa]["mismo_asunto"], "reusada": previa}
+                if cache[previa].get("contada"):
+                    cache[c]["contada"] = True
+                reusadas += 1
+                continue
         if c not in cache and c not in [claves[x] for x in faltan]:
             faltan.append(k)
     nuevas += len(faltan)
     if os.environ.get("EDITOR_SOLO_CONTAR"):
         for k in faltan:
             cache[claves[k]] = {"mismo_asunto": None, "contada": True}
+            if umbral:
+                _anotar_ids(cache, claves[k], *ids[k])
         pedidos += -(-len(faltan) // tamano)
         return [cache[c]["mismo_asunto"] for c in claves]
     google = proveedor() == "google"
@@ -525,5 +590,7 @@ def decidir_lote_corto(pares, tamano=10):
         for n, k in enumerate(grupo):
             if n + 1 in vistos:
                 cache[claves[k]] = {"mismo_asunto": vistos[n + 1], "a": textos[k][0][:300], "b": textos[k][1][:300]}
+                if umbral:
+                    _anotar_ids(cache, claves[k], *ids[k])
         time.sleep(float(os.environ.get("EDITOR_PAUSA", "1")))
     return [cache[c]["mismo_asunto"] if c in cache else None for c in claves]
