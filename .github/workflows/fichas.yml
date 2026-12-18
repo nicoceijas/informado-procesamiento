@@ -1,0 +1,46 @@
+name: Fichas del hecho
+
+# 15/12: alternativa 2 de la investigación. Gemma escribe una ficha por nota (hecho sin nombres,
+# protagonistas, país, tipo y fecha del hecho) para las notas de evaluacion/temas/fichas_ids.json, y la
+# guarda en evaluacion/temas/resultados/fichas.json. Retoma lo que falta. Solo en la rama de trabajo.
+on:
+  push:
+    branches: [iteracion-temas, pruebas-nucleo]
+    paths: ["evaluacion/temas/fichas_ids.json", ".github/workflows/fichas.yml"]
+  workflow_dispatch:
+    inputs:
+      tope:
+        description: "Tope de neuronas de esta corrida"
+        default: "2000"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fichas
+  cancel-in-progress: false
+
+jobs:
+  fichas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pedir las fichas
+        env:
+          CF_CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_CLAVE: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          FICHAS_TOPE_NEURONAS: ${{ github.event.inputs.tope || '2000' }}
+        run: python evaluacion/temas/fichas.py evaluacion/temas/fichas_ids.json evaluacion/temas/notas evaluacion/temas/resultados/fichas.json
+      - name: Guardar en la rama
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evaluacion/temas/resultados/fichas.json || true
+          git commit -q -m "Fichas del hecho: resultados [skip ci]" || exit 0
+          git pull -q --rebase origin ${{ github.ref_name }}
+          git push -q origin HEAD:${{ github.ref_name }}

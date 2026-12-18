@@ -48,6 +48,28 @@ PARAMS_ROTULO = {"bono_propio": 1.5, "castigo_minuscula": 0.75}
 # significado (el promedio de sus notas). Apagado por defecto.
 SIGNIFICADO = None
 
+# Prueba 4 del 18/12: con FRENO (lo pone agrupar.py), dos temas de secciones que no se mezclan, o cuyos
+# hechos pasan en países distintos según la mayoría de sus fichas, no se unen en una historia.
+FRENO = None
+
+
+def _pais_mayoria(tema):
+    paises = [FRENO["paises"].get(n["id"]) for n in tema["notas"]]
+    paises = [p for p in paises if p]
+    if not paises:
+        return None
+    p, c = Counter(paises).most_common(1)[0]
+    return p if c / len(paises) >= 0.5 else None
+
+
+def _frenar(a, b):
+    if not FRENO:
+        return False
+    if not FRENO["compatibles"](a.get("seccion"), b.get("seccion")):
+        return True
+    pa, pb = _pais_mayoria(a), _pais_mayoria(b)
+    return bool(pa and pb and pa != pb)
+
 
 def _centro_significado(tema):
     if not SIGNIFICADO:
@@ -245,6 +267,8 @@ def unir_temas(temas, analizador, params=PARAMS_HISTORIAS, equipos=None):
             if (temas[i]["seccion"] == temas[j]["seccion"] and temas[i]["seccion"] not in params["secciones_sin_union"]
                     and S[i, j] > params["umbral"]):
                 if centros and centros[i] is not None and centros[j] is not None and float(centros[i] @ centros[j]) < minimo:
+                    continue
+                if FRENO and _frenar(temas[i], temas[j]):
                     continue
                 padre[raiz(i)] = raiz(j)
     # Mismo partido (propuesta M): temas de fútbol que comparten un día y nombran a los mismos dos equipos.

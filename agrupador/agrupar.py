@@ -21,6 +21,7 @@ import sys
 import os
 import math
 import re
+import unicodedata
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -80,6 +81,10 @@ PARAMS = {
     "cohesion_significado": 0.0,   # una nota cuyo parecido de significado con el resto de su grupo es menor, sale
     "cohesion_min_notas": 2,       # grupos de al menos estas notas se revisan (en uno de 2, se separan las dos)
     "historias_significado": 0.0,  # dos temas se unen en una historia solo si su significado se parece al menos esto
+    # Prueba 4 del 18/12 (núcleo): la sección y la ficha del hecho como freno. Apagado por defecto.
+    "partir_seccion": 0,           # un grupo con notas de secciones que no se mezclan se parte en uno por sección
+    "partir_pais": 0,              # un grupo con notas de hechos en países distintos (según la ficha) se parte
+    "historias_freno": 0,          # dos temas de secciones que no se mezclan o de países distintos no se unen en historia
     "editor": 1,                   # 1 = el modelo decide los casos dudosos (agrupador/editor.py)
     "editor_min": 0.15,            # similitud mínima entre centros para preguntar si dos grupos se unen
     "editor_vecinos": 3,           # cuántos grupos parecidos se consultan por grupo
@@ -266,7 +271,120 @@ def grupos_promedio(indices, sim, tiempos, umbral):
         grupos = editar(grupos, tiempos)
     if PARAMS.get("cohesion_significado") and _SIGNIFICADO is not None:
         grupos = filtrar_por_significado(grupos)
+    if PARAMS.get("partir_seccion") or PARAMS.get("partir_pais"):
+        grupos = partir_por_seccion_y_pais(grupos)
     return grupos
+
+
+# ---------------------------------------------------------------------------------------------------
+# Prueba 4 del 18/12 (núcleo): las palabras proponen, la sección y la ficha frenan.
+# El clasificador ya sabe la sección de cada nota, y la ficha del hecho (una por nota, escrita una sola
+# vez) sabe en qué país pasó. Dos notas de secciones que no se mezclan, o de hechos en países distintos,
+# no cuentan la misma historia aunque compartan palabras («muertos», «pone fin», «alcanzar»).
+
+# Secciones que no se mezclan con ninguna otra, y pares que no se mezclan entre sí. «otros» va con todas.
+SECCION_SOLA = {"futbol"}
+SECCIONES_INCOMPATIBLES = {frozenset({"internacionales", "ciudad"}), frozenset({"internacionales", "sindicales"})}
+
+_PAISES_IGUALES = {"ee.uu.": "estados unidos", "eeuu": "estados unidos", "ee. uu.": "estados unidos",
+                   "usa": "estados unidos", "estados unidos de america": "estados unidos",
+                   "reino unido": "reino unido", "inglaterra": "reino unido"}
+_SIN_PAIS = {"", "n/a", "na", "-", "desconocido", "internacional", "mundo", "varios", "global", "ninguno", "europa",
+             # Fichas corridas de campo (el modelo salteó uno): el «país» trae el tipo de hecho.
+             "partido", "eleccion", "sesion", "ley", "fallo", "causa", "paro", "protesta", "anuncio", "declaracion",
+             "dato", "acto", "accidente", "crimen", "acuerdo", "medida", "conflicto", "otro"}
+
+
+def pais_normal(p):
+    if not p:
+        return None
+    p = unicodedata.normalize("NFKD", str(p)).encode("ascii", "ignore").decode().lower().strip()
+    if p in _SIN_PAIS:
+        return None
+    p = re.split(r"[;,]| y ", p)[0].strip()
+    if p in _SIN_PAIS:
+        return None
+    return _PAISES_IGUALES.get(p, p)
+
+
+_FICHAS_PAIS = None
+
+
+def fichas_pais():
+    """País del hecho por id de nota, según las fichas (variable FICHAS)."""
+    global _FICHAS_PAIS
+    if _FICHAS_PAIS is None:
+        _FICHAS_PAIS = {}
+        ruta = os.environ.get("FICHAS")
+        if ruta and Path(ruta).exists():
+            for i, f in json.loads(Path(ruta).read_text(encoding="utf-8")).get("fichas", {}).items():
+                q = pais_normal((f or {}).get("pais"))
+                if q:
+                    _FICHAS_PAIS[i] = q
+    return _FICHAS_PAIS
+
+
+def secciones_compatibles(a, b):
+    if not a or not b or a == "otros" or b == "otros" or a == b:
+        return True
+    if a in SECCION_SOLA or b in SECCION_SOLA:
+        return False
+    return frozenset({a, b}) not in SECCIONES_INCOMPATIBLES
+
+
+def _familia(seccion):
+    """Clave para partir: fútbol aparte, internacionales aparte; el resto (política, economía, ciudad,
+    sindicales) junto. «otros» no tiene familia: va con la parte más grande."""
+    if not seccion or seccion == "otros":
+        return None
+    if seccion in SECCION_SOLA:
+        return seccion
+    if seccion == "internacionales":
+        return "internacionales"
+    return "nacionales"
+
+
+def partir_por_seccion_y_pais(grupos):
+    notas = _NOTAS_SEMANA
+    paises = fichas_pais() if PARAMS.get("partir_pais") else {}
+    usar_sec = bool(PARAMS.get("partir_seccion"))
+    nuevos, partidos = [], 0
+    for g in grupos:
+        if len(g) < 2:
+            nuevos.append(g)
+            continue
+        partes, sin_clave = {}, []
+        for k in g:
+            fam = _familia(notas[k].get("tema")) if usar_sec else None
+            pa = paises.get(notas[k]["id"])
+            if fam is None and pa is None:
+                sin_clave.append(k)
+                continue
+            partes.setdefault((fam, pa), []).append(k)
+        # Una nota sin país o sin sección va con la parte que coincide en lo que sí tiene.
+        claves = list(partes)
+        if len(claves) <= 1:
+            nuevos.append(g)
+            continue
+        # Juntar partes que no se contradicen: (nacionales, None) con (nacionales, argentina), etc.
+        unidas = []
+        for c in sorted(claves, key=lambda c: -len(partes[c])):
+            for u in unidas:
+                ok = all((x is None or y is None or x == y) for x, y in zip(c, u["clave"]))
+                if ok:
+                    u["notas"] += partes[c]
+                    u["clave"] = tuple(y if y is not None else x for x, y in zip(c, u["clave"]))
+                    break
+            else:
+                unidas.append({"clave": c, "notas": list(partes[c])})
+        if len(unidas) == 1:
+            nuevos.append(g)
+            continue
+        unidas[0]["notas"] += sin_clave
+        nuevos += [sorted(u["notas"]) for u in unidas]
+        partidos += 1
+    print(f"freno: {partidos} grupos partidos por sección o país", file=sys.stderr)
+    return nuevos
 
 
 def filtrar_por_significado(grupos):
@@ -1187,6 +1305,9 @@ def main(ahora=None):
         _VECTORES_NOMBRES = vec_n.transform([texto_nombres(n) or "x" for n in semana]).tocsr()
     global _SIGNIFICADO
     _SIGNIFICADO = None
+    if PARAMS.get("historias_freno"):
+        from agrupador import historias as _hf
+        _hf.FRENO = {"paises": fichas_pais(), "compatibles": secciones_compatibles}
     if PARAMS.get("cohesion_significado") or PARAMS.get("historias_significado"):
         from agrupador.significado import vectores
         from agrupador import historias as _h
