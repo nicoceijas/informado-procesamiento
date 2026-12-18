@@ -361,3 +361,25 @@ Experimento con los 50 casos (39 + 11), juez Qwen en Groq:
 - **Lo que arregla el filtro (mpnet 0,55):** Doral sin Ponzio, el Trofeo de Campeones sin Colapinto ni el árbitro de Titanes, Zelenski sin Francia ni Irán.
 - **Lo que no:** los «muertos» siguen juntos (el significado también los ve parecidos), la IA conserva 4 notas ajenas, Tevez 2, la inflación mayorista conserva a Lula. Francia queda sin tema: sus 2 notas salen del grupo y no se vuelven a juntar entre sí.
 - **Historias:** el filtro no frena PASO con Súper RIGI: para el significado, dos leyes votadas en el Congreso se parecen mucho.
+
+### Prueba 4: la sección y la ficha del hecho como freno (`partir_seccion`, `partir_pais`, `historias_freno`)
+
+Idea de Nico (18/12): las palabras proponen, y algo con sentido confirma o frena. El clasificador ya sabe la sección de cada nota, y la ficha del hecho (una por nota, Gemma en Cloudflare) sabe en qué país pasó. Después del juez, un grupo que mezcla fútbol con otra sección, o hechos de países distintos, se parte. Las fichas de producción (2.556) se sumaron a las de la evaluación y se pidieron las que faltaban (cubren 974 de las 976 notas de los grupos de los casos). Por un error, se pidieron unas 1.240 en lugar de 148: unas 2.000 neuronas.
+
+| Variante | Notas bien (50) | Partidos | 39 de siempre | 11 del 18/12 |
+|---|---|---|---|---|
+| 24a, con las fichas completas | 87,8 % | 0 | 39 | 1 |
+| + sección (fútbol e internacionales aparte) | 87,0 % | 2 | 37 | 1 |
+| + sección y país | 90,5 % | 3 | 37 | 2 |
+| + historias con freno | 90,5 % | 3 | 37 | 2 |
+| Freno corregido: solo fútbol aparte, y país (medido en la sesión con las respuestas guardadas) | 91,3 % | 1 | 39 | 2 |
+| **Freno corregido + significado (mpnet, 0,55 y 0,8)** | **92,9 %** | **0** | **39** | **4** |
+
+- **Internacionales no se separa de las secciones nacionales:** rompía la condena del Gobierno a Irán y al Papa con García Cuerva, que son repercusiones argentinas de un hecho de afuera.
+- **El país sí sirve:** separa el alud de Perú de la mortalidad en la Argentina, y achica las notas ajenas de Francia, Zelenski, Tevez y la IA.
+- **Volver a juntar por protagonistas compartidos no sirve** (`pais_protagonistas`): «Estados Unidos» o «Milei» unen historias distintas. Es el mismo error del juez del 16/12.
+- **El freno en historias no cambia nada:** PASO y Súper RIGI son de la misma sección y del mismo país. Eso le toca al juez de historias.
+- **Con las fichas completas, la regla de partidos ya arregla el Trofeo de Campeones.**
+- **Mortalidad en la Argentina queda sin tema** porque sus dos notas son de «otros», que solo forman tema junto a notas de las seis secciones: hay que revisar si el caso está bien planteado.
+- **Francia queda sin tema** cuando el significado saca sus dos notas: falta que las notas sacadas se vuelvan a juntar entre sí.
+- **Costo:** el freno no usa Groq ni Cloudflare. Las fichas ya están en el presupuesto (~1.900 neuronas por día).
