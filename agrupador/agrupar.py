@@ -84,6 +84,7 @@ PARAMS = {
     # Prueba 4 del 18/12 (núcleo): la sección y la ficha del hecho como freno. Apagado por defecto.
     "partir_seccion": 0,           # un grupo con notas de secciones que no se mezclan se parte en uno por sección
     "partir_pais": 0,              # un grupo con notas de hechos en países distintos (según la ficha) se parte
+    "pais_protagonistas": 0,       # con partir_pais: no separar dos países si comparten un protagonista
     "historias_freno": 0,          # dos temas de secciones que no se mezclan o de países distintos no se unen en historia
     "editor": 1,                   # 1 = el modelo decide los casos dudosos (agrupador/editor.py)
     "editor_min": 0.15,            # similitud mínima entre centros para preguntar si dos grupos se unen
@@ -308,6 +309,24 @@ def pais_normal(p):
 
 
 _FICHAS_PAIS = None
+_FICHAS_PROT = None
+
+
+def _nombre(x):
+    return unicodedata.normalize("NFKD", str(x)).encode("ascii", "ignore").decode().lower().strip()
+
+
+def fichas_protagonistas():
+    global _FICHAS_PROT
+    if _FICHAS_PROT is None:
+        _FICHAS_PROT = {}
+        ruta = os.environ.get("FICHAS")
+        if ruta and Path(ruta).exists():
+            for i, f in json.loads(Path(ruta).read_text(encoding="utf-8")).get("fichas", {}).items():
+                ps = {_nombre(x) for x in (f or {}).get("protagonistas", []) if x and _nombre(x) not in _SIN_PAIS}
+                if ps:
+                    _FICHAS_PROT[i] = ps
+    return _FICHAS_PROT
 
 
 def fichas_pais():
@@ -339,9 +358,9 @@ def _familia(seccion):
         return None
     if seccion in SECCION_SOLA:
         return seccion
-    if seccion == "internacionales":
-        return "internacionales"
-    return "nacionales"
+    # 18/12: internacionales no se parte de las nacionales: la repercusión argentina de un hecho de afuera
+    # es la misma historia (la condena del Gobierno a Irán, el Papa con García Cuerva).
+    return "resto"
 
 
 def partir_por_seccion_y_pais(grupos):
@@ -377,6 +396,22 @@ def partir_por_seccion_y_pais(grupos):
                     break
             else:
                 unidas.append({"clave": c, "notas": list(partes[c])})
+        if len(unidas) > 1 and paises and PARAMS.get("pais_protagonistas"):
+            # 18/12: dos partes de países distintos que comparten un protagonista son la misma historia
+            # (la repercusión de un hecho de afuera). Solo se separan si no comparten ninguno.
+            prot = fichas_protagonistas()
+            for u in unidas:
+                u["prot"] = set().union(*[prot.get(notas[k]["id"], set()) for k in u["notas"]])
+            juntas = [unidas[0]]
+            for u in unidas[1:]:
+                for j in juntas:
+                    if u["clave"][0] == j["clave"][0] and u["prot"] & j["prot"]:
+                        j["notas"] += u["notas"]
+                        j["prot"] |= u["prot"]
+                        break
+                else:
+                    juntas.append(u)
+            unidas = juntas
         if len(unidas) == 1:
             nuevos.append(g)
             continue
