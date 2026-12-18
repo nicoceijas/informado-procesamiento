@@ -55,22 +55,42 @@ def main():
     ap.add_argument("--rehacer-min-notas", type=int, default=0,
                     help="propuesta: un título se rehace solo si la historia sumó al menos N notas desde que se "
                          "tituló (0 = con cualquier cambio de notas, como hoy)")
-    ap.add_argument("--rehacer-regla", default="notas", choices=["notas", "representativa", "proporcion"],
+    ap.add_argument("--rehacer-regla", default="notas", choices=["notas", "representativa", "proporcion", "hecho"],
                     help="14/12: notas = con N notas nuevas (--rehacer-min-notas); representativa = cuando cambia la "
                          "nota que el agrupador elige como «lo que cuenta ahora» en el tema principal; proporcion = "
-                         "cuando las notas nuevas son al menos --rehacer-proporcion de las que tenía")
+                         "cuando las notas nuevas son al menos --rehacer-proporcion de las que tenía; hecho (17/12) = "
+                         "la regla de producción (titulador/novedad.py), con la hora simulada")
     ap.add_argument("--rehacer-proporcion", type=float, default=0.3)
     ap.add_argument("--editor-cada", type=int, default=0,
                     help="14/12: el editor corre solo en las vueltas múltiplo de N minutos, y solo sobre las notas de "
                          "las historias visibles de la vuelta anterior (0 = en todas las vueltas, sin restringir)")
+    ap.add_argument("--franjas", help="17/12: JSON {\"habil\": [[\"HH:MM\", minutos], ...], \"finde\": [...]}: "
+                                      "minutos entre vueltas según la hora; reemplaza a --cada")
+    ap.add_argument("--contar-desde", help="17/12: las vueltas anteriores calientan la memoria y no cuentan en el día")
     ap.add_argument("--salida")
     ap.add_argument("--volcar", help="15/12: JSONL.gz con las notas de cada historia visible en cada vuelta, para "
                                      "reproducir reglas de títulos sin volver a correr el agrupador")
     a = ap.parse_args()
+    franjas = json.loads(a.franjas) if a.franjas else None
+
+    def siguiente(t):
+        """La próxima vuelta: según la franja de la hora t; nunca saltea el comienzo de otra franja."""
+        if not franjas:
+            return t + timedelta(minutes=a.cada)
+        tabla = sorted(franjas["finde" if t.weekday() >= 5 and "finde" in franjas else "habil"])
+        cortes = [t.replace(hour=int(h[:2]), minute=int(h[3:]), second=0, microsecond=0) for h, _ in tabla]
+        actual = [m for c, (_, m) in zip(cortes, tabla) if c <= t]
+        minutos = actual[-1] if actual else tabla[-1][1]          # antes del primer corte sigue la última franja
+        prox = [c for c in cortes + [cortes[0] + timedelta(days=1)] if c > t]
+        return min(t + timedelta(minutes=minutos), min(prox))
     volcado = gzip.open(a.volcar, "wt", encoding="utf-8") if a.volcar else None
 
     sys.path.insert(0, str(Path(a.titulador).resolve()))
     from titulador.produccion import planear, huella, visibles
+    try:
+        from titulador.produccion import foto
+    except ImportError:
+        foto = None
     sys.path.insert(0, str(Path(a.raiz).resolve()))
     from agrupador.continuidad import ids_de
 
@@ -131,7 +151,8 @@ def main():
         vis = visibles(actual)
         notas_de = {x["id"]: [n["id"] for n in x["notas"]] for x in actual["temas"]}
         visibles_ids = {i for h in actual["historias"] if h["id"] in vis for tid in h["temas"] for i in notas_de.get(tid, [])}
-        vigentes, pendientes, historias = planear(actual, {"titulos": titulos})
+        vigentes, pendientes, historias = (planear(actual, {"titulos": titulos}, ahora=t) if a.rehacer_regla == "hecho"
+                                           else planear(actual, {"titulos": titulos}))
         if volcado:
             for orden, hid in enumerate(vis):
                 volcado.write(json.dumps({"ahora": ahora, "orden": orden, "historia": hid,
@@ -155,6 +176,9 @@ def main():
         for hid in pendientes:
             vigentes[hid] = {"titulo": "x", "huella": huella(historias[hid]), "n_notas": historias[hid]["n_notas"],
                              "rep": rep.get(hid)}
+            if a.rehacer_regla == "hecho":
+                vigentes[hid].update(foto=foto(historias[hid]), foto_ids=[n["id"] for n in historias[hid]["notas"]],
+                                     generado=t.isoformat())
         titulos = vigentes
         m = re.search(r"(\d+) preguntas, (\d+) nuevas", editor_linea)
         mp = re.search(r"(\d+) pedidos", editor_linea)
@@ -173,27 +197,36 @@ def main():
         editor_linea = ""
         vueltas.append(v)
         print(json.dumps(v, ensure_ascii=False), file=sys.stderr, flush=True)
-        t += timedelta(minutes=a.cada)
+        t = siguiente(t)
 
     # La primera vuelta titula (y pregunta) todo desde cero: no cuenta para el gasto del día.
-    resto = vueltas[1:]
+    # Con --contar-desde, tampoco cuentan las vueltas de calentamiento (17/12).
+    if a.contar_desde:
+        corte = datetime.fromisoformat(a.contar_desde)
+        calentamiento = [v for v in vueltas if datetime.fromisoformat(v["ahora"]) < corte]
+        vueltas = [v for v in vueltas if datetime.fromisoformat(v["ahora"]) >= corte]
+        resto = vueltas
+    else:
+        calentamiento = []
+        resto = vueltas[1:]
     prom = lambda k: round(sum(v[k] for v in vueltas) / len(vueltas), 1)
     resumen = {
         "desde": a.desde, "hasta": a.hasta, "vueltas": len(vueltas), "cada_minutos": a.cada,
+        "franjas": franjas, "contar_desde": a.contar_desde, "vueltas_calentamiento": len(calentamiento),
         "params_extra": json.loads(os.environ.get("PARAMS_EXTRA") or "{}"), "tope_hoy": a.tope_hoy,
         "rehacer_min_notas": a.rehacer_min_notas, "rehacer_regla": a.rehacer_regla,
         "rehacer_proporcion": a.rehacer_proporcion, "editor_cada": a.editor_cada,
         "temas_prom": prom("temas"), "historias_prom": prom("historias"),
         "hoy_temas_prom": prom("hoy_temas"), "hoy_historias_prom": prom("hoy_historias"),
         "visibles_prom": prom("visibles"),
-        "titulos_primera_vuelta": vueltas[0]["titulos_nuevos"],
+        "titulos_primera_vuelta": (calentamiento or vueltas)[0]["titulos_nuevos"],
         "titulos_dia": sum(v["titulos_nuevos"] for v in resto),
     }
     if any(v["editor_pedidos"] is not None for v in vueltas):
         resumen["editor_pedidos_dia"] = sum(v["editor_pedidos"] or 0 for v in resto)
         resumen["editor_pedidos_max_vuelta"] = max(v["editor_pedidos"] or 0 for v in resto)
     if any(v["editor_nuevas"] is not None for v in vueltas):
-        resumen["editor_primera_vuelta"] = vueltas[0]["editor_nuevas"]
+        resumen["editor_primera_vuelta"] = (calentamiento or vueltas)[0]["editor_nuevas"]
         resumen["editor_nuevas_dia"] = sum(v["editor_nuevas"] or 0 for v in resto)
         resumen["editor_vueltas"] = sum(v["editor_nuevas"] is not None for v in vueltas)
         resumen["editor_nuevas_max_vuelta"] = max(v["editor_nuevas"] or 0 for v in resto)

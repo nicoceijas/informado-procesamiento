@@ -3,6 +3,7 @@ name: Control general de temas
 # 14/12 (iteraciones 14 y 15): repite un día de producción con las notas congeladas y mide cuánto produce
 # el agrupador (temas, Hoy, historias visibles), cuántos títulos pediría el titulador y cuántas preguntas
 # y pedidos haría el editor. No llama a ningún modelo. Cada variante corre en su propia máquina.
+# 17/12: cada variante puede llevar su desde/hasta, franjas horarias y contar_desde (calentamiento).
 
 on:
   push:
@@ -73,7 +74,8 @@ jobs:
                      EDITOR_CACHE=os.path.abspath("evaluacion/temas/resultados/editor_cache.json"))
           env.update({x: (os.path.abspath(y) if x == "FICHAS" else y) for x, y in v.get("env", {}).items()})  # 16/12
           args = [sys.executable, "evaluacion/temas/control_general.py", "--config", os.path.abspath("informado/config"),
-                  "--titulador", os.path.abspath("titulos"), "--desde", c["desde"], "--hasta", c["hasta"],
+                  "--titulador", os.path.abspath("titulos"), "--desde", v.get("desde", c["desde"]),
+                  "--hasta", v.get("hasta", c["hasta"]),
                   "--raiz", "proc-main" if v["codigo"] == "main" else ".",
                   "--cada", str(v.get("cada", 30)), "--tope-hoy", str(v.get("tope_hoy", 0)),
                   "--rehacer-min-notas", str(v.get("rehacer_min_notas", 0)),
@@ -81,6 +83,10 @@ jobs:
                   "--rehacer-proporcion", str(v.get("rehacer_proporcion", 0.3)),
                   "--editor-cada", str(v.get("editor_cada", 0)), "--salida", f"/tmp/variante.json"]
           os.makedirs("/tmp/salida", exist_ok=True)
+          if v.get("franjas"):          # 17/12: vueltas según la hora del día
+              args += ["--franjas", json.dumps(v["franjas"])]
+          if v.get("contar_desde"):
+              args += ["--contar-desde", v["contar_desde"]]
           if v.get("volcar"):
               args += ["--volcar", f"/tmp/salida/volcado_{k}.jsonl.gz"]
           r = subprocess.run(args, env=env, capture_output=True, text=True)

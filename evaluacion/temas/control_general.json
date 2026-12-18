@@ -3,27 +3,159 @@
  "hasta": "2026-12-12T00:00:00-03:00",
  "variantes": [
   {
-   "nombre": "21b (final), vueltas cada 30 min, juez sobre lo visible en cada vuelta, 12 de Hoy (16/12) · bis",
-   "codigo": "rama",
-   "cada": 30,
+   "nombre": "Franjas (17/12) · jueves 11/12 · main 24a, memoria vacía con 6 h de calentamiento",
+   "codigo": "main",
+   "desde": "2026-12-10T18:00:00-03:00",
+   "contar_desde": "2026-12-11T00:00:00-03:00",
+   "hasta": "2026-12-11T23:59:00-03:00",
    "params": {
-    "editor": 1,
-    "editor_min": 0.15,
-    "editor_vecinos": 3,
-    "editor_version": "v4",
-    "editor_lote": 10,
-    "editor_formato": "corto",
-    "fichas_partidos": 1,
-    "editor_notas": 1,
-    "editor_vecinos_nota": 2,
-    "editor_fuera": 1,
-    "editor_exclusivos": 1,
-    "editor_exclusivos_texto": 0.1
+    "editor": 1
    },
    "tope_hoy": 12,
-   "editor_cada": 30,
+   "editor_cada": 1,
+   "rehacer_regla": "hecho",
    "env": {
-    "FICHAS": "evaluacion/temas/resultados/fichas.json"
+    "FICHAS": "evaluacion/temas/resultados/fichas.json",
+    "EDITOR_CACHE": "/tmp/sin_memoria.json"
+   },
+   "franjas": {
+    "habil": [
+     [
+      "00:45",
+      120
+     ],
+     [
+      "06:00",
+      30
+     ],
+     [
+      "09:00",
+      20
+     ],
+     [
+      "20:00",
+      30
+     ]
+    ],
+    "finde": [
+     [
+      "00:45",
+      120
+     ],
+     [
+      "06:00",
+      30
+     ],
+     [
+      "20:00",
+      30
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "Cada 2 h (como hoy) · jueves 11/12 · main 24a, memoria vacía con 6 h de calentamiento",
+   "codigo": "main",
+   "desde": "2026-12-10T18:00:00-03:00",
+   "contar_desde": "2026-12-11T00:00:00-03:00",
+   "hasta": "2026-12-11T23:59:00-03:00",
+   "params": {
+    "editor": 1
+   },
+   "tope_hoy": 12,
+   "editor_cada": 1,
+   "rehacer_regla": "hecho",
+   "env": {
+    "FICHAS": "evaluacion/temas/resultados/fichas.json",
+    "EDITOR_CACHE": "/tmp/sin_memoria.json"
+   },
+   "cada": 120
+  },
+  {
+   "nombre": "Cada 30 min · jueves 11/12 · main 24a, memoria vacía con 6 h de calentamiento",
+   "codigo": "main",
+   "desde": "2026-12-10T18:00:00-03:00",
+   "contar_desde": "2026-12-11T00:00:00-03:00",
+   "hasta": "2026-12-11T23:59:00-03:00",
+   "params": {
+    "editor": 1
+   },
+   "tope_hoy": 12,
+   "editor_cada": 1,
+   "rehacer_regla": "hecho",
+   "env": {
+    "FICHAS": "evaluacion/temas/resultados/fichas.json",
+    "EDITOR_CACHE": "/tmp/sin_memoria.json"
+   },
+   "cada": 30
+  },
+  {
+   "nombre": "Cada 20 min · jueves 11/12 · main 24a, memoria vacía con 6 h de calentamiento",
+   "codigo": "main",
+   "desde": "2026-12-10T18:00:00-03:00",
+   "contar_desde": "2026-12-11T00:00:00-03:00",
+   "hasta": "2026-12-11T23:59:00-03:00",
+   "params": {
+    "editor": 1
+   },
+   "tope_hoy": 12,
+   "editor_cada": 1,
+   "rehacer_regla": "hecho",
+   "env": {
+    "FICHAS": "evaluacion/temas/resultados/fichas.json",
+    "EDITOR_CACHE": "/tmp/sin_memoria.json"
+   },
+   "cada": 20
+  },
+  {
+   "nombre": "Franjas (17/12) · sábado 6/12 · main 24a, memoria vacía con 6 h de calentamiento",
+   "codigo": "main",
+   "desde": "2026-12-05T18:00:00-03:00",
+   "contar_desde": "2026-12-06T00:00:00-03:00",
+   "hasta": "2026-12-06T23:59:00-03:00",
+   "params": {
+    "editor": 1
+   },
+   "tope_hoy": 12,
+   "editor_cada": 1,
+   "rehacer_regla": "hecho",
+   "env": {
+    "FICHAS": "evaluacion/temas/resultados/fichas.json",
+    "EDITOR_CACHE": "/tmp/sin_memoria.json"
+   },
+   "franjas": {
+    "habil": [
+     [
+      "00:45",
+      120
+     ],
+     [
+      "06:00",
+      30
+     ],
+     [
+      "09:00",
+      20
+     ],
+     [
+      "20:00",
+      30
+     ]
+    ],
+    "finde": [
+     [
+      "00:45",
+      120
+     ],
+     [
+      "06:00",
+      30
+     ],
+     [
+      "20:00",
+      30
+     ]
+    ]
    }
   }
  ]
