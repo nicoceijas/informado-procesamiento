@@ -321,3 +321,43 @@ Desde el 16/12 Informado está en pausa (pedido de Nico) y el titulador de produ
 
 - **24a cumple los cuatro objetivos.** 685 respuestas en 61 pedidos, sin errores. Qwen usa unos 140 tokens por decisión sin razonamiento (`reasoning_effort: none`), así que el cupo gratis de Groq (100 pedidos y 200.000 tokens por día) da para unas 1.400 decisiones diarias; lo que sobra va a Cloudflare.
 - **A producción:** `informado-procesamiento` #5.
+
+## Décima serie: pruebas del núcleo (18/12)
+
+Informado en pausa desde las 11:06 del 18/12 (pedido de Nico, `informado` #67). Rama `pruebas-nucleo` de `informado-procesamiento` (main + estas pruebas). Nada de esto está en `main`.
+
+**Casos nuevos:** 11 casos armados con los reportes de Nico del 18/12 (`informado` #34 a #66), con id `r18-…`, a las 8:30 del 18/12. Dos son de historias (`"nivel": "historia"`): miden la unión de temas que muestra la app. Las notas del 12 al 18/12 se congelaron en `notas/` (lo ya congelado no cambió). CGT y ATE quedó afuera hasta que Nico defina el criterio.
+
+### Prueba 1: memoria del juez por notas (`EDITOR_REUSO`)
+
+La clave de cada pregunta sale de los títulos que ve el juez, y entre ellos están los más nuevos del grupo: cada nota nueva cambia la clave. Con `EDITOR_REUSO=θ`, una respuesta guardada sirve para dos grupos que se parecen a los de esa respuesta en al menos θ (Jaccard por ids de notas).
+
+Control general, jueves 11/12, vueltas por franja, memoria vacía con 6 h de calentamiento (solo cuenta, no pregunta):
+
+| Variante | Preguntas nuevas por día | Pedidos por día | Máximo por vuelta |
+|---|---|---|---|
+| Como hoy | 3.885 | 305 | 9 |
+| θ 0,7 | 2.527 | 243 | 8 |
+| θ 0,5 | 1.663 | 195 | 5 |
+
+Los 39 casos no cambian (98,5 %), pero eso solo prueba que el código no rompe nada: las respuestas viejas no tienen ids. Falta saber si la respuesta reusada es tan buena como una nueva. Sigue por encima de los 100 pedidos por día de Groq.
+
+### Prueba 3: el significado como filtro (`cohesion_significado`, `historias_significado`)
+
+Una nota que no se parece en significado al resto de su grupo queda sola (después del juez), y dos temas se unen en una historia solo si además se parecen en significado. No une nada (la iteración 10 mostró que el significado une por tema general).
+
+Experimento con los 50 casos (39 + 11), juez Qwen en Groq:
+
+| Variante | Notas bien (50) | Partidos | 39 casos bien | 11 casos del 18/12 bien |
+|---|---|---|---|---|
+| 24a (main) | 87,0 % | 2 | 39 | 0 |
+| MiniLM, cohesión 0,35, historias 0,6 | 87,5 % | 2 | 39 | 1 |
+| MiniLM, 0,45 y 0,7 | 88,6 % | 2 | 39 | 1 |
+| MiniLM, 0,55 y 0,8 | 90,5 % | 1 | 39 | 2 |
+| mpnet, 0,45 y 0,7 | 90,8 % | 0 | 39 | 1 |
+| **mpnet, 0,55 y 0,8** | **91,6 %** | **0** | **39** | **3** |
+
+- **Ojo con la medición:** Groq llegó a sus 100 pedidos del día (producción los había usado a la mañana) y las cuatro primeras variantes no recibieron respuestas para las preguntas nuevas del 18/12. Las dos de mpnet sí. Se repitió 24a en la sesión con todas las respuestas ya guardadas: **0 de 11**. El juez, tal como está, no arregla ninguno de los casos reportados.
+- **Lo que arregla el filtro (mpnet 0,55):** Doral sin Ponzio, el Trofeo de Campeones sin Colapinto ni el árbitro de Titanes, Zelenski sin Francia ni Irán.
+- **Lo que no:** los «muertos» siguen juntos (el significado también los ve parecidos), la IA conserva 4 notas ajenas, Tevez 2, la inflación mayorista conserva a Lula. Francia queda sin tema: sus 2 notas salen del grupo y no se vuelven a juntar entre sí.
+- **Historias:** el filtro no frena PASO con Súper RIGI: para el significado, dos leyes votadas en el Congreso se parecen mucho.
