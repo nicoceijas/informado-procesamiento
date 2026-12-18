@@ -85,7 +85,8 @@ PARAMS = {
     "partir_seccion": 0,           # un grupo con notas de secciones que no se mezclan se parte en uno por sección
     "partir_pais": 0,              # un grupo con notas de hechos en países distintos (según la ficha) se parte
     "pais_protagonistas": 0,       # con partir_pais: no separar dos países si comparten un protagonista
-    "historias_freno": 0,          # dos temas de secciones que no se mezclan o de países distintos no se unen en historia
+    "historias_freno": 0,
+    "historias_juez": 0,           # prueba 2 del 18/12: el juez decide qué temas se unen en historias          # dos temas de secciones que no se mezclan o de países distintos no se unen en historia
     "editor": 1,                   # 1 = el modelo decide los casos dudosos (agrupador/editor.py)
     "editor_min": 0.15,            # similitud mínima entre centros para preguntar si dos grupos se unen
     "editor_vecinos": 3,           # cuántos grupos parecidos se consultan por grupo
@@ -1340,6 +1341,9 @@ def main(ahora=None):
         _VECTORES_NOMBRES = vec_n.transform([texto_nombres(n) or "x" for n in semana]).tocsr()
     global _SIGNIFICADO
     _SIGNIFICADO = None
+    if PARAMS.get("historias_juez"):
+        from agrupador import historias as _hj
+        _hj.JUEZ = {"solo": _solo_ids(), "lote": int(PARAMS.get("editor_lote", 20))}
     if PARAMS.get("historias_freno"):
         from agrupador import historias as _hf
         _hf.FRENO = {"paises": fichas_pais(), "compatibles": secciones_compatibles}

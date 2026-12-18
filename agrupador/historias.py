@@ -52,6 +52,48 @@ SIGNIFICADO = None
 # hechos pasan en países distintos según la mayoría de sus fichas, no se unen en una historia.
 FRENO = None
 
+# Prueba 2 del 18/12: el juez de historias. Con JUEZ (lo pone agrupar.py: {"solo": ids o None}), los pares
+# de temas que las palabras unirían se le preguntan al juez, en un solo lote; si dice que no, no se unen.
+# Si no contesta (sin cupo o fuera de lo que se pregunta), vale la regla de palabras, como antes.
+JUEZ = None
+
+
+def _notas_juez(tema):
+    from datetime import datetime as _dt
+    out = []
+    for n in tema["notas"]:
+        try:
+            t = _dt.fromisoformat(n["fecha"]).timestamp()
+        except Exception:
+            t = 0
+        out.append({"id": n["id"], "titulo": n["titulo"], "bajada": n.get("bajada") or "", "_t": t})
+    return out
+
+
+def _decidir_pares(temas, pares):
+    """{(i, j): True/False/None} del juez para los pares de temas."""
+    from agrupador import editor
+    solo = JUEZ.get("solo")
+    preguntar = []
+    for i, j in pares:
+        if solo is not None and not any(n["id"] in solo for n in temas[i]["notas"] + temas[j]["notas"]):
+            continue
+        preguntar.append((i, j))
+    if not preguntar:
+        return {}
+    lote = []
+    for i, j in preguntar:
+        a, b = _notas_juez(temas[i]), _notas_juez(temas[j])
+        # El grupo se describe por su titular (el de la nota que eligió el agrupador) y lo más nuevo.
+        ca = [n for n in a if n["titulo"] == temas[i].get("titulo")][:1]
+        cb = [n for n in b if n["titulo"] == temas[j].get("titulo")][:1]
+        lote.append((a, b, ca, cb))
+    respuestas = editor.decidir_lote_corto(lote, int(JUEZ.get("lote", 20)))
+    editor.guardar_cache()
+    print(f"editor: historias, {len(preguntar)} pares, {editor.nuevas} nuevas en total, {sum(r is False for r in respuestas)} no, "
+          f"{sum(r is None for r in respuestas)} sin respuesta", file=__import__("sys").stderr)
+    return dict(zip(preguntar, respuestas))
+
 
 def _pais_mayoria(tema):
     paises = [FRENO["paises"].get(n["id"]) for n in tema["notas"]]
@@ -255,6 +297,7 @@ def unir_temas(temas, analizador, params=PARAMS_HISTORIAS, equipos=None):
     padre = list(range(len(temas)))
     minimo = float(params.get("significado_min") or 0)
     centros = [_centro_significado(t) for t in temas] if minimo and SIGNIFICADO else None
+    candidatos = []
 
     def raiz(i):
         while padre[i] != i:
@@ -270,6 +313,14 @@ def unir_temas(temas, analizador, params=PARAMS_HISTORIAS, equipos=None):
                     continue
                 if FRENO and _frenar(temas[i], temas[j]):
                     continue
+                if JUEZ is not None:
+                    candidatos.append((i, j))
+                    continue
+                padre[raiz(i)] = raiz(j)
+    if JUEZ is not None and candidatos:
+        decision = _decidir_pares(temas, candidatos)
+        for i, j in candidatos:
+            if decision.get((i, j)) is not False:
                 padre[raiz(i)] = raiz(j)
     # Mismo partido (propuesta M): temas de fútbol que comparten un día y nombran a los mismos dos equipos.
     secs = params.get("union_partido", [])

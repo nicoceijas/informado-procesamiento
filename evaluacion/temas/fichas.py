@@ -112,6 +112,7 @@ def main():
     lote = int(os.environ.get("FICHAS_LOTE", "20"))
     faltan = [i for i in ids if i in notas and i not in fichas]
     inicio = uso["neuronas"]
+    fallas = 0
     print(f"fichas: {len(faltan)} por pedir, {len(fichas)} ya guardadas", file=sys.stderr)
     for a in range(0, len(faltan), lote):
         if uso["neuronas"] - inicio >= tope:
@@ -121,9 +122,13 @@ def main():
         texto = "\n".join(linea_nota(k + 1, notas[i]) for k, i in enumerate(grupo))
         r = pedir(texto, len(grupo), uso)
         if r is None:
-            if uso["pedidos"] == 0:
+            fallas += 1
+            if uso["pedidos"] == 0 or fallas >= 3:
+                print("fichas: tres lotes seguidos sin respuesta (¿se agotó el cupo de Cloudflare?): se corta",
+                      file=sys.stderr)
                 break
             continue
+        fallas = 0
         leidas = leer(r, len(grupo))
         for k, i in enumerate(grupo):
             if k + 1 in leidas:

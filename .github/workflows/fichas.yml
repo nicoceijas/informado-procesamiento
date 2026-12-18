@@ -23,7 +23,7 @@ concurrency:
 jobs:
   fichas:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,7 +33,7 @@ jobs:
         env:
           CF_CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_CLAVE: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          FICHAS_TOPE_NEURONAS: ${{ github.event.inputs.tope || '2000' }}
+          FICHAS_TOPE_NEURONAS: ${{ github.event.inputs.tope || '100000' }}
         run: python evaluacion/temas/fichas.py evaluacion/temas/fichas_ids.json evaluacion/temas/notas evaluacion/temas/resultados/fichas.json
       - name: Guardar en la rama
         if: always()

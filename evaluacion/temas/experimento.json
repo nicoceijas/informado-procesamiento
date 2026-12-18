@@ -1,7 +1,34 @@
 {
  "variantes": [
   {
-   "nombre": "P4-5 · freno corregido (fútbol aparte, país sin protagonistas) + historias con freno + significado (mpnet 0,55 y 0,8)",
+   "nombre": "P2-1 · 24a + juez de historias",
+   "params": {
+    "editor": 1,
+    "editor_min": 0.15,
+    "editor_vecinos": 3,
+    "editor_version": "v4",
+    "editor_lote": 20,
+    "editor_formato": "corto",
+    "fichas_partidos": 1,
+    "editor_notas": 1,
+    "editor_vecinos_nota": 2,
+    "editor_fuera": 1,
+    "editor_exclusivos": 1,
+    "editor_exclusivos_texto": 0.1,
+    "historias_juez": 1
+   },
+   "env": {
+    "EDITOR_PROVEEDOR": "groq",
+    "GROQ_MODELO": "qwen/qwen3.8-27b",
+    "EDITOR_TOPE_PEDIDOS": "68",
+    "EDITOR_PAUSA": "8",
+    "EDITOR_SIN_RESPALDO": "1",
+    "FICHAS": "evaluacion/temas/resultados/fichas.json",
+    "SIGNIFICADO_CACHE": ".cache_significado"
+   }
+  },
+  {
+   "nombre": "P2-2 · propuesta completa: freno + significado + juez de historias",
    "params": {
     "editor": 1,
     "editor_min": 0.15,
@@ -20,7 +47,8 @@
     "historias_freno": 1,
     "modelo_significado": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
     "cohesion_significado": 0.55,
-    "historias_significado": 0.8
+    "historias_significado": 0.8,
+    "historias_juez": 1
    },
    "env": {
     "EDITOR_PROVEEDOR": "groq",
