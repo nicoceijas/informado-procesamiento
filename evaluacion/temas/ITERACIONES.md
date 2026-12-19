@@ -398,3 +398,31 @@ Los pares de temas que las palabras unirían en una historia se le preguntan al 
 - **Siguen mal:** Francia (queda sin tema), mortalidad en la Argentina (notas de «otros»: revisar el caso), Tevez (1 ajena), la IA (3 ajenas) e inflación mayorista (Lula).
 - **Groq se agotó de nuevo** en la segunda variante: 5 pares de historias de tres horas de los casos viejos quedaron sin respuesta y usaron la regla de palabras. Las horas del 18/12 tuvieron todas sus respuestas, y los casos viejos se miden por tema, así que no cambia la tabla.
 - **Fichas de la semana:** la corrida sin tope se cortó en el primer pedido porque Cloudflare ya había usado sus 10.000 neuronas del día. Quedan 6.614 por pedir.
+
+## Undécima serie: 19/12
+
+### Volver a juntar las notas sacadas (`reagrupar_sacadas`) y juez para las dudosas (`cohesion_dudosa`)
+
+Experimento con los 50 casos, sobre la propuesta completa (freno + significado + juez de historias):
+
+| Variante | Notas bien (50) | Partidos | 39 de siempre | 11 del 18/12 |
+|---|---|---|---|---|
+| Propuesta completa (18/12) | 95,4 % | 0 | 39 | 6 |
+| **+ volver a juntar las sacadas (0,6)** | **95,9 %** | **0** | **39** | **7** |
+| + juez para las dudosas (0,55 a 0,70) | 95,1 % | 1 | 37 | 8 |
+
+- **Volver a juntar arregla Francia** y no rompe nada. Se midió con todas las respuestas del juez.
+- **El juez para las dudosas saca demasiado:** 43 de 81 notas dudosas en una hora. Arregla a Tevez, pero rompe la AUH (partida) y la huelga del ICE (sin tema). Además, Groq cortó 7 pedidos en horas de los casos viejos, así que la medición quedó incompleta. Descartado por ahora.
+- **Siguen mal:** la IA (3 ajenas), la inflación mayorista (Lula), Tevez (1 ajena) y mortalidad (notas de «otros»: revisar el caso).
+
+### ¿La respuesta reusada vale lo mismo que una nueva? (`EDITOR_REUSO`)
+
+Sin gastar cupo. Primero se anotaron los ids de notas en las 755 respuestas guardadas de los 50 casos. Después, para cada pregunta que ya tenía respuesta, se buscó la mejor respuesta de otra pregunta parecida por notas:
+
+| Notas en común (mínimo de los dos grupos) | Preguntas que se podrían reusar | Coincide con la respuesta real |
+|---|---|---|
+| 50 % | 294 | 87,4 % |
+| 70 % | 196 | 88,3 % |
+| 90 % | 56 | 89,3 % |
+
+Y forzando el reuso en lugar de la respuesta real (`EDITOR_REUSO_FORZAR`), los casos casi no cambian: **87,5 % con 50 % y con 70 % de notas en común, frente a 87,8 % sin reusar**, con los mismos casos bien. La memoria por notas es segura: baja los pedidos al juez de 305 a 195 por día, sin empeorar los casos.

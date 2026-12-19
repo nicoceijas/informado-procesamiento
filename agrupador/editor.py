@@ -470,6 +470,41 @@ def _anotar_ids(cache, clave, ia, ib):
             _indice.setdefault(i, set()).add(clave)
 
 
+
+def _medir_reuso(cache, claves, ids):
+    """19/12, prueba de la memoria reusada (solo para medir, no cambia respuestas).
+    EDITOR_ANOTAR_IDS=1: anota los ids de notas en las respuestas guardadas que no los tienen.
+    EDITOR_REUSO_MEDIR=ruta: para cada pregunta que ya tiene respuesta, busca la mejor respuesta guardada de
+    OTRA pregunta parecida por notas y anota en la ruta (una línea JSON) los dos parecidos y si coinciden."""
+    global _indice
+    ruta = os.environ.get("EDITOR_REUSO_MEDIR")
+    for c, (ia, ib) in zip(claves, ids):
+        v = cache.get(c)
+        if not isinstance(v, dict) or v.get("mismo_asunto") is None or v.get("contada"):
+            continue
+        if os.environ.get("EDITOR_ANOTAR_IDS") and not v.get("ia"):
+            v["ia"], v["ib"] = ia, ib
+            _indice = None
+        if ruta:
+            if _indice is None:
+                _buscar_reuso(cache, [], [], 2)   # arma el índice
+            mejor = None
+            for k in set().union(*[_indice.get(i, set()) for i in ia]) if ia else set():
+                if k == c:
+                    continue
+                w = cache.get(k) or {}
+                if w.get("mismo_asunto") is None or not w.get("ia"):
+                    continue
+                for x, y in ((w["ia"], w["ib"]), (w["ib"], w["ia"])):
+                    ja, jb = _jac(ia, x), _jac(ib, y)
+                    if mejor is None or min(ja, jb) > mejor[0]:
+                        mejor = (min(ja, jb), w["mismo_asunto"])
+            if mejor and mejor[0] > 0:
+                with open(ruta, "a", encoding="utf-8") as f:
+                    f.write(json.dumps({"jac": round(mejor[0], 3), "igual": mejor[1] == v["mismo_asunto"],
+                                        "nueva": v["mismo_asunto"]}) + "\n")
+
+
 def decidir_lote_corto(pares, tamano=10):
     """Como decidir_lote, con el pedido corto y una letra por par."""
     import re, time
@@ -480,6 +515,22 @@ def decidir_lote_corto(pares, tamano=10):
     claves = ["corto:" + _clave_lote(a, b) for a, b in textos]
     umbral = float(os.environ.get("EDITOR_REUSO", "0") or 0)
     ids = [(_ids(a), _ids(b)) for a, b, _, _ in pares] if umbral else None
+    if os.environ.get("EDITOR_ANOTAR_IDS") or os.environ.get("EDITOR_REUSO_MEDIR"):
+        _medir_reuso(cache, claves, [(_ids(a), _ids(b)) for a, b, _, _ in pares])
+    if umbral and os.environ.get("EDITOR_REUSO_FORZAR"):
+        # 19/12, solo para medir: usa la respuesta de OTRA pregunta parecida aunque esta ya tenga la suya,
+        # para ver qué pasaría en los casos si el juez no la hubiera contestado.
+        forzadas = {}
+        for k, c in enumerate(claves):
+            v = cache.get(c)
+            if isinstance(v, dict) and v.get("ia"):
+                guardada = cache.pop(c)
+                previa = _buscar_reuso(cache, ids[k][0], ids[k][1], umbral)
+                cache[c] = guardada
+                if previa and previa != c:
+                    forzadas[c] = cache[previa]["mismo_asunto"]
+        reusadas += len(forzadas)
+        return [forzadas.get(c, (cache.get(c) or {}).get("mismo_asunto")) for c in claves]
     faltan = []
     for k, c in enumerate(claves):
         preguntas += 1
