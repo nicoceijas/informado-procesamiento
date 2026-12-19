@@ -80,6 +80,8 @@ PARAMS = {
     # Prueba 3 del 18/12 (núcleo): el significado como filtro, no para unir. Apagado por defecto.
     "cohesion_significado": 0.0,   # una nota cuyo parecido de significado con el resto de su grupo es menor, sale
     "cohesion_min_notas": 2,       # grupos de al menos estas notas se revisan (en uno de 2, se separan las dos)
+    "reagrupar_sacadas": 0.0,      # 19/12: las sacadas de un mismo grupo que se parecen al menos esto se juntan
+    "cohesion_dudosa": 0.0,        # 19/12: entre «cohesion_significado» y esto, la nota es dudosa y decide el juez
     "historias_significado": 0.0,  # dos temas se unen en una historia solo si su significado se parece al menos esto
     # Prueba 4 del 18/12 (núcleo): la sección y la ficha del hecho como freno. Apagado por defecto.
     "partir_seccion": 0,           # un grupo con notas de secciones que no se mezclan se parte en uno por sección
@@ -434,6 +436,8 @@ def filtrar_por_significado(grupos):
     minimo = int(PARAMS.get("cohesion_min_notas", 2))
     E = _SIGNIFICADO
     nuevos, sacadas = [], 0
+    dudosa = float(PARAMS.get("cohesion_dudosa") or 0)
+    dudas, notas, solo = [], _NOTAS_SEMANA, (_solo_ids() if PARAMS.get("cohesion_dudosa") else None)
     for g in grupos:
         if len(g) < minimo:
             nuevos.append(g)
@@ -448,12 +452,54 @@ def filtrar_por_significado(grupos):
             # Si casi todas quedan afuera, el grupo no tiene centro claro: se conserva el núcleo más parecido.
             orden = np.argsort(-parecido, kind="stable")
             fuera = [g[k] for k in orden[2:] if parecido[k] < tau]
+        if dudosa > tau and len(g) > 2:
+            dudas += [(g, g[k]) for k in range(len(g)) if tau <= parecido[k] < dudosa and g[k] not in fuera
+                      and (solo is None or any(notas[i]["id"] in solo for i in g))]
         quedan = [i for i in g if i not in fuera]
         nuevos.append(quedan)
-        nuevos += [[i] for i in fuera]
+        nuevos += _reagrupar(fuera)
         sacadas += len(fuera)
+    if dudas:
+        # 19/12, paso 2: el juez decide solo las notas dudosas (nota contra el resto de su grupo).
+        from agrupador import editor
+        pares = [([notas[k]], [notas[i] for i in g if i != k], None, None) for g, k in dudas]
+        resp = editor.decidir_lote_corto(pares, int(PARAMS.get("editor_lote", 20)))
+        editor.guardar_cache()
+        no = {k for (g, k), r in zip(dudas, resp) if r is False}
+        print(f"editor: dudosas, {len(dudas)} notas, {len(no)} sacadas por el juez", file=sys.stderr)
+        if no:
+            nuevos2 = []
+            for q in nuevos:
+                sale = [i for i in q if i in no]
+                nuevos2.append([i for i in q if i not in no])
+                nuevos2 += _reagrupar(sale)
+            nuevos = nuevos2
+            sacadas += len(no)
     print(f"significado: {sacadas} notas sacadas de sus grupos (umbral {tau})", file=sys.stderr)
     return [g for g in nuevos if g]
+
+
+def _reagrupar(fuera):
+    """19/12: las notas que salen de un mismo grupo y se parecen entre sí («reagrupar_sacadas») forman su
+    propio grupo, en lugar de quedar sueltas (Francia salía del grupo de Zelenski y se perdía)."""
+    umbral = float(PARAMS.get("reagrupar_sacadas") or 0)
+    if not umbral or len(fuera) < 2:
+        return [[i] for i in fuera]
+    E = _SIGNIFICADO
+    padre = {i: i for i in fuera}
+
+    def raiz(i):
+        while padre[i] != i:
+            i = padre[i]
+        return i
+    for x, i in enumerate(fuera):
+        for j in fuera[x + 1:]:
+            if float(E[i] @ E[j]) >= umbral:
+                padre[raiz(i)] = raiz(j)
+    partes = {}
+    for i in fuera:
+        partes.setdefault(raiz(i), []).append(i)
+    return list(partes.values())
 
 
 def _solo_ids():
