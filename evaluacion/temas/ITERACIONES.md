@@ -426,3 +426,9 @@ Sin gastar cupo. Primero se anotaron los ids de notas en las 755 respuestas guar
 | 90 % | 56 | 89,3 % |
 
 Y forzando el reuso en lugar de la respuesta real (`EDITOR_REUSO_FORZAR`), los casos casi no cambian: **87,5 % con 50 % y con 70 % de notas en común, frente a 87,8 % sin reusar**, con los mismos casos bien. La memoria por notas es segura: baja los pedidos al juez de 305 a 195 por día, sin empeorar los casos.
+
+### La mejor variante con las fichas de la semana (20/12)
+
+Las fichas de la semana se completaron en siete corridas entre el 19/12 y el 20/12: 11.928 de 12.108 (faltan 180, casi todas de «otros»). El cupo de Cloudflare es una ventana de 24 horas, no un día fijo, según el informe «Uso de Workers AI».
+
+Repetida la mejor variante (propuesta completa + volver a juntar las sacadas) con esas fichas: **95,9 %, 0 partidos, 39 de 39, 7 de 11 y vigencia 100 %**, con todas las respuestas del juez (9 preguntas nuevas, 3 pedidos, sin errores). Es igual que con las fichas de los grupos de los casos. Las fichas de toda la semana sirven para medir un día entero y para prender Informado, no para los casos.
