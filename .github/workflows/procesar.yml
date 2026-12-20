@@ -73,6 +73,20 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      # 20/12 (núcleo, aprobado por Nico): el significado como filtro usa un modelo multilingüe (mpnet) que
+      # corre en esta máquina, sin cupo. El modelo y los vectores de cada nota se guardan entre vueltas.
+      - name: Modelo de significado
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install sentence-transformers
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .cache_significado
+            ~/.cache/huggingface
+          key: significado-${{ github.run_id }}
+          restore-keys: significado-
+
       # 18/12 (aprobado por Nico): con vueltas por franja horaria, cada vuelta mira las neuronas de Workers AI
       # de las últimas 24 horas. Primero los títulos; el respaldo del juez en Cloudflare, hasta 7.000; las
       # fichas, hasta 5.000 (agrupador/cupo.py). Para volver atrás: CUPO_JUEZ_HASTA y CUPO_FICHAS_HASTA en 10000.
@@ -141,6 +155,10 @@ jobs:
           EDITOR_SOLO_IDS: /tmp/estado/visibles.json
           EDITOR_TOPE_PEDIDOS: "15"   # 17/12: 15 lotes de 20 pares por vuelta; si responde Cloudflare, ~450 neuronas. Lo que no entra se pregunta en la vuelta siguiente
           FICHAS: /tmp/estado/fichas.json
+          # 20/12 (núcleo): una respuesta guardada del juez sirve para dos grupos que comparten al menos la mitad
+          # de sus notas (baja los pedidos de 305 a 195 por día sin cambiar los casos; ITERACIONES.md).
+          EDITOR_REUSO: "0.5"
+          SIGNIFICADO_CACHE: .cache_significado
           # 18/12: EDITOR_SIN_RESPALDO lo escribe el paso «Cupo de Workers AI» (1 = solo Groq).
         run: |
           # Qué lanzó la corrida (4/12): el aviso de Informado llega como workflow_dispatch; el respaldo, por horario.
