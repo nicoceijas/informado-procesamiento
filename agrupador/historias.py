@@ -43,6 +43,85 @@ PARAMS_HISTORIAS = {
 
 PARAMS_ROTULO = {"bono_propio": 1.5, "castigo_minuscula": 0.75}
 
+# Prueba 3 del 18/12: vectores de significado por id de nota (los pone agrupar.py). Con
+# PARAMS_HISTORIAS["significado_min"] > 0, dos temas se unen por palabras solo si además se parecen en
+# significado (el promedio de sus notas). Apagado por defecto.
+SIGNIFICADO = None
+
+# Prueba 4 del 18/12: con FRENO (lo pone agrupar.py), dos temas de secciones que no se mezclan, o cuyos
+# hechos pasan en países distintos según la mayoría de sus fichas, no se unen en una historia.
+FRENO = None
+
+# Prueba 2 del 18/12: el juez de historias. Con JUEZ (lo pone agrupar.py: {"solo": ids o None}), los pares
+# de temas que las palabras unirían se le preguntan al juez, en un solo lote; si dice que no, no se unen.
+# Si no contesta (sin cupo o fuera de lo que se pregunta), vale la regla de palabras, como antes.
+JUEZ = None
+
+
+def _notas_juez(tema):
+    from datetime import datetime as _dt
+    out = []
+    for n in tema["notas"]:
+        try:
+            t = _dt.fromisoformat(n["fecha"]).timestamp()
+        except Exception:
+            t = 0
+        out.append({"id": n["id"], "titulo": n["titulo"], "bajada": n.get("bajada") or "", "_t": t})
+    return out
+
+
+def _decidir_pares(temas, pares):
+    """{(i, j): True/False/None} del juez para los pares de temas."""
+    from agrupador import editor
+    solo = JUEZ.get("solo")
+    preguntar = []
+    for i, j in pares:
+        if solo is not None and not any(n["id"] in solo for n in temas[i]["notas"] + temas[j]["notas"]):
+            continue
+        preguntar.append((i, j))
+    if not preguntar:
+        return {}
+    lote = []
+    for i, j in preguntar:
+        a, b = _notas_juez(temas[i]), _notas_juez(temas[j])
+        # El grupo se describe por su titular (el de la nota que eligió el agrupador) y lo más nuevo.
+        ca = [n for n in a if n["titulo"] == temas[i].get("titulo")][:1]
+        cb = [n for n in b if n["titulo"] == temas[j].get("titulo")][:1]
+        lote.append((a, b, ca, cb))
+    respuestas = editor.decidir_lote_corto(lote, int(JUEZ.get("lote", 20)))
+    editor.guardar_cache()
+    print(f"editor: historias, {len(preguntar)} pares, {editor.nuevas} nuevas en total, {sum(r is False for r in respuestas)} no, "
+          f"{sum(r is None for r in respuestas)} sin respuesta", file=__import__("sys").stderr)
+    return dict(zip(preguntar, respuestas))
+
+
+def _pais_mayoria(tema):
+    paises = [FRENO["paises"].get(n["id"]) for n in tema["notas"]]
+    paises = [p for p in paises if p]
+    if not paises:
+        return None
+    p, c = Counter(paises).most_common(1)[0]
+    return p if c / len(paises) >= 0.5 else None
+
+
+def _frenar(a, b):
+    if not FRENO:
+        return False
+    if not FRENO["compatibles"](a.get("seccion"), b.get("seccion")):
+        return True
+    pa, pb = _pais_mayoria(a), _pais_mayoria(b)
+    return bool(pa and pb and pa != pb)
+
+
+def _centro_significado(tema):
+    if not SIGNIFICADO:
+        return None
+    v = [SIGNIFICADO[n["id"]] for n in tema["notas"] if n["id"] in SIGNIFICADO]
+    if not v:
+        return None
+    c = np.mean(v, axis=0)
+    return c / max(np.linalg.norm(c), 1e-9)
+
 # Palabras que no sirven para el rótulo (además de las palabras vacías).
 NO_ROTULO = {normalizar(w) for w in [
     "hoy", "vivo", "dijo", "tras", "como", "que", "cual", "quien", "sobre", "segun", "ahora", "nuevo", "nueva",
@@ -216,6 +295,9 @@ def unir_temas(temas, analizador, params=PARAMS_HISTORIAS, equipos=None):
     X = TfidfVectorizer(analyzer=analizador, sublinear_tf=True, max_df=0.2).fit_transform(docs)
     S = (X @ X.T).toarray()
     padre = list(range(len(temas)))
+    minimo = float(params.get("significado_min") or 0)
+    centros = [_centro_significado(t) for t in temas] if minimo and SIGNIFICADO else None
+    candidatos = []
 
     def raiz(i):
         while padre[i] != i:
@@ -227,6 +309,18 @@ def unir_temas(temas, analizador, params=PARAMS_HISTORIAS, equipos=None):
         for j in range(i + 1, len(temas)):
             if (temas[i]["seccion"] == temas[j]["seccion"] and temas[i]["seccion"] not in params["secciones_sin_union"]
                     and S[i, j] > params["umbral"]):
+                if centros and centros[i] is not None and centros[j] is not None and float(centros[i] @ centros[j]) < minimo:
+                    continue
+                if FRENO and _frenar(temas[i], temas[j]):
+                    continue
+                if JUEZ is not None:
+                    candidatos.append((i, j))
+                    continue
+                padre[raiz(i)] = raiz(j)
+    if JUEZ is not None and candidatos:
+        decision = _decidir_pares(temas, candidatos)
+        for i, j in candidatos:
+            if decision.get((i, j)) is not False:
                 padre[raiz(i)] = raiz(j)
     # Mismo partido (propuesta M): temas de fútbol que comparten un día y nombran a los mismos dos equipos.
     secs = params.get("union_partido", [])
