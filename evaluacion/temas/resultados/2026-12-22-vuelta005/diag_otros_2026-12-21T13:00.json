@@ -1,0 +1,194 @@
+{
+ "fin": "2026-12-21T15:47:07+00:00",
+ "temas": 271,
+ "perdidos": 77,
+ "achicados": 69,
+ "ej_perdidos": [
+  [
+   1,
+   7,
+   "La intimidad de la charla entre Messi y Tevez Antes de la despedida de"
+  ],
+  [
+   1,
+   6,
+   "Joaquín Sastre, mánager de Gimnasia (M): \"Módica está siendo buscado, "
+  ],
+  [
+   1,
+   6,
+   "Choque y saqueo en La Pampa: volcó un camión y los vecinos se llevaron"
+  ],
+  [
+   1,
+   6,
+   "Villa Urquiza: un conductor alcoholizado se quedó dormido y chocó cont"
+  ],
+  [
+   0,
+   6,
+   "Video: la mágica Gran Willy de Ugo Carabelli ante Darderi en su camino"
+  ],
+  [
+   1,
+   5,
+   "El tremendo nocaut de Andoni a Shelao en Párense de Manos IV"
+  ],
+  [
+   1,
+   5,
+   "Un fuerte terremoto sacudió el este de Turquía: dejó cinco heridos, da"
+  ],
+  [
+   1,
+   5,
+   "Conmoción en José C. Paz: un nene de 9 años murió electrocutado durant"
+  ],
+  [
+   1,
+   5,
+   "El ex campeón con River Plate que podría sumarse al cuerpo técnico de "
+  ],
+  [
+   0,
+   5,
+   "Fuga de Leonardo Bertulazzi: arrestaron a otra mujer por encubrimiento"
+  ],
+  [
+   0,
+   5,
+   "Manchester United, ante el fantasma del descenso: la pesadilla navideñ"
+  ],
+  [
+   0,
+   5,
+   "Por un problema de salud de uno de los jueces, postergan una semana el"
+  ],
+  [
+   0,
+   5,
+   "Juárez Celman: tres jóvenes murieron en un choque entre un auto y dos "
+  ],
+  [
+   1,
+   4,
+   "Jorge Sampaoli anunció que “iniciará acciones legales” contra L’equipe"
+  ],
+  [
+   1,
+   4,
+   "Serie A de Italia: Lautaro asistió para la goleada de Inter a Lecce"
+  ]
+ ],
+ "ej_achicados": [
+  [
+   3,
+   7,
+   "Cayó Gazzani, el jefe de Los Menores que manejaba la banda desde la cl"
+  ],
+  [
+   2,
+   6,
+   "La fuerte decisión que tomó Colón con el jugador que fue expulsado en "
+  ],
+  [
+   4,
+   7,
+   "Las claves para entender cómo se miden las variables económicas"
+  ],
+  [
+   3,
+   6,
+   "Impactante choque entre un colectivo y un camión en el barrio de Recol"
+  ],
+  [
+   3,
+   6,
+   "“Es nuestra policía sanitaria”: el Gobierno redefinió las funciones de"
+  ],
+  [
+   2,
+   5,
+   "Coto debió suspender sus ventas online tras detectar actividades sospe"
+  ],
+  [
+   5,
+   8,
+   "El Gobierno oficializó los asuetos de Navidad y Año Nuevo: quiénes ten"
+  ],
+  [
+   2,
+   4,
+   "River desató una fiesta en Córdoba antes de la final con Belgrano: ben"
+  ],
+  [
+   3,
+   5,
+   "35 años de cárcel para Luigi Mangione por matar al CEO de una asegurad"
+  ],
+  [
+   3,
+   5,
+   "Kicillof lanzó el Operativo Sol 2027 con 30 mil policías para 55 munic"
+  ],
+  [
+   7,
+   9,
+   "Boca y un domingo sin grietas: Tevez, Riquelme y más"
+  ],
+  [
+   3,
+   5,
+   "La noche de las librerías: dónde es y horarios para tener en cuenta"
+  ],
+  [
+   3,
+   5,
+   "La inteligencia artificial empieza a reinar en la gestión de empresas:"
+  ],
+  [
+   2,
+   4,
+   "Tras más de un año de búsqueda, apareció en Bolivia la joven cordobesa"
+  ],
+  [
+   5,
+   7,
+   "Intento de robo a Rosatti: los dos detenidos seguirán presos e irán a "
+  ]
+ ],
+ "otros_motivos": [
+  [
+   "sin_coincidencias",
+   656
+  ],
+  [
+   "seccion:deportes",
+   124
+  ],
+  [
+   "futbol_exterior",
+   106
+  ],
+  [
+   "seccion:opinion",
+   56
+  ],
+  [
+   "seccion:cultura",
+   40
+  ],
+  [
+   "seccion:columnistas",
+   36
+  ],
+  [
+   "seccion:seguridad",
+   26
+  ],
+  [
+   "seccion:policiales",
+   20
+  ]
+ ]
+}

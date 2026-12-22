@@ -1,0 +1,370 @@
+{
+ "fin": "2026-12-22T13:54:12+00:00",
+ "temas": 300,
+ "perdidos": 91,
+ "achicados": 65,
+ "ej_perdidos": [
+  [
+   1,
+   8,
+   "Justicia por Diego: se conoce el veredicto en el juicio por la muerte "
+  ],
+  [
+   1,
+   8,
+   "Orgullo argentino: Manu Ginóbili ingresará al Salón de la Fama de la F"
+  ],
+  [
+   1,
+   6,
+   "Choque y saqueo en La Pampa: volcó un camión y los vecinos se llevaron"
+  ],
+  [
+   1,
+   6,
+   "Un fuerte terremoto sacudió el este de Turquía: dejó cinco heridos, da"
+  ],
+  [
+   1,
+   6,
+   "Villa Urquiza: un conductor alcoholizado se quedó dormido y chocó cont"
+  ],
+  [
+   1,
+   6,
+   "El crudo comunicado de la Federación Argentina de Box tras el Párense "
+  ],
+  [
+   1,
+   5,
+   "Los cantitos de River contra Boca en los festejos: \"Un minuto de silen"
+  ],
+  [
+   1,
+   5,
+   "Accidente en Recoleta: violento choque entre un camión y un colectivo"
+  ],
+  [
+   1,
+   5,
+   "Conmoción en José C. Paz: un nene de 9 años murió electrocutado durant"
+  ],
+  [
+   1,
+   5,
+   "Dibu Martínez la pasó mal ante Aston Villa: fue silbado en la derrota "
+  ],
+  [
+   0,
+   5,
+   "La contundente frase de Pochettino tras la derrota del Manchester Unit"
+  ],
+  [
+   1,
+   4,
+   "Dónde sacarse fotos con Papá Noel en CABA para esta Navidad 2026"
+  ],
+  [
+   1,
+   4,
+   "La Noche de las Librerías llega a la Ciudad de Buenos Aires con más de"
+  ],
+  [
+   1,
+   4,
+   "¡Desde las vías del tren, bancando al Arse!!"
+  ],
+  [
+   1,
+   4,
+   "Acaba de jugar la final de la Intercontinental contra el PSG y ahora s"
+  ]
+ ],
+ "ej_achicados": [
+  [
+   2,
+   7,
+   "Cumbia, choripán y estrellas mundiales: la trastienda de la despedida "
+  ],
+  [
+   3,
+   7,
+   "Cayó Gazzani, el jefe de Los Menores que manejaba la banda desde la cl"
+  ],
+  [
+   2,
+   6,
+   "La fuerte decisión que tomó Colón con el jugador que fue expulsado en "
+  ],
+  [
+   2,
+   5,
+   "Por qué 2027 será un año de turbulencia y malas noticias para la IA"
+  ],
+  [
+   5,
+   8,
+   "Leandro Paredes ganó el Olimpia de Oro: \"Es una caricia al esfuerzo\""
+  ],
+  [
+   3,
+   6,
+   "La Justicia descartó la inimputabilidad de Pity Álvarez y dio a conoce"
+  ],
+  [
+   6,
+   8,
+   "Las inundaciones en Chaco ya dejaron casi 2.000 evacuados"
+  ],
+  [
+   6,
+   8,
+   "Acuña ovacionado en el Kempes"
+  ],
+  [
+   2,
+   4,
+   "¡El abrazo entre Almada y Otamendi!"
+  ],
+  [
+   3,
+   5,
+   "Bonnín y una tarde para el olvido: responsable en los dos goles de Col"
+  ],
+  [
+   2,
+   4,
+   "Tras más de un año de búsqueda, apareció en Bolivia la joven cordobesa"
+  ],
+  [
+   3,
+   5,
+   "Navidad 2026: todas las promociones y descuentos de bancos y billetera"
+  ],
+  [
+   5,
+   7,
+   "Inundaciones críticas: cierran el paso Clorinda-Puerto Falcón y desvía"
+  ],
+  [
+   5,
+   7,
+   "Ola de ciberataques en España golpea al Estado y empresas"
+  ],
+  [
+   2,
+   4,
+   "SpaceX suspendió el lanzamiento de Starship 16 por un problema de comb"
+  ]
+ ],
+ "otros_motivos": [
+  [
+   "sin_coincidencias",
+   675
+  ],
+  [
+   "seccion:deportes",
+   151
+  ],
+  [
+   "futbol_exterior",
+   103
+  ],
+  [
+   "seccion:opinion",
+   56
+  ],
+  [
+   "seccion:cultura",
+   41
+  ],
+  [
+   "seccion:tecnologia",
+   31
+  ],
+  [
+   "seccion:seguridad",
+   25
+  ],
+  [
+   "seccion:columnistas",
+   24
+  ]
+ ],
+ "patron": [
+  [
+   83,
+   [
+    [
+     "clarin",
+     "otros"
+    ],
+    [
+     "infobae",
+     "futbol"
+    ],
+    [
+     "infobae",
+     "otros"
+    ],
+    [
+     "lanacion",
+     "futbol"
+    ]
+   ]
+  ],
+  [
+   4,
+   [
+    [
+     "ole",
+     "futbol"
+    ]
+   ]
+  ],
+  [
+   6,
+   [
+    [
+     "ole",
+     "futbol"
+    ]
+   ]
+  ],
+  [
+   6,
+   [
+    [
+     "ole",
+     "futbol"
+    ]
+   ]
+  ],
+  [
+   28,
+   [
+    [
+     "ole",
+     "futbol"
+    ]
+   ]
+  ],
+  [
+   4,
+   [
+    [
+     "ole",
+     "futbol"
+    ]
+   ]
+  ],
+  [
+   7,
+   [
+    [
+     "ambito",
+     "futbol"
+    ],
+    [
+     "ole",
+     "futbol"
+    ]
+   ]
+  ],
+  [
+   6,
+   [
+    [
+     "ole",
+     "futbol"
+    ]
+   ]
+  ],
+  [
+   2,
+   [
+    [
+     "pagina12",
+     "otros"
+    ]
+   ]
+  ],
+  [
+   2,
+   [
+    [
+     "ole",
+     "futbol"
+    ]
+   ]
+  ],
+  [
+   16,
+   [
+    [
+     "ambito",
+     "otros"
+    ],
+    [
+     "clarin",
+     "otros"
+    ],
+    [
+     "lanacion",
+     "otros"
+    ],
+    [
+     "ole",
+     "futbol"
+    ],
+    [
+     "pagina12",
+     "otros"
+    ],
+    [
+     "perfil",
+     "otros"
+    ],
+    [
+     "popular",
+     "otros"
+    ]
+   ]
+  ],
+  [
+   2,
+   [
+    [
+     "infobae",
+     "politica"
+    ],
+    [
+     "lanacion",
+     "politica"
+    ]
+   ]
+  ],
+  [
+   3,
+   [
+    [
+     "ole",
+     "futbol"
+    ],
+    [
+     "ole",
+     "otros"
+    ]
+   ]
+  ],
+  [
+   4,
+   [
+    [
+     "clarin",
+     "otros"
+    ]
+   ]
+  ]
+ ]
+}

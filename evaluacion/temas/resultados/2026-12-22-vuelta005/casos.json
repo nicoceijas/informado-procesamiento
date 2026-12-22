@@ -1,0 +1,175 @@
+[
+ {
+  "momento": "2026-12-21T19:00",
+  "corrida": "21/12 18:56",
+  "casos": {
+   "conciliacion_vuelos": {
+    "historia": "Conciliación obligatoria, ATE y fiestas",
+    "notas_patron": 7,
+    "puesto": {
+     "V0": 6,
+     "V1": 2,
+     "V2": 2,
+     "V3": 3,
+     "V4": 2,
+     "V5": 5,
+     "V8": 4,
+     "V10": 2,
+     "V12": 3
+    }
+   }
+  },
+  "n_hoy": {
+   "V0": 256,
+   "V1": 256,
+   "V2": 256,
+   "V3": 256,
+   "V4": 256,
+   "V5": 256,
+   "V8": 256,
+   "V10": 256,
+   "V12": 256
+  }
+ },
+ {
+  "momento": "2026-12-22T00:12",
+  "corrida": "22/12 00:12",
+  "casos": {
+   "acuerdo_eeuu": {
+    "historia": "Senado, acuerdo comercial y EEUU",
+    "notas_patron": 4,
+    "puesto": {
+     "V0": 12,
+     "V1": 35,
+     "V2": 35,
+     "V3": 33,
+     "V4": 32,
+     "V5": 22,
+     "V8": 12,
+     "V10": 26,
+     "V12": 25
+    }
+   },
+   "cgt": {
+    "historia": "CGT, paro y ATE",
+    "notas_patron": 31,
+    "puesto": {
+     "V0": 10,
+     "V1": 2,
+     "V2": 2,
+     "V3": 12,
+     "V4": 9,
+     "V5": 10,
+     "V8": 4,
+     "V10": 3,
+     "V12": 5
+    }
+   }
+  },
+  "n_hoy": {
+   "V0": 260,
+   "V1": 260,
+   "V2": 260,
+   "V3": 260,
+   "V4": 260,
+   "V5": 260,
+   "V8": 260,
+   "V10": 260,
+   "V12": 260
+  }
+ },
+ {
+  "momento": "2026-12-22T10:54",
+  "corrida": "22/12 10:54",
+  "casos": {
+   "rosatti": {
+    "historia": "Horacio Rosatti, auto oficial y robo",
+    "notas_patron": 11,
+    "puesto": {
+     "V0": 16,
+     "V1": 32,
+     "V2": 31,
+     "V3": 17,
+     "V4": 31,
+     "V5": 15,
+     "V8": 19,
+     "V10": 26,
+     "V12": 17
+    }
+   }
+  },
+  "n_hoy": {
+   "V0": 264,
+   "V1": 264,
+   "V2": 264,
+   "V3": 264,
+   "V4": 264,
+   "V5": 264,
+   "V8": 264,
+   "V10": 264,
+   "V12": 264
+  }
+ },
+ {
+  "momento": "2026-12-22T13:18",
+  "corrida": "22/12 13:18",
+  "casos": {
+   "cgt": {
+    "historia": "CGT, paro y ATE",
+    "notas_patron": 28,
+    "puesto": {
+     "V0": 18,
+     "V1": 19,
+     "V2": 17,
+     "V3": 59,
+     "V4": 60,
+     "V5": 35,
+     "V8": 22,
+     "V10": 15,
+     "V12": 36
+    }
+   },
+   "sin_luz": {
+    "historia": "AMBA, usuarios siguen y luz",
+    "notas_patron": 9,
+    "puesto": {
+     "V0": 10,
+     "V1": 11,
+     "V2": 7,
+     "V3": 4,
+     "V4": 11,
+     "V5": 5,
+     "V8": 12,
+     "V10": 6,
+     "V12": 7
+    }
+   },
+   "maradona": {
+    "historia": "Diego Maradona, muerte y conoce",
+    "notas_patron": 3,
+    "puesto": {
+     "V0": 94,
+     "V1": 7,
+     "V2": 39,
+     "V3": 39,
+     "V4": 7,
+     "V5": 60,
+     "V8": 96,
+     "V10": 33,
+     "V12": 64
+    }
+   }
+  },
+  "n_hoy": {
+   "V0": 285,
+   "V1": 285,
+   "V2": 285,
+   "V3": 285,
+   "V4": 285,
+   "V5": 285,
+   "V8": 285,
+   "V10": 285,
+   "V12": 285
+  }
+ }
+]

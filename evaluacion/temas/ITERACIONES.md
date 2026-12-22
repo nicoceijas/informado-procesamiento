@@ -499,3 +499,116 @@ Se usaron la recolección de la última publicación, la memoria del juez y las 
 | Historias en Hoy | — | 72 | 179 |
 
 La posición de portada es la que había a esa hora, así que esta medida no es optimista. Con la vigencia salen de los 12 Premios Olimpia (36.º) y el paro de la CGT (19.º), los dos acontecidos; también ANSES y el aguinaldo (23.º), que con 3 días pierde notas. Entra 12.º el Trofeo de Campeones de River (19/12), por tres notas del 22/12: ya pasó, pero ninguna nota nombra la fecha, así que no pesa la mitad. Los 12 de cada columna están en el pull request `nicoceijas/informado-procesamiento#8`.
+
+## Decimotercera serie (22/12): qué se habla ahora (vuelta 005 de Informado)
+
+**La pregunta (Nico):** si ordenar Hoy por lo que se habla ahora mismo y lo que es inminente (la propuesta de la vuelta 005) mejora el orden de D-080 que corre desde el 22/12. **Es solo medición: no cambia producción.** Sin IA: cero neuronas y cero pedidos a Groq. Scripts en `evaluacion/temas/vuelta005/` y datos en `resultados/2026-12-22-vuelta005/`.
+
+### Cómo se midió
+
+- **Cada momento, con la recolección de esa hora.** Se rearmaron 321 recolecciones del historial de `informado-recolector` (11/12 y del 15 al 22/12), cada una con su commit: la posición en portada es la que había a esa hora, no la mejor posterior. Clasificador y agrupador de `main` (con D-080), sin IA, como en la duodécima serie, y encadenadas con el `actual.json` anterior para que los ids sigan como en producción. Una cadena por día, con 6 horas de precalentamiento.
+- **Tapa actual:** una nota está entre las 10 primeras de su portada en una recolección si su `home_top10_corridas` subió frente a la recolección anterior.
+- **Una sola agrupación por momento:** las variantes solo reordenan las mismas historias. V0 reproduce exacto el `hoy.historias` del agrupador. Todas usan la misma entrada de D-080 (alguna nota en 48 horas) y `puesto` de desempate.
+- **47 momentos:** 0:30, 7, 9, 13, 19 y 23 del 16 al 22/12 (el 22, hasta las 13:18), con el fin de semana del 19 y el 20; los 5 de la vuelta 004 (11/12 21:00, 15/12 9:00, 17/12 21:00, 18/12 8:00 y 21/12 9:00) y los casos del 22/12 (0:12, 10:54 y 13:18). Cada momento usa la última recolección hasta esa hora. Hay 4 con más de 40 minutos de atraso, porque no hubo recolección: 16/12 0:30 y 13:00, 18/12 8:00 y 19:00 (el 18/12 no hubo recolecciones entre las 16:41 y las 19:25).
+- **Se eligió con el 18, 19 y 21/12 y se confirmó con el 11, 15, 16, 17, 20 y 22/12.**
+- **Medida 1 (se sigue hablando):** de los 12 primeros, cuántos reciben notas de 3 diarios o más en las 6 horas siguientes. Se usan los momentos de 7 a 19 con recolección a las +6 horas (23 momentos). Las notas nuevas se asignan con los grupos de la recolección posterior: una historia posterior le corresponde a la anterior con la que comparte más notas, o a cualquiera de la que se lleva al menos el 30 % de sus notas (fusiones y particiones). **Corrección:** con solo «la que comparte más», el 18/12 a las 7 el Senado y el Presupuesto (5 diarios en 6 horas) daba 0, porque a las 12:15 se fusionó con Diputados.
+- **Medida 2 (en tapa):** la de la vuelta 004 (notas entre las 3 primeras de una portada, sin Olé, publicadas en las 24 horas previas, que quedan en los 12), con la mejor posición **hasta esa hora**.
+- **Medida 4 (costo):** `planear` del titulador (`titulador/produccion.py`, con su regla de hecho nuevo) en cada recolección del día, con `hoy.historias` reemplazado por el orden de cada variante. Cada pendiente cuenta como un título (10,6 neuronas). Los títulos por día salen de los días completos con recolección cada 20 minutos (18 a 21/12). La simulación sin IA da 51 títulos por día con V0; producción tituló 67 el 18/12 y 129 el 21/12, con juez y otro orden.
+
+### Las variantes
+
+| | Qué es |
+|---|---|
+| V0 | Producción: D-080 |
+| V1 | La propuesta: 50 «se habla ahora» (vida media de 6 h, 6 diarios) + 25 «en tapa ahora» (3 diarios) + 25 «inminente» (fecha de hoy, mañana o pasado en el título, en 2 diarios y en un tercio) |
+| V2 | V1 sin «inminente» |
+| V3 | D-080 con vida media de 6 horas |
+| V4 | V1 con el descuento de D-080 (acontecido × 0,5) |
+| V5 | D-080 con vida media de 12 horas |
+| V8 | D-080 × (1 + diarios en tapa ahora / 3, hasta 1): premio por tapa actual, hasta el doble |
+| V10 | Solo «se habla ahora» (50, 6 horas) |
+| V12 | V5 con el premio de V8 |
+
+También se probaron, solo en los días de ajuste: la propuesta con 12 horas (V6, V7), D-080 con premio por inminente (V9, hasta × 1,5: no cambia nada), solo tapa (V11: 3,45 en la medida 1), V3 con premio por tapa (V13), V8 con medio premio (V14) y V8 sin descuento (V15). Ninguna pasa a V0 por un tema.
+
+### Resultados
+
+| Variante | 1. Se sigue hablando (de 12, 23 momentos) | 2. En tapa (47 momentos) | 3. Apagados (de 12) | 4a. Cambian por vuelta | 4b. Títulos por día (18 a 21/12) | Neuronas por día |
+|---|---|---|---|---|---|---|
+| **V0** | **4,17** | **784 de 1925 (40,7 %)** | **5,79** | **0,91** | **51** | **541** |
+| V1 | 4,17 (=) | 689 (35,8 %, −4,9) | 3,47 | 1,78 | 77 (+50 %) | 814 |
+| V2 | 4,22 (+0,04) | 713 (37,0 %, −3,7) | 3,04 | 1,75 | 78 (+53 %) | 827 |
+| V3 | 4,26 (+0,09) | 753 (39,1 %, −1,6) | 3,45 | 1,58 | 74 (+46 %) | 787 |
+| V4 | 3,96 (−0,22) | 665 (34,5 %, −6,2) | 3,62 | 1,89 | 80 (+57 %) | 848 |
+| V5 | 4,22 (+0,04) | 814 (42,3 %, +1,6) | 4,79 | 1,08 | 56 (+9 %) | 591 |
+| V8 | 4,35 (+0,17) | 833 (43,3 %, +2,6) | 5,68 | 1,17 | 54 (+5 %) | 567 |
+| V10 | 4,48 (+0,30) | 619 (32,2 %, −8,5) | 2,47 | 1,73 | 77 (+51 %) | 816 |
+| V12 | 4,26 (+0,09) | 851 (44,2 %, +3,5) | 4,81 | 1,22 | 61 (+19 %) | 644 |
+
+- **Ninguna variante cumple el éxito** (+1 tema en la medida 1, no más de −2 puntos en tapa y no más de +20 % de títulos). La mejor en la medida 1 (V10) gana 0,30 temas y pierde 8,5 puntos de tapa. **Se queda D-080.**
+- **Ajuste y confirmación dicen lo mismo.** Medida 1 en ajuste (12 momentos) y confirmación (11): V0 4,42 y 3,91; V1 4,17 y 4,18; V3 4,67 y 3,82; V8 4,50 y 4,18; V12 4,58 y 3,91. La tapa de V8 sube en los dos grupos (+3,7 y +1,8 puntos) y la de V1 baja en los dos (−5,5 y −4,5).
+- **Por momento, las diferencias son ruido:** V1 contra V0 mejora en 7 momentos, empata en 10 y empeora en 6 (de −3 a +2). V8: mejora en 6, empata en 15 y empeora en 2.
+- **El techo:** si se eligieran las 12 historias que de verdad siguieron, serían 9,9 de 12. Más de la mitad de las que siguen con 3 diarios o más tenía 0 a 3 diarios en las 24 horas previas: es lo nuevo que ninguna señal anticipa. Lo que sí predice que un tema siga (días de ajuste, todas las historias que entran en Hoy): 6 diarios en las últimas 6 horas (58 % siguió), 8 o más en 24 horas (53 %), vigencia de D-080 de 5 o más (44 a 48 %) y 3 o más diarios en tapa ahora (50 a 75 %, con pocos casos). Con la fecha del hecho: por venir 35 %, acontecido 21 %, sin fecha 3 %.
+- **La vuelta 004 con la posición de esa hora:** en sus 5 momentos, V0 deja en los 12 88 de 182 notas de tapa (48 %). La medición de la duodécima serie daba 91 de 198 (46 %) con la mejor posición posterior.
+
+### Qué aporta cada parte de la propuesta
+
+- **«Se habla ahora» (6 horas):** baja los temas apagados (de 5,8 a 3,0–3,5 de 12; de día, de 5,4 a 2,7–3,2), pero eso es casi por construcción, porque mide lo mismo que premia. No mejora la medida 1, baja la tapa entre 1,6 y 4,9 puntos, duplica los cambios por vuelta y pide entre 46 y 53 % más de títulos (entre 250 y 290 neuronas más por día). La vida media de 12 horas (V5) queda en el medio: +9 % de títulos y +1,6 puntos de tapa, sin ganar en la medida 1.
+- **«En tapa ahora»:** es la única señal que mejora la tapa sin costo. Como premio sobre D-080 (V8): +2,6 puntos de tapa, +0,17 temas y +5 % de títulos. Sola (V11) no sirve: 3,45 temas. **Límite:** hoy la tapa actual casi solo la dan Página/12 (11 notas por recolección), Perfil (9,2), Diario Popular (7,9) y Ámbito (6,2). La Nación aporta 1,6, Infobae 0,8 y Clarín, Olé y El Cronista, 0 (ver el diagnóstico).
+- **«Inminente»:** no aporta. V1 contra V2: −0,05 temas y −1,2 puntos de tapa. Como premio sobre D-080 (V9), no cambia ningún momento. Y mete notas de servicio arriba: ANSES, cobros o aguinaldo están entre los 5 primeros en 10 de los 47 momentos con V1 y en 3 con V2 (V0: 0), y contando el tiempo y las cotizaciones, 17 contra 4 (V0: 2). Ayuda en un caso: el veredicto por Maradona (13:18), que entra 7.º solo por la fecha.
+- **El descuento de D-080 sobre la propuesta (V4):** empeora todo.
+- **La cantidad de notas fuera del cálculo:** D-080 ya no la usa.
+
+### Los casos (puesto en Hoy; agrupación sin IA)
+
+| Caso | Pide | V0 | V1 | V2 | V3 | V4 | V5 | V8 | V12 |
+|---|---|---|---|---|---|---|---|---|---|
+| 21/12 19:00 · conciliación del paro de vuelos | en los 12 | 6 ✓ | 2 ✓ | 2 ✓ | 3 ✓ | 2 ✓ | 5 ✓ | 4 ✓ | 3 ✓ |
+| 22/12 0:12 · temas en Hoy | 12 o más | 260 ✓ | 260 ✓ | 260 ✓ | 260 ✓ | 260 ✓ | 260 ✓ | 260 ✓ | 260 ✓ |
+| 22/12 0:12 · acuerdo con Estados Unidos | entre los 5 | 12 ✗ | 35 ✗ | 35 ✗ | 33 ✗ | 32 ✗ | 22 ✗ | 12 ✗ | 25 ✗ |
+| 22/12 10:54 · robo del auto de Rosatti | fuera de los 12 | 16 ✓ | 32 ✓ | 31 ✓ | 17 ✓ | 31 ✓ | 15 ✓ | 19 ✓ | 17 ✓ |
+| 22/12 13:18 · CGT | fuera de los 5 | 18 ✓ | 19 ✓ | 17 ✓ | 59 ✓ | 60 ✓ | 35 ✓ | 22 ✓ | 36 ✓ |
+| 22/12 13:18 · usuarios sin luz | en los 12 | 10 ✓ | 11 ✓ | 7 ✓ | 4 ✓ | 11 ✓ | 5 ✓ | 12 ✓ | 7 ✓ |
+| 22/12 13:18 · veredicto por Maradona | en los 12 | 94 ✗ | 7 ✓ | 39 ✗ | 39 ✗ | 7 ✓ | 60 ✗ | 96 ✗ | 64 ✗ |
+| ANSES y cobros entre los 5 primeros (47 momentos) | ninguno | 0 ✓ | 10 ✗ | 3 ✗ | 1 ✗ | 11 ✗ | 0 ✓ | 0 ✓ | 2 ✗ |
+
+- **El acuerdo con Estados Unidos a las 0:12** no entra entre los 5 con ninguna variante: en la agrupación sin IA, su historia tiene 4 notas con ese tema y 1 diario en las últimas 6 horas. El Senado lo trataba ese día, pero lo que lo subía era unirse al Presupuesto (duodécima serie). Es agrupamiento, no orden.
+- **El veredicto por Maradona** solo entra por la fecha del título (V1 y V4). Su historia tiene 3 notas: el resto del asunto, 16 notas de 7 diarios, quedó en un grupo que no llega a tema por «otros» (diagnóstico).
+- **No coinciden con la foto del prompt** (recolección de las 13:18 publicada, con juez): ahí la CGT estaba 4.ª, los usuarios sin luz 14.º y Maradona 63.º; sin IA, 18.º, 10.º y 94.º. Los casos se miden sobre la agrupación sin IA.
+
+Las listas de V0, V1 y V8 del 20/12 a las 13, el 21/12 a las 13 y el 22/12 a las 13:18 están en `resultados/2026-12-22-vuelta005/lado_a_lado.md`. V0 y V1 comparten 4, 8 y 6 de 12; V0 y V8, 10, 10 y 11.
+
+### Diagnóstico, sin arreglar
+
+**Portadas** (notas del 19 al 22/12, posición de portada guardada):
+
+| Diario | Notas | Vistas en portada | Entre las 10 primeras | Entre las 3 primeras | Mejor puesto en 3 semanas |
+|---|---|---|---|---|---|
+| Clarín | 602 | 341 | 0 | 0 | 11 (nunca mejor desde el 1/12) |
+| Olé | 532 | 280 | 0 | 0 | 19 |
+| El Cronista | 374 | 316 | 0 | 0 | 23 (el 9/12, una vez 3) |
+| La Nación | 738 | 441 | 29 | 0 | 7 |
+| Infobae | 497 | 150 | 25 | 17 | 2 |
+| Página/12, Perfil, Diario Popular y Ámbito | | | 24 a 155 | 17 a 58 | 1 o 2 |
+
+- **El Cronista: la portada es la edición de Estados Unidos.** Bajada el 22/12 desde una máquina en Estados Unidos, como las de GitHub donde corre el recolector, `https://www.cronista.com` redirige a `/usa/`. `posiciones_home` cuenta 70 enlaces (el recolector registró 71 en su última recolección): los 8 primeros son menús y mercados (`/usa/ultimas-noticias-usa/`, `/MercadosOnline/…`), y siguen notas de `/usa/`, que el recolector no guarda. Las notas argentinas aparecen desde el puesto 55. Ninguna de las 305 notas de El Cronista del 20 al 22/12 es de `/usa/`.
+- **La Nación: los primeros enlaces son de menú.** Los 6 primeros que pasan el filtro de `posiciones_home` son secciones, cartas de lectores y etiquetas (`/economia/comercio-exterior/`, `/opinion/carta-de-lectores/`, `/tema/dolar-blue-tid67294/`), y después vienen los «en vivo». Por eso su mejor puesto es 7 y nunca entra entre las 3 primeras.
+- **Clarín y Olé: sin confirmar.** Sus sitios no se pueden habilitar en la red de esta sesión. Su mejor puesto fijo (11 y 19 en tres semanas, todos los días) indica un bloque fijo de enlaces que pasan el filtro antes de la primera nota.
+- **Qué implica:** mientras siga así, «en tapa» (D-080, la propuesta o un premio como el de V8) mide casi solo a cuatro diarios, y en D-080 la jerarquía de Clarín, Olé, El Cronista y La Nación vale menos (0,4 desde el puesto 11, contra 1 en el 1 al 3).
+
+**Notas en «otros»** (`diag_otros.py`; un grupo «perdido» tiene 3 diarios o más pero menos de 2 con sección de Informado, así que no llega a tema):
+
+| Recolección | Temas | Grupos perdidos | De los 15 más grandes, con 5 diarios o más | Temas con más diarios contando «otros» |
+|---|---|---|---|---|
+| 18/12 12:56 | 420 | 109 | 15 | 114 |
+| 19/12 12:39 | 371 | 88 | 13 | 97 |
+| 21/12 12:47 | 271 | 77 | 13 | 69 |
+| 22/12 10:54 | 300 | 91 | 11 | 65 |
+
+- **El veredicto por Maradona** (22/12, 10:54): 16 notas de 7 diarios en un grupo, pero solo la de Olé tiene sección (fútbol). Las demás quedaron en «otros», la mayoría por `sin_coincidencias`. El grupo no es tema, y lo que queda en Hoy es otra historia de 3 notas.
+- **Entre los perdidos hay de todo:** fútbol del exterior y ciencia, que no son de Informado, pero también hechos policiales y accidentes con 6 a 8 diarios (el choque y saqueo en La Pampa, el conductor alcoholizado de Villa Urquiza, el crimen de Ramiro Sosa, el ingreso de Ginóbili al Salón de la Fama). Las notas en «otros» son unas 10.650 de 27.976 (38 %); `sin_coincidencias` explica entre 650 y 940 por recolección.
+- **Los «temas con más diarios contando otros»** no pierden orden: la vigencia y `puesto` ya cuentan esas notas. Solo cambia el número de diarios que muestra el tema.
+
+### Costo
+
+Sin IA: cero neuronas y cero pedidos a Groq. 321 corridas del agrupador; con la memoria del *stemmer* (`sc/sitecustomize.py`, que da el mismo `actual.json`), unos 20 segundos cada una.
