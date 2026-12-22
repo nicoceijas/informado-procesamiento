@@ -432,3 +432,63 @@ Y forzando el reuso en lugar de la respuesta real (`EDITOR_REUSO_FORZAR`), los c
 Las fichas de la semana se completaron en siete corridas entre el 19/12 y el 20/12: 11.928 de 12.108 (faltan 180, casi todas de «otros»). El cupo de Cloudflare es una ventana de 24 horas, no un día fijo, según el informe «Uso de Workers AI».
 
 Repetida la mejor variante (propuesta completa + volver a juntar las sacadas) con esas fichas: **95,9 %, 0 partidos, 39 de 39, 7 de 11 y vigencia 100 %**, con todas las respuestas del juez (9 preguntas nuevas, 3 pedidos, sin errores). Es igual que con las fichas de los grupos de los casos. Las fichas de toda la semana sirven para medir un día entero y para prender Informado, no para los casos.
+
+## Duodécima serie (22/12): Informado habla de ahora (vuelta 004 de Informado, D-080)
+
+Dos cambios (rama `claude/vigencia-ahora`, un commit cada uno):
+
+1. **Ventana de 3 días** (`ventana_temas_dias`): los temas se arman con las notas de los últimos 3 días, no 7. Coincide con el límite de 72 horas entre dos notas de un tema. La búsqueda y los avisos siguen con 7 días.
+2. **Vigencia** (`agrupador/vigencia.py`, `vigencia`): de cada diario cuenta una nota por día, la que más pesa (0,25 + jerarquía); cada 24 horas una nota pesa la mitad; si al menos 3 diarios nombran una fecha que ya pasó y ninguna de hoy o futura llega a 3, la historia pesa la mitad. `hoy.historias` se ordena por vigencia, con las historias que tienen alguna nota en las últimas 48 horas.
+
+**La medida:** cuántas notas que estuvieron entre las 3 primeras de una portada en las 24 horas previas, sin contar Olé, quedan dentro de los 12 primeros temas de Hoy. Es optimista en días pasados, porque `home_mejor_pos` guarda la mejor posición también después de esa hora.
+
+### Las pruebas de Nico (chat del 22/12, sin IA ni filtro de significado)
+
+| Momento | Hoy | Solo vigencia, 7 días | Vigencia y 3 días | Notas de tapa |
+|---|---|---|---|---|
+| 11/12, 21:00 | 12 | 16 | 19 | 34 |
+| 15/12, 9:00 | 11 | 20 | 18 | 38 |
+| 17/12, 21:00 | 17 | 16 | 16 | 43 |
+| 18/12, 8:00 | 8 | 17 | 24 | 47 |
+| 21/12, 9:00 | 12 | 11 | 15 | 31 |
+| **Total** | **60** | **80** | **92** | **193** |
+
+Con 4 días, casi igual que con 3.
+
+### La repetición de Claude (22/12, sin IA ni filtro de significado)
+
+Notas del recolector del 22/12 (13:54 UTC), recortadas por `fecha` a cada hora; clasificador y agrupador como en producción, con `PARAMS_EXTRA` sin editor, juez de historias, fichas, país ni significado. «Hoy» es `main`.
+
+| Momento | Hoy | Solo vigencia, 7 días | Vigencia y 3 días | Notas de tapa |
+|---|---|---|---|---|
+| 11/12, 21:00 | 12 | 16 | 19 | 37 |
+| 15/12, 9:00 | 11 | 20 | 19 | 39 |
+| 17/12, 21:00 | 16 | 16 | 15 | 43 |
+| 18/12, 8:00 | 8 | 15 | 22 | 47 |
+| 21/12, 9:00 | 10 | 14 | 16 | 32 |
+| **Total** | **57** | **81** | **91** | **198** |
+
+- **Las notas de tapa dan 198 y no 193.** Coinciden el 17 y el 18/12; en los otros días hay 1 a 3 notas más. Lo más probable es que el recolector haya actualizado `home_mejor_pos` después de la medición de Nico. Con 91 de 198 (46 %) se pasa el umbral de 87.
+- **22/12 a las 00:12:** Hoy tiene 260 historias (con `main`, 13). El paro de la CGT queda 10.º (acontecido, pesa la mitad). **El acuerdo con Estados Unidos queda 14.º, no entre los 5 primeros:** en esta corrida no se junta con el Presupuesto (27.º), que es lo que en la prueba de Nico lo subía. Juntos sumarían 5,08 y quedarían 3.º. No se tocó: es agrupamiento.
+- **Equivalencia:** con `vigencia: 0` y `ventana_temas_dias: 7`, `actual.json` y `notas_semana.json` salen idénticos a `main` (21/12, 9:00), salvo los campos y parámetros nuevos.
+
+### Los casos (sin IA; 7 y 3 días, los dos con la vigencia prendida)
+
+Para las dos corridas se sacaron de cada caso las notas con más de 3 días a la hora del caso (70 de 383), porque la ventana nueva las deja afuera a propósito (`resultados/2026-12-22-vuelta004-casos.json`). Quedaron 42 casos: 8 se quedaron sin notas.
+
+| | Casos | Notas bien | Composición bien | Partidos | Vigencia bien | Vigentes ocultos |
+|---|---|---|---|---|---|---|
+| 7 días | 42 | 81,5 % | 69,0 % | 3 | 100 % | 0 |
+| 3 días | 42 | 80,1 % | 59,5 % | 4 | 90 % | 1 |
+| 7 días, sin los casos de un solo diario | 37 | 81,0 % | 64,9 % | 3 | 100 % (10) | 0 |
+| 3 días, sin los casos de un solo diario | 37 | 81,4 % | 62,2 % | 4 | 90 % (10) | 1 |
+
+- **Los casos de un solo diario:** 5 casos quedan con notas publicadas a esa hora de un solo diario (Central-Gimnasia, Belgrano Cargas, AUH de diciembre, CIA y Cuba, huelga del ICE). Un tema necesita 2 diarios (`min_diarios_tema`), así que no pueden salir bien. Con 7 días salían bien porque se unían con las notas viejas que el filtro ya no cuenta.
+- **Notas bien no empeora** (81,0 → 81,4). **Composición y vigencia sí, más de 2 puntos,** por dos casos:
+  - **Messi y el Balón de Oro (26/11, 18:00):** con 3 días, la nota de Diario Popular se va a un grupo armado por la palabra «eligió» (la playa de Mar del Plata, Kiki Ramos y Haití) y el asunto queda partido en 2. Es el tipo de grupo que el juez separa en producción, pero esta medición no lo usa.
+  - **La Carta Orgánica con Redrado (11/12, 18:00):** la composición mejora (de 5 pedazos a 3), pero el tema principal pasa a ser el de la promulgación del 9/12, que junta 5 notas del caso y no está en Hoy. El tema de Redrado sigue en Hoy en las dos corridas. La vigencia se mide con `hoy.temas` del tema principal, que esta vuelta no cambia.
+- La ventana no se subió (pedido de Nico): los dos casos quedan para que Nico decida.
+
+### Pendiente
+
+- La corrida «como producción», con la memoria del juez de la rama `publicado` y sin claves: necesita el modelo de significado (mpnet), que se baja de huggingface.co, y la red de la sesión no lo permite.

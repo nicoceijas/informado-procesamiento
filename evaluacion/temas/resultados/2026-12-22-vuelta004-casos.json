@@ -1,0 +1,777 @@
+{
+ "descripcion": "Casos de composición y vigencia de los temas (ARQUITECTURA.md, sección 6). Las fichas las arma Claude y Nico revisa una muestra. \"vigente\": null quiere decir que la vigencia de ese caso no se evalúa.",
+ "casos": [
+  {
+   "id": "papa-cisjordania",
+   "ahora": "2026-12-03T12:00:00-03:00",
+   "asunto": "León XIV condena los ataques de colonos a iglesias en Cisjordania",
+   "notas": [
+    "a1853984c41f",
+    "65cfd4ec9ab2",
+    "c04898dc28bb",
+    "0433a809388a"
+   ],
+   "no_van": [
+    "f16dc604b91c",
+    "0ed82b89c789",
+    "3568faf3f3e5",
+    "404ab43f2336"
+   ],
+   "vigente": true,
+   "origen": "Propuesta F (León XIV): un protagonista, varios asuntos",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "papa-lefebvrianos",
+   "ahora": "2026-12-03T12:00:00-03:00",
+   "asunto": "León XIV confirma la excomunión de los obispos lefebvrianos",
+   "notas": [
+    "f16dc604b91c",
+    "0ed82b89c789",
+    "3568faf3f3e5",
+    "404ab43f2336"
+   ],
+   "no_van": [
+    "a1853984c41f",
+    "65cfd4ec9ab2",
+    "c04898dc28bb",
+    "0433a809388a"
+   ],
+   "vigente": false,
+   "origen": "Propuesta F. Última nota el 1/12 a las 19:25: a la hora del caso pasaron más de 24 horas sin notas",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "papa-garcia-cuerva",
+   "ahora": "2026-11-28T12:00:00-03:00",
+   "asunto": "León XIV nombra a García Cuerva al frente de la pastoral carcelaria",
+   "notas": [
+    "d14b7e57b637",
+    "2aa41ca31f7e",
+    "2afd5972cd46",
+    "53100a725f0a",
+    "ee264d7613e6",
+    "cada8b076497"
+   ],
+   "no_van": [
+    "38e447b5bb8c",
+    "aa4497415f50",
+    "83f68c19eb7e"
+   ],
+   "vigente": false,
+   "origen": "Protagonista ≠ asunto. Última nota el 26/11 a las 20:06",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "papa-amenaza",
+   "ahora": "2026-11-27T12:00:00-03:00",
+   "asunto": "Procesan al hombre que amenazó con matar al Papa",
+   "notas": [
+    "38e447b5bb8c",
+    "aa4497415f50",
+    "83f68c19eb7e"
+   ],
+   "no_van": [
+    "d14b7e57b637",
+    "2aa41ca31f7e",
+    "2afd5972cd46",
+    "53100a725f0a",
+    "ee264d7613e6",
+    "cada8b076497",
+    "5516a92b5519",
+    "27a87887546f",
+    "d8e50c27b569"
+   ],
+   "vigente": false,
+   "origen": "Protagonista ≠ asunto. Última nota el 25/11 a las 19:14",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "papa-cop31",
+   "ahora": "2026-11-25T20:00:00-03:00",
+   "asunto": "León XIV critica el fracaso de la COP31",
+   "notas": [
+    "5516a92b5519",
+    "27a87887546f",
+    "d8e50c27b569"
+   ],
+   "no_van": [
+    "d14b7e57b637",
+    "2aa41ca31f7e",
+    "2afd5972cd46",
+    "53100a725f0a",
+    "ee264d7613e6",
+    "38e447b5bb8c",
+    "aa4497415f50",
+    "83f68c19eb7e"
+   ],
+   "vigente": true,
+   "origen": "Protagonista ≠ asunto: el mismo día hubo tres asuntos del Papa",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "santucho-homenaje-uba",
+   "ahora": "2026-11-24T18:00:00-03:00",
+   "asunto": "El homenaje a Mario Santucho en la UBA",
+   "notas": [
+    "f84a0ba56802",
+    "3bd5de0fe301",
+    "a1b87b0b17b0",
+    "438282f42590",
+    "33a6612b48a2",
+    "2fbb29b31626",
+    "f23a6bc64d1c",
+    "f064ab1ca4dd",
+    "87f1eeec7070",
+    "034d73c00139",
+    "18f31973fba8",
+    "6de8707f5acd",
+    "b64bed8703e4",
+    "a856cbad2b8a",
+    "1a6a35adc458",
+    "30472861fa78",
+    "82433c573bd0",
+    "5cecc425e689",
+    "a7b984b3f615",
+    "b18347d2a6ee",
+    "efcb2d151cb8",
+    "39e3614d4dfd",
+    "016fe3ba5bfc",
+    "772426ddcab0",
+    "e968304b22cf",
+    "11a83f93a0fd",
+    "29a7d0f1513b",
+    "4735d8aa0839",
+    "bc741eae3b4f",
+    "7cec5eb7e9f2",
+    "a5a7230b8712",
+    "525ffc625b70",
+    "71ddb17593b9",
+    "b86ade90d9f9",
+    "d03395efeec1",
+    "bb56cbf14a47",
+    "38c543935172",
+    "d40a88bc7417",
+    "9a55910709bd",
+    "4ac0a3753b3a",
+    "2e53714a69f7",
+    "153e095ab5ac",
+    "16eb97b05ae5",
+    "391401ff6643",
+    "32a511ab4ad4",
+    "5265326867fe",
+    "b2e4ef479d68",
+    "c90d9689d228",
+    "06a6c895f4e0",
+    "5b763e0f2abf",
+    "a22a2b9e9d57",
+    "8e70422210c8",
+    "5a9d42540eb5",
+    "1ecbff37d008",
+    "d816f35d1c69",
+    "17689598ec53",
+    "08f7681d3aaa",
+    "16adfcfca322",
+    "c53ee577c1eb",
+    "a6ec224817e1",
+    "fd70a8ac3841",
+    "6e621aad2515",
+    "eab994b73a68",
+    "b2c264c1ce8e",
+    "b46274ca964a",
+    "db6efbecadef",
+    "3796aa5c332f",
+    "0eb2785e9c9a",
+    "39ff9389f6f3"
+   ],
+   "no_van": [],
+   "vigente": true,
+   "origen": "Propuesta 2 (dada de baja): la historia pasaba de 35 notas y se partía. Notas del 22 al 25/11 que nombran a Santucho: revisar una por una. Revisadas por Claude el 11/12: se sacaron 4 notas que nombran a Santucho pero son de otro asunto (la mesa política de Karina Milei, el súper jueves del Congreso, cartas de lectores y una columna).",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "recesion-tecnica",
+   "ahora": "2026-11-25T12:00:00-03:00",
+   "asunto": "La economía argentina entra en recesión técnica (dato del INDEC del 24/11)",
+   "notas": [
+    "9959b22f86ac",
+    "e73fa0f8374f",
+    "887fd8abf4eb",
+    "b541363499c8",
+    "2378a51cca70",
+    "9744b4b66fba",
+    "f44771810a54",
+    "28d24c2c72df",
+    "f5e2b7cda1da",
+    "945cac95a596",
+    "fdd85808000c",
+    "88eb3934f2c5"
+   ],
+   "no_van": [],
+   "vigente": true,
+   "origen": "Fusión: las notas que anticipaban el dato (23/11) van con las del resultado (24/11)",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "recesion-sin-francia",
+   "ahora": "2026-11-27T18:00:00-03:00",
+   "asunto": "Recesión técnica argentina, sin la recesión de Francia",
+   "notas": [
+    "2378a51cca70",
+    "fdd85808000c",
+    "88eb3934f2c5"
+   ],
+   "no_van": [
+    "fbbb02f9408c"
+   ],
+   "vigente": null,
+   "origen": "Propuesta K (error #3). Vigencia sin ficha: dudosa",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "caballito-deck",
+   "ahora": "2026-11-25T20:00:00-03:00",
+   "asunto": "El operativo policial que desarmó el deck de un café en Caballito",
+   "notas": [
+    "49c75b51daee",
+    "2c1a15d4490e",
+    "828e55b527d7",
+    "c596d5919d6f",
+    "866c6b3b5912",
+    "18cb5d7a4689",
+    "f1d0bf3602b7",
+    "343702da373e",
+    "1f8c0e8ffbeb",
+    "aa07268d47b7"
+   ],
+   "no_van": [],
+   "vigente": true,
+   "origen": "Propuesta J: el asunto quedaba partido en dos historias",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "caballito-trambus-sentido",
+   "ahora": "2026-11-25T20:00:00-03:00",
+   "asunto": "Por el TramBus cambian de sentido calles de Caballito desde el 25/11",
+   "notas": [
+    "cbc8b0202656",
+    "a5150b26b904",
+    "38a196c0ca57"
+   ],
+   "no_van": [],
+   "vigente": true,
+   "origen": "Propuesta J: el TramBus también quedaba partido",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "bcra-carta-organica-redrado",
+   "ahora": "2026-12-11T18:00:00-03:00",
+   "asunto": "La reforma de la Carta Orgánica del BCRA, con la declaración de Redrado",
+   "notas": [
+    "c3a2c4ee8f52",
+    "44e1eac79ad0",
+    "4dce9bde152c",
+    "cf74335c3244",
+    "fee952dc435f",
+    "66a769ec9208",
+    "2e05ffc076b9",
+    "6090640d182c",
+    "4122b07d6bab",
+    "24f0abb68b43",
+    "f9096cb2a0be"
+   ],
+   "no_van": [
+    "01c43d1752a1"
+   ],
+   "vigente": true,
+   "origen": "Caso de Nico (11/12): la nota de Redrado apareció como tema nuevo",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "control-messi-balon-de-oro",
+   "ahora": "2026-11-26T18:00:00-03:00",
+   "asunto": "Las votaciones de Messi para el Balón de Oro",
+   "notas": [
+    "be0caba46a94",
+    "ed9595766a2d",
+    "7c649fc3d458"
+   ],
+   "no_van": [],
+   "vigente": null,
+   "origen": "Control (12/12): tema elegido al azar que el agrupador de hoy arma bien. Sirve para que los cambios no rompan lo que anda",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "control-central-gimnasia",
+   "ahora": "2026-11-26T18:00:00-03:00",
+   "asunto": "Rosario Central le ganó a Gimnasia de Mendoza",
+   "notas": [
+    "da0a4e6c2386"
+   ],
+   "no_van": [],
+   "vigente": null,
+   "origen": "Control (12/12): tema elegido al azar que el agrupador de hoy arma bien. Sirve para que los cambios no rompan lo que anda",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "control-markle",
+   "ahora": "2026-11-26T18:00:00-03:00",
+   "asunto": "Acusan al padre de Meghan Markle",
+   "notas": [
+    "8241609aafe2",
+    "d2ad2c3d5534",
+    "4dbce4dc5d08",
+    "cf201d6a2e0f"
+   ],
+   "no_van": [],
+   "vigente": null,
+   "origen": "Control (12/12): tema elegido al azar que el agrupador de hoy arma bien. Sirve para que los cambios no rompan lo que anda",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "control-brecha-cambiaria",
+   "ahora": "2026-11-26T18:00:00-03:00",
+   "asunto": "El Gobierno interviene para bajar la brecha cambiaria",
+   "notas": [
+    "4389cb1f0e66",
+    "9bd50856f9fb",
+    "2b1aa962ec70"
+   ],
+   "no_van": [],
+   "vigente": null,
+   "origen": "Control (12/12): tema elegido al azar que el agrupador de hoy arma bien. Sirve para que los cambios no rompan lo que anda",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "control-pelicot",
+   "ahora": "2026-11-26T18:00:00-03:00",
+   "asunto": "Gisèle Pelicot denuncia a una editorial",
+   "notas": [
+    "0fb74220b47a",
+    "3bc2da2d8ca2",
+    "9d56ccbbd003"
+   ],
+   "no_van": [],
+   "vigente": null,
+   "origen": "Control (12/12): tema elegido al azar que el agrupador de hoy arma bien. Sirve para que los cambios no rompan lo que anda",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "control-belgrano-cargas",
+   "ahora": "2026-12-01T18:00:00-03:00",
+   "asunto": "La privatización del Belgrano Cargas y los ramales C14 y C15",
+   "notas": [
+    "44dec3919544"
+   ],
+   "no_van": [],
+   "vigente": null,
+   "origen": "Control (12/12): tema elegido al azar que el agrupador de hoy arma bien. Sirve para que los cambios no rompan lo que anda",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "control-mesa-politica-agenda",
+   "ahora": "2026-12-01T18:00:00-03:00",
+   "asunto": "La mesa política define la agenda de extraordinarias",
+   "notas": [
+    "fd5ca35472b8",
+    "1474a2b52890",
+    "54c1a2ace8cc",
+    "c9084097ce2c",
+    "45716532669b",
+    "cefcc0d141c4",
+    "dd4920217cbe"
+   ],
+   "no_van": [],
+   "vigente": null,
+   "origen": "Control (12/12): tema elegido al azar que el agrupador de hoy arma bien. Sirve para que los cambios no rompan lo que anda",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "control-hotel-once",
+   "ahora": "2026-12-01T18:00:00-03:00",
+   "asunto": "La Ciudad recupera un hotel usurpado en Once",
+   "notas": [
+    "dcccf143a8a7",
+    "af9bb3ddab8f",
+    "3d0eb61a28bf",
+    "77fba955d94a"
+   ],
+   "no_van": [],
+   "vigente": null,
+   "origen": "Control (12/12): tema elegido al azar que el agrupador de hoy arma bien. Sirve para que los cambios no rompan lo que anda",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "control-atletas-franceses-chile",
+   "ahora": "2026-12-01T18:00:00-03:00",
+   "asunto": "Detienen a atletas franceses en Chile",
+   "notas": [
+    "e12c3231bcdd",
+    "4bfb669d8b66",
+    "74ad0a948263"
+   ],
+   "no_van": [],
+   "vigente": null,
+   "origen": "Control (12/12): tema elegido al azar que el agrupador de hoy arma bien. Sirve para que los cambios no rompan lo que anda",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "control-armada-eeuu",
+   "ahora": "2026-12-05T18:00:00-03:00",
+   "asunto": "La Armada hará ejercicios con Estados Unidos",
+   "notas": [
+    "54f209f44ce1",
+    "f69efbb0f6fc",
+    "fd5c7d515d51"
+   ],
+   "no_van": [],
+   "vigente": null,
+   "origen": "Control (12/12): tema elegido al azar que el agrupador de hoy arma bien. Sirve para que los cambios no rompan lo que anda",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "control-auh-diciembre",
+   "ahora": "2026-12-05T18:00:00-03:00",
+   "asunto": "Montos y calendario de la AUH de diciembre",
+   "notas": [
+    "407edafe91f6",
+    "a40bc5fb7a1e",
+    "352188bac52d"
+   ],
+   "no_van": [],
+   "vigente": null,
+   "origen": "Control (12/12): tema elegido al azar que el agrupador de hoy arma bien. Sirve para que los cambios no rompan lo que anda",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "control-menem-reelecto",
+   "ahora": "2026-12-05T18:00:00-03:00",
+   "asunto": "Menem reelecto en Diputados",
+   "notas": [
+    "96cef58263ee",
+    "3ebd8d7c6047"
+   ],
+   "no_van": [],
+   "vigente": null,
+   "origen": "Control (12/12): tema elegido al azar que el agrupador de hoy arma bien. Sirve para que los cambios no rompan lo que anda",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "control-vicuna-rigi",
+   "ahora": "2026-12-05T18:00:00-03:00",
+   "asunto": "Vicuña confirma la inversión de US$ 8.700 millones",
+   "notas": [
+    "13c3c2871a73",
+    "a865b4da341f",
+    "e86f42458e1d",
+    "1e826708276a",
+    "1644d0440943"
+   ],
+   "no_van": [],
+   "vigente": null,
+   "origen": "Control (12/12): tema elegido al azar que el agrupador de hoy arma bien. Sirve para que los cambios no rompan lo que anda",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "control-milei-medio-oriente",
+   "ahora": "2026-12-09T18:00:00-03:00",
+   "asunto": "Milei admite que subestimó la guerra en Medio Oriente",
+   "notas": [
+    "2f8bd5e76713",
+    "0d38543dfe40",
+    "a86b9d85471b",
+    "0dcfc538edef"
+   ],
+   "no_van": [],
+   "vigente": null,
+   "origen": "Control (12/12): tema elegido al azar que el agrupador de hoy arma bien. Sirve para que los cambios no rompan lo que anda",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "control-final-river-central",
+   "ahora": "2026-12-09T18:00:00-03:00",
+   "asunto": "La final River-Rosario Central: horario y árbitro",
+   "notas": [
+    "b45ee5183bbb",
+    "5f07170c5f9e",
+    "ae097b872c42",
+    "7bfeb72f2c6e",
+    "db8a7efd8aa4"
+   ],
+   "no_van": [],
+   "vigente": null,
+   "origen": "Control (12/12): tema elegido al azar que el agrupador de hoy arma bien. Sirve para que los cambios no rompan lo que anda",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "control-trump-cuba",
+   "ahora": "2026-12-09T18:00:00-03:00",
+   "asunto": "Trump anticipa un cambio político en Cuba",
+   "notas": [
+    "256311e445ad",
+    "85d4dc5145d9",
+    "485c203f30a9"
+   ],
+   "no_van": [],
+   "vigente": null,
+   "origen": "Control (12/12): tema elegido al azar que el agrupador de hoy arma bien. Sirve para que los cambios no rompan lo que anda",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "control-cia-cuba",
+   "ahora": "2026-12-09T18:00:00-03:00",
+   "asunto": "El director de la CIA advierte a Cuba",
+   "notas": [
+    "292d139b61ac"
+   ],
+   "no_van": [],
+   "vigente": null,
+   "origen": "Control (12/12): tema elegido al azar que el agrupador de hoy arma bien. Sirve para que los cambios no rompan lo que anda",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "control-monteoliva-racista",
+   "ahora": "2026-12-09T18:00:00-03:00",
+   "asunto": "Monteoliva echa a un funcionario por un comentario racista",
+   "notas": [
+    "e28214f6bf2a",
+    "df313885a391",
+    "dfe73a1aab21",
+    "2534e08ca5d7",
+    "4b09934d4979"
+   ],
+   "no_van": [],
+   "vigente": null,
+   "origen": "Control (12/12): tema elegido al azar que el agrupador de hoy arma bien. Sirve para que los cambios no rompan lo que anda",
+   "revisado_por_nico": false
+  },
+  {
+   "id": "control-eriksen-retiro",
+   "ahora": "2026-12-09T18:00:00-03:00",
+   "asunto": "Eriksen se retira del fútbol",
+   "notas": [
+    "9207d33919ac",
+    "b3b82de4d549",
+    "2e700b2e3d90"
+   ],
+   "no_van": [],
+   "vigente": null,
+   "origen": "Control (12/12): tema elegido al azar que el agrupador de hoy arma bien. Sirve para que los cambios no rompan lo que anda",
+   "revisado_por_nico": false
+  },
+  {
+   "ahora": "2026-12-09T18:00:00-03:00",
+   "vigente": null,
+   "id": "control-ice-huelga",
+   "asunto": "Huelga de hambre de inmigrantes presos en Estados Unidos",
+   "notas": [
+    "2100fe36c2bc"
+   ],
+   "no_van": [],
+   "origen": "Control (12/12), separado el 15/12. Nico, 15/12: la huelga de hambre no es una protesta contra el centro de detención de la demanda, así que son dos historias distintas.",
+   "revisado_por_nico": true
+  },
+  {
+   "id": "r18-peru-alud",
+   "notas": [
+    "c978198344ee",
+    "cf53385741ce"
+   ],
+   "no_van": [
+    "dde1289864d1",
+    "1a17fbac23d5",
+    "b4a544f66aa8",
+    "9fa785a15bba",
+    "59e8a2f6d491"
+   ],
+   "ahora": "2026-12-18T08:30:00-03:00",
+   "vigente": null,
+   "origen": "reportes de Nico del 18/12 (informado #34 a #66)"
+  },
+  {
+   "id": "r18-mortalidad-argentina",
+   "notas": [
+    "dde1289864d1",
+    "1a17fbac23d5"
+   ],
+   "no_van": [
+    "c978198344ee",
+    "cf53385741ce",
+    "b4a544f66aa8",
+    "9fa785a15bba"
+   ],
+   "ahora": "2026-12-18T08:30:00-03:00",
+   "vigente": null,
+   "origen": "reportes de Nico del 18/12 (informado #34 a #66)"
+  },
+  {
+   "id": "r18-francia-deber-conyugal",
+   "notas": [
+    "89c51d4cb8f1",
+    "099626b7c352"
+   ],
+   "no_van": [
+    "cfba1e21a5da",
+    "9ae1cbdf0511",
+    "e0dee79cb5ac",
+    "15395ffba18d"
+   ],
+   "ahora": "2026-12-18T08:30:00-03:00",
+   "vigente": null,
+   "origen": "reportes de Nico del 18/12 (informado #34 a #66)"
+  },
+  {
+   "id": "r18-zelenski-renuncia",
+   "notas": [
+    "cfba1e21a5da",
+    "9ae1cbdf0511"
+   ],
+   "no_van": [
+    "89c51d4cb8f1",
+    "099626b7c352",
+    "15395ffba18d"
+   ],
+   "ahora": "2026-12-18T08:30:00-03:00",
+   "vigente": null,
+   "origen": "reportes de Nico del 18/12 (informado #34 a #66)"
+  },
+  {
+   "id": "r18-milei-doral",
+   "notas": [
+    "08e8462e57bd",
+    "7803ffd4c318"
+   ],
+   "no_van": [
+    "21da2701eb88",
+    "bef928128553"
+   ],
+   "ahora": "2026-12-18T08:30:00-03:00",
+   "vigente": null,
+   "origen": "reportes de Nico del 18/12 (informado #34 a #66)"
+  },
+  {
+   "id": "r18-despedida-tevez",
+   "notas": [
+    "3959f37e4185",
+    "0b54d24bc3fc",
+    "8a2a6bfa1e22",
+    "e3905c0b39ef",
+    "2cc50798ec41",
+    "434fe763161b",
+    "967d89ddf5e7",
+    "f809d1ad3c22",
+    "515b993e71c4",
+    "8f3ec56f75ea"
+   ],
+   "no_van": [
+    "d2582defe902",
+    "7629ca9ad075",
+    "612213846326",
+    "8c6a1b73b7ca"
+   ],
+   "ahora": "2026-12-18T08:30:00-03:00",
+   "vigente": null,
+   "origen": "reportes de Nico del 18/12 (informado #34 a #66)"
+  },
+  {
+   "id": "r18-milei-g20-ia",
+   "notas": [
+    "fe597034435e",
+    "c54ae1fc5183",
+    "28e46c5770fd",
+    "5d7be548a63b"
+   ],
+   "no_van": [
+    "7eb5d31ce357",
+    "81479b047175",
+    "029f0d452b76",
+    "08db1f463f10",
+    "7e50322539c9",
+    "afd1752c2c28",
+    "e1234d90a322",
+    "878bda7b42f0",
+    "a2dfbfd15983"
+   ],
+   "ahora": "2026-12-18T08:30:00-03:00",
+   "vigente": null,
+   "origen": "reportes de Nico del 18/12 (informado #34 a #66)"
+  },
+  {
+   "id": "r18-trofeo-river-belgrano",
+   "notas": [
+    "3de1e81f5e84",
+    "02d26e819955"
+   ],
+   "no_van": [
+    "04b9e1683211",
+    "a4930dbe671c"
+   ],
+   "ahora": "2026-12-18T08:30:00-03:00",
+   "vigente": null,
+   "origen": "reportes de Nico del 18/12 (informado #34 a #66)"
+  },
+  {
+   "id": "r18-inflacion-mayorista",
+   "notas": [
+    "11d5c6a5027b",
+    "c21f0bba69f5",
+    "266677811218",
+    "bac4b56f4cc4",
+    "4754088c8562"
+   ],
+   "no_van": [
+    "f25cda48f33f"
+   ],
+   "ahora": "2026-12-18T08:30:00-03:00",
+   "vigente": null,
+   "origen": "reportes de Nico del 18/12 (informado #34 a #66)"
+  },
+  {
+   "id": "r18-historia-paso",
+   "nivel": "historia",
+   "notas": [
+    "76192bc8a075",
+    "f0d975e741ec",
+    "dc3c0868b561",
+    "dca5496a88d9",
+    "f7939c3e6b6e",
+    "2975d1e97327",
+    "e8aeb4627f9e",
+    "0ca5b4e65125"
+   ],
+   "no_van": [
+    "67d5aac91ffa",
+    "afcac1cd5c47",
+    "e7efb1de57ae",
+    "d65d7732cf49",
+    "94c523461b07"
+   ],
+   "ahora": "2026-12-18T08:30:00-03:00",
+   "vigente": null,
+   "origen": "reportes de Nico del 18/12 (informado #34 a #66)"
+  },
+  {
+   "id": "r18-historia-senado-presupuesto-rigi",
+   "nivel": "historia",
+   "notas": [
+    "cae8369be3f3",
+    "c73b93214804",
+    "f8892ce0907f",
+    "819f1b89393f",
+    "81d0cdcb2afe",
+    "2bbe5bc32cf0",
+    "67d5aac91ffa",
+    "afcac1cd5c47"
+   ],
+   "no_van": [
+    "76192bc8a075",
+    "f0d975e741ec",
+    "dc3c0868b561",
+    "dca5496a88d9"
+   ],
+   "ahora": "2026-12-18T08:30:00-03:00",
+   "vigente": null,
+   "origen": "reportes de Nico del 18/12 (informado #34 a #66)"
+  }
+ ]
+}
