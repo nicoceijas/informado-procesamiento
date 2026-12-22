@@ -1,6 +1,6 @@
 # Formato entre las piezas de Informado
 
-Versión 5 · 4/12/2026 (suma los servicios, el registro de la cadena y `disparo` en `origen.json`). Describe lo que pasa hoy de una pieza a otra. Cualquier cambio en estos formatos se acuerda antes con Nico, porque rompe a quien lee.
+Versión 6 · 22/12/2026 (la ventana de 3 días de los temas, y `vigencia` y `estado_hecho` en cada historia, con el orden nuevo de `hoy.historias`; vuelta 004 de Informado, D-080). Versión 5 · 4/12/2026 (suma los servicios, el registro de la cadena y `disparo` en `origen.json`). Describe lo que pasa hoy de una pieza a otra. Cualquier cambio en estos formatos se acuerda antes con Nico, porque rompe a quien lee.
 
 Nombres (acordados el 4/12): el **clasificador** asigna la sección de cada nota (hoy, dentro del recolector, en `informado/clasificar.py`); el **agrupador** arma temas, historias y avisos (vive y corre en `informado-procesamiento`, que publica el JSON; desde el 4/12, Informado solo lo consume). Dónde termina viviendo cada pieza se decide en la conversación sobre la estructura general.
 
@@ -66,16 +66,27 @@ Se publican en la rama `publicado` de `informado-procesamiento` e Informado los 
 | `temas` | grupos de notas que cuentan lo mismo (ver abajo) |
 | `historias` | temas de la ventana unidos por sección: lo que la app muestra como «tema» |
 | `semana` | `propuestos` (ids de historias, por impacto), `propuestos_cuota` (variedad), `afuera`, `afuera_cuota`, `propuestos_temas`, `desde`, `hasta`, `criterio`. Desde el 22/12, `desde` es el primer día de la ventana de los temas |
-| `hoy` | `fecha`, `temas` e `historias` de hoy, ordenados |
+| `hoy` | `fecha`, `temas` e `historias` de hoy, ordenados. Desde el 22/12, `historias` va ordenado por vigencia (ver abajo) y el Póster lo muestra en ese orden, sin reordenar |
 | `afecta`, `tu_dia` | avisos de «Antes de salir» y «Lo que viene» (`paros`), dólar y clima |
 | `secciones`, `diarios` | nombres para mostrar |
 | `parametros`, `estadisticas` | con qué parámetros se corrió y cuánto dio |
 
 Tema (`temas[]`): `id`, `titulo` (titular representativo), `terminos`, `seccion`, `seccion_nombre`, `puntaje`, `convergencia`, `jerarquia`, `diarios`, `n_notas`, `n_tapas_home`, `dias` (notas por día), `en_seguimiento`, `activo_hoy`, `puntaje_hoy`, `ultima`, `notas` (cada una: `id`, `diario`, `titulo`, `bajada`, `url`, `fecha`, `edicion_impresa`, `home_mejor_pos`).
 
-Historia (`historias[]`): `id`, `temas` (ids), `seccion`, `seccion_nombre`, `titulo` (rótulo automático de 3 palabras), `ultimo` (último titular), `n_diarios`, `n_notas`, `n_dias`, `desde`, `dias`, `hoy`, `convergencia`, `jerarquia`, `tapas`, `puntaje`, `puesto`, `feed` (por día, con eventos: `tema`, `titulo`, `fecha`, `notas`).
+Historia (`historias[]`): `id`, `temas` (ids), `seccion`, `seccion_nombre`, `titulo` (rótulo automático de 3 palabras), `ultimo` (último titular), `n_diarios`, `n_notas`, `n_dias`, `desde`, `dias`, `hoy`, `convergencia`, `jerarquia`, `tapas`, `puntaje`, `puesto`, `feed` (por día, con eventos: `tema`, `titulo`, `fecha`, `notas`), `vigencia` y `estado_hecho` (desde el 22/12, ver abajo).
 
 `origen.json` (desde el 4/12): de qué recolección salió el JSON. Campos: `procesado`, `recoleccion_inicio`, `recoleccion_fin` (es también el `generado` de `actual.json`), `informado_commit`, `procesamiento_commit`, `estadisticas` y `disparo` (versión 5: `aviso` si lo lanzó el aviso de Informado, `respaldo` si fue la revisión cada 30 minutos, `manual`). Informado lo usa para no publicar nunca un JSON más viejo que el que ya tiene.
+
+### Vigencia y orden de Hoy (22/12, D-080 de Informado)
+
+Cada historia trae dos campos nuevos, calculados sin IA con todas las notas de sus temas (`agrupador/vigencia.py`):
+
+| Campo | Qué es |
+| --- | --- |
+| `vigencia` | cuánto pesa la historia ahora, con dos decimales. De cada diario cuenta una sola nota por día, la que más pesa: `0,25 + peso_jerarquia` (1 si estuvo entre las 3 primeras de la portada, 0,7 hasta la 10, 0,4 hasta la 25, 0,15 más abajo, 0,8 si salió en la edición impresa). Cada 24 horas, una nota pesa la mitad. Si el hecho ya aconteció, la suma se multiplica por 0,5 |
+| `estado_hecho` | `por_venir` si al menos 3 diarios nombran una misma fecha de hoy o futura; `acontecido` si al menos 3 nombran una misma fecha que ya pasó y ninguna de hoy o futura llega a 3; `sin_fecha` en los demás casos. Solo cuentan los días sueltos que nombran el título y la bajada, de 3 días antes a 14 después de publicada cada nota |
+
+**Orden de `hoy.historias`:** entran las historias con alguna nota en las últimas 48 horas (no solo las del día de calendario), de mayor a menor `vigencia` (sin redondear), con `puesto` de desempate. El Póster de la app, el titulador y la cadena toman las 12 primeras tal cual (el diseño G3, que ya no se usa, todavía las reordena por notas de hoy). Con `parametros.vigencia` en 0, vuelve el orden anterior: las historias con notas del día de calendario, por cantidad de notas de hoy (`hoy`) y `puesto`. Los campos `vigencia` y `estado_hecho` se publican igual.
 
 ### Ventana de los temas (22/12, D-080 de Informado)
 

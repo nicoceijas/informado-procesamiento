@@ -37,6 +37,7 @@ from .continuidad import ids_temas, notas_historias
 from .historias import PARAMS_HISTORIAS, armar_historias, propuesta
 from .stopwords import CLAVES_GENERICAS, PALABRAS_PRENSA, STOPWORDS
 from .fechas import estado_por_fecha, fechas_en
+from . import vigencia as _vigencia
 from .texto import coincidencias, normalizar, quitar
 
 NOTAS = Path("datos") / "notas"   # lo fija __main__.py
@@ -71,6 +72,7 @@ PARAMS = {
     "umbral_centroide": 0.0,       # segunda pasada: une los grupos cuyos centros se parecen (0 = no)
     "centroide_con_nombres": 0,    # 1 = la segunda pasada compara con nombres propios (texto completo)
     "ventana_temas_dias": 3,       # 22/12 (D-080): los temas se arman con las notas de los últimos N días (antes 7)
+    "vigencia": 1,                 # 22/12 (D-080): 1 = Hoy se ordena por vigencia (vigencia.py); 0 = por notas del día, como antes
     "hoy_ventana_horas": 24,        # «Hoy» = las últimas N horas (Nico, 11/12: 24); 0 = el día de calendario
     "factor_internacional": 1.0,   # multiplica la similitud entre una nota internacional y una que no lo es
     "centro_nombres": 0.3,         # segunda pasada doble: similitud mínima de nombres propios entre centros
@@ -1549,7 +1551,21 @@ def main(ahora=None):
                                 previas=notas_historias(ANTERIOR))
     propuestas, afuera = propuesta(historias)                      # por impacto (por defecto)
     propuestas_cuota, afuera_cuota = propuesta(historias, cuota=True)  # variedad: hasta 2 por sección
-    hoy_historias = [h["id"] for h in sorted((h for h in historias if h["hoy"]), key=lambda h: (-h["hoy"], h["puesto"]))]
+    # 22/12 (D-080): la vigencia de cada historia, con todas sus notas (vigencia.py). Con «vigencia», Hoy se
+    # ordena por vigencia (desempate por puesto) y entran las historias con alguna nota en las últimas 48 horas;
+    # con 0, por cantidad de notas del día de calendario, como antes.
+    notas_tema = {t["id"]: t["notas"] for t in temas}
+    peso_hoy, entra = {}, {}
+    for h in historias:
+        ns = list({n["id"]: n for tid in h["temas"] for n in notas_tema[tid]}.values())
+        peso_hoy[h["id"]], h["estado_hecho"] = _vigencia.vigencia(ns, ahora, peso_jerarquia)
+        h["vigencia"] = round(peso_hoy[h["id"]], 2)
+        entra[h["id"]] = _vigencia.entra_en_hoy(ns, ahora)
+    if PARAMS.get("vigencia"):
+        hoy_historias = [h["id"] for h in sorted((h for h in historias if entra[h["id"]]),
+                                                 key=lambda h: (-peso_hoy[h["id"]], h["puesto"]))]
+    else:
+        hoy_historias = [h["id"] for h in sorted((h for h in historias if h["hoy"]), key=lambda h: (-h["hoy"], h["puesto"]))]
 
     diarios = {k: {"nombre": d["nombre"], "home": d["home"], "impreso": d.get("impreso", False),
                    "activo": d.get("activo", True)} for k, d in cfg_fuentes["diarios"].items()}
