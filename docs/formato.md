@@ -64,8 +64,8 @@ Se publican en la rama `publicado` de `informado-procesamiento` e Informado los 
 | --- | --- |
 | `generado` | hora de la corrida (ISO) |
 | `temas` | grupos de notas que cuentan lo mismo (ver abajo) |
-| `historias` | temas de 7 días unidos por sección: lo que la app muestra como «tema» |
-| `semana` | `propuestos` (ids de historias, por impacto), `propuestos_cuota` (variedad), `afuera`, `afuera_cuota`, `propuestos_temas`, `desde`, `hasta`, `criterio` |
+| `historias` | temas de la ventana unidos por sección: lo que la app muestra como «tema» |
+| `semana` | `propuestos` (ids de historias, por impacto), `propuestos_cuota` (variedad), `afuera`, `afuera_cuota`, `propuestos_temas`, `desde`, `hasta`, `criterio`. Desde el 22/12, `desde` es el primer día de la ventana de los temas |
 | `hoy` | `fecha`, `temas` e `historias` de hoy, ordenados |
 | `afecta`, `tu_dia` | avisos de «Antes de salir» y «Lo que viene» (`paros`), dólar y clima |
 | `secciones`, `diarios` | nombres para mostrar |
@@ -77,7 +77,11 @@ Historia (`historias[]`): `id`, `temas` (ids), `seccion`, `seccion_nombre`, `tit
 
 `origen.json` (desde el 4/12): de qué recolección salió el JSON. Campos: `procesado`, `recoleccion_inicio`, `recoleccion_fin` (es también el `generado` de `actual.json`), `informado_commit`, `procesamiento_commit`, `estadisticas` y `disparo` (versión 5: `aviso` si lo lanzó el aviso de Informado, `respaldo` si fue la revisión cada 30 minutos, `manual`). Informado lo usa para no publicar nunca un JSON más viejo que el que ya tiene.
 
-`datos/temas/notas_semana.json`: lista para la búsqueda, cada nota como `{i: id, d: diario, t: título, u: url, f: fecha (16 caracteres), s: sección}`.
+### Ventana de los temas (22/12, D-080 de Informado)
+
+Los temas se arman con las notas de los últimos `parametros.ventana_temas_dias` días (3; hasta el 22/12, 7), contados desde la hora de la corrida: con 72 horas, igual que el límite entre dos notas de un tema (`ventana_horas`). Eso toca 4 días de calendario. `semana.desde` es el primer de esos días. `dias` de cada historia sigue teniendo 7 lugares (de hace 6 días a hoy) para no romper la app; los anteriores a la ventana quedan en cero. La búsqueda (`notas_semana.json`) y los avisos de «Antes de salir» siguen mirando 7 días.
+
+`datos/temas/notas_semana.json`: lista para la búsqueda, con las notas de los últimos 7 días, cada nota como `{i: id, d: diario, t: título, u: url, f: fecha (16 caracteres), s: sección}`.
 
 ### Ids estables (4/12, pedido de Nico)
 

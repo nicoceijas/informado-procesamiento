@@ -44,6 +44,8 @@ SALIDA = Path("datos") / "temas"  # lo fija __main__.py
 ANTERIOR = None                   # ids de la corrida anterior (continuidad.py); lo fija __main__.py
 SECCIONES = None                  # secciones.json del clasificador de procesamiento (11/12); lo fija __main__.py
 AR = timezone(timedelta(hours=-3))
+DIAS_BUSQUEDA = 7                 # 22/12 (D-080): la búsqueda (notas_semana.json) sigue mirando 7 días
+DIAS_AVISOS = 7                   # … y los avisos de «Antes de salir»: una nota del martes puede anunciar un corte para el sábado
 
 PARAMS = {
     # 17/12: en producción, la variante 24a: la 21b con lotes de 20 y el juez en Groq (Qwen 3.8 27B). 98,5 % de
@@ -68,6 +70,7 @@ PARAMS = {
     "peso_comun": 0.7,             # cuánto pesa la similitud sin nombres propios (asunto ≠ protagonista)
     "umbral_centroide": 0.0,       # segunda pasada: une los grupos cuyos centros se parecen (0 = no)
     "centroide_con_nombres": 0,    # 1 = la segunda pasada compara con nombres propios (texto completo)
+    "ventana_temas_dias": 3,       # 22/12 (D-080): los temas se arman con las notas de los últimos N días (antes 7)
     "hoy_ventana_horas": 24,        # «Hoy» = las últimas N horas (Nico, 11/12: 24); 0 = el día de calendario
     "factor_internacional": 1.0,   # multiplica la similitud entre una nota internacional y una que no lo es
     "centro_nombres": 0.3,         # segunda pasada doble: similitud mínima de nombres propios entre centros
@@ -1227,7 +1230,7 @@ def armar_tu_dia(todas, ahora, hoy, id_tema, temas_por_id=None):
     """Bloque «Tu día»: clima y dólar del día (notas de servicio) y paros/transporte por asunto."""
     recientes = sorted((n for n in todas if n["_t"] >= (ahora - timedelta(hours=36)).timestamp()), key=lambda n: -n["_t"])
     # Los avisos miran 7 días: una nota del martes puede anunciar un corte para el sábado. La fecha decide.
-    semana_avisos = sorted((n for n in todas if n["_t"] >= (ahora - timedelta(days=7)).timestamp()), key=lambda n: -n["_t"])
+    semana_avisos = sorted((n for n in todas if n["_t"] >= (ahora - timedelta(days=DIAS_AVISOS)).timestamp()), key=lambda n: -n["_t"])
 
     def una_por_diario(notas, maximo):
         vistos, out = set(), []
@@ -1353,8 +1356,12 @@ def main(ahora=None):
     vec = TfidfVectorizer(analyzer=tokens, sublinear_tf=True, min_df=2, max_df=0.25)
     vec.fit([texto_nota(n) for n in todas])
 
-    desde = ahora - timedelta(days=7)
+    # 22/12 (D-080): los temas se arman con los últimos «ventana_temas_dias» días (antes 7, por la vista de la
+    # semana); la búsqueda sigue con 7 días (DIAS_BUSQUEDA).
+    desde = ahora - timedelta(days=PARAMS["ventana_temas_dias"])
     semana_todas = [n for n in todas if n["tema"] != "otros" and n["_t"] >= desde.timestamp()]
+    desde_busqueda = ahora - timedelta(days=DIAS_BUSQUEDA)
+    para_buscar = [n for n in todas if n["tema"] != "otros" and n["_t"] >= desde_busqueda.timestamp()]
     # Las notas de servicio (cotización del día, pronóstico) no forman temas; siguen en la búsqueda
     # y en «Afecta tu día».
     semana = [n for n in semana_todas if not n["_servicio"]]
@@ -1548,7 +1555,8 @@ def main(ahora=None):
                    "activo": d.get("activo", True)} for k, d in cfg_fuentes["diarios"].items()}
     resultado = {
         "generado": ahora.isoformat(timespec="seconds"),
-        "semana": {"desde": (hoy - timedelta(days=6)).isoformat(), "hasta": hoy.isoformat(),
+        # 22/12 (D-080): «desde» es el primer día de la ventana de los temas; «dias» sigue con 7 lugares.
+        "semana": {"desde": max(desde.astimezone(AR).date(), hoy - timedelta(days=6)).isoformat(), "hasta": hoy.isoformat(),
                    "propuestos": propuestas, "afuera": afuera, "propuestos_temas": propuestos,
                    "propuestos_cuota": propuestas_cuota, "afuera_cuota": afuera_cuota,
                    "criterio": "C · 60% convergencia + 40% jerarquía"},
@@ -1565,7 +1573,7 @@ def main(ahora=None):
     SALIDA.mkdir(parents=True, exist_ok=True)
     (SALIDA / "actual.json").write_text(json.dumps(resultado, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     busqueda = [{"i": n["id"], "d": n["diario"], "t": n["titulo"], "u": n["url"], "f": n["fecha"][:16], "s": n["tema"]}
-                for n in sorted(semana_todas, key=lambda n: -n["_t"])]
+                for n in sorted(para_buscar, key=lambda n: -n["_t"])]
     (SALIDA / "notas_semana.json").write_text(json.dumps(busqueda, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(json.dumps(resultado["estadisticas"], ensure_ascii=False), "propuestos:", len(propuestos), "hoy:", len(hoy_ids), "afecta:", len(afecta))
 
