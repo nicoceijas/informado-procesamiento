@@ -489,6 +489,13 @@ Para las dos corridas se sacaron de cada caso las notas con más de 3 días a la
   - **La Carta Orgánica con Redrado (11/12, 18:00):** la composición mejora (de 5 pedazos a 3), pero el tema principal pasa a ser el de la promulgación del 9/12, que junta 5 notas del caso y no está en Hoy. El tema de Redrado sigue en Hoy en las dos corridas. La vigencia se mide con `hoy.temas` del tema principal, que esta vuelta no cambia.
 - La ventana no se subió (pedido de Nico): los dos casos quedan para que Nico decida.
 
-### Pendiente
+### La corrida «como producción», sin claves (22/12, 14:14:56 UTC)
 
-- La corrida «como producción», con la memoria del juez de la rama `publicado` y sin claves: necesita el modelo de significado (mpnet), que se baja de huggingface.co, y la red de la sesión no lo permite.
+Se usaron la recolección de la última publicación, la memoria del juez y las fichas de `publicado`, `EDITOR_REUSO=0.5` y el significado, sin claves: no hubo ningún pedido nuevo. `main` sin claves repite 11 de los 12 temas publicados (comparten al menos la mitad de las notas).
+
+| | Publicado | `main` sin claves | Rama nueva sin claves |
+|---|---|---|---|
+| Notas de tapa en los 12 primeros (de 60) | 12 | 12 | 16 |
+| Historias en Hoy | — | 72 | 179 |
+
+La posición de portada es la que había a esa hora, así que esta medida no es optimista. Con la vigencia salen de los 12 Premios Olimpia (36.º) y el paro de la CGT (19.º), los dos acontecidos; también ANSES y el aguinaldo (23.º), que con 3 días pierde notas. Entra 12.º el Trofeo de Campeones de River (19/12), por tres notas del 22/12: ya pasó, pero ninguna nota nombra la fecha, así que no pesa la mitad. Los 12 de cada columna están en el pull request `nicoceijas/informado-procesamiento#8`.
