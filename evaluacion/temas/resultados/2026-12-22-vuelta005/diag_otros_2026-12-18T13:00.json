@@ -1,0 +1,194 @@
+{
+ "fin": "2026-12-18T15:56:06+00:00",
+ "temas": 420,
+ "perdidos": 109,
+ "achicados": 114,
+ "ej_perdidos": [
+  [
+   1,
+   7,
+   "Científicos argentinos hallaron el ejemplar más completo del “abuelo” "
+  ],
+  [
+   0,
+   7,
+   "Por orden de la Disposición 7787/2026, la ANMAT prohibió en todo el pa"
+  ],
+  [
+   1,
+   6,
+   "Otro gol de Retegui en Arabia Saudita"
+  ],
+  [
+   1,
+   6,
+   "Espíndola y el apodo que le pusieron en River: \"Me dicen chaqueño\""
+  ],
+  [
+   1,
+   6,
+   "La Provincia de Buenos Aires rechazó el planteo de Edelap y la obliga "
+  ],
+  [
+   0,
+   6,
+   "Tucumán: cuatro integrantes de una familia murieron en un choque front"
+  ],
+  [
+   0,
+   6,
+   "Messi sigue haciendo historia: fue elegido el MVP de la MLS 2026"
+  ],
+  [
+   0,
+   6,
+   "Buscan a dos turistas desaparecidos en El Chaltén que se habían separa"
+  ],
+  [
+   1,
+   5,
+   "Caso Ángel López: renunció la jueza que había restituido al nene a su "
+  ],
+  [
+   1,
+   5,
+   "Mayweather, contra las cuerdas: piden forzar su bancarrota por 15 mill"
+  ],
+  [
+   1,
+   5,
+   "Detuvieron en Luján a una mujer de 68 años por encubrir la fuga de Leo"
+  ],
+  [
+   1,
+   5,
+   "El Niño: anticipan una fuerte crecida en el río Uruguay que pondrá en "
+  ],
+  [
+   1,
+   5,
+   "Un globo sonriente entre edificios en ruinas: Banksy confirmó su nuevo"
+  ],
+  [
+   1,
+   5,
+   "Así fue el momento en el que asesinaron a puñaladas a un entrenador de"
+  ],
+  [
+   1,
+   5,
+   "Conmoción por la muerte de la fisicoculturista Amélie Trisson a los 30"
+  ]
+ ],
+ "ej_achicados": [
+  [
+   2,
+   7,
+   "Tras la detención del primer acusado por el crimen de Ramiro, vecinos "
+  ],
+  [
+   2,
+   7,
+   "El imperio de Luis Enrique: PSG volvió a coronarse campeón del mundo y"
+  ],
+  [
+   2,
+   6,
+   "\"Este chico está más preocupado por su campaña que por su gente\": Bull"
+  ],
+  [
+   2,
+   6,
+   "Kudelka no sigue en Newell's"
+  ],
+  [
+   2,
+   6,
+   "La Provincia desplegó cinco drones para controlar las rutas a la Costa"
+  ],
+  [
+   3,
+   7,
+   "Argentina ya tiene su lugar en el Mundial 2030: cómo serán los cupos d"
+  ],
+  [
+   2,
+   6,
+   "Jorge Macri inauguró la nueva sede del Instituto Superior de Arte del "
+  ],
+  [
+   3,
+   6,
+   "En su cena anual ADEPA recordó a Cabezas, advirtió sobre violencia pol"
+  ],
+  [
+   2,
+   5,
+   "Javier Milei gastó millones de dólares en sus veinte viajes oficiales "
+  ],
+  [
+   2,
+   5,
+   "La fortuna de millones que guarda Jason Statham y su lujosa colección "
+  ],
+  [
+   4,
+   7,
+   "El gesto que celebra el Gobierno tras la centralidad de Milei en la fo"
+  ],
+  [
+   2,
+   5,
+   "Una cría de elefante cayó en una grieta y su madre no paró de buscarla"
+  ],
+  [
+   2,
+   5,
+   "Fintech 2027: dónde están las oportunidades de negocio y qué desafíos "
+  ],
+  [
+   4,
+   7,
+   "Vacaciones en Brasil: cuánto gastan por día los argentinos y por qué c"
+  ],
+  [
+   3,
+   6,
+   "Caso propofol: Boveri y Lanusse deberán donar $1 millón y realizar tar"
+  ]
+ ],
+ "otros_motivos": [
+  [
+   "sin_coincidencias",
+   940
+  ],
+  [
+   "seccion:deportes",
+   154
+  ],
+  [
+   "futbol_exterior",
+   134
+  ],
+  [
+   "seccion:cultura",
+   67
+  ],
+  [
+   "seccion:opinion",
+   58
+  ],
+  [
+   "seccion:seguridad",
+   36
+  ],
+  [
+   "seccion:tecnologia",
+   36
+  ],
+  [
+   "seccion:policiales",
+   33
+  ]
+ ]
+}

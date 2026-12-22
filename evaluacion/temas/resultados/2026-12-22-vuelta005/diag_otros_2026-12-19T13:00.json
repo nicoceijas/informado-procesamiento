@@ -1,0 +1,194 @@
+{
+ "fin": "2026-12-19T15:39:01+00:00",
+ "temas": 371,
+ "perdidos": 88,
+ "achicados": 97,
+ "ej_perdidos": [
+  [
+   0,
+   7,
+   "El Chaltén: encontraron sanos y salvos a los dos turistas que estaban "
+  ],
+  [
+   1,
+   6,
+   "Detuvieron en Luján a una mujer de 68 años por encubrir la fuga de Leo"
+  ],
+  [
+   1,
+   6,
+   "Crimen de Ramiro Sosa en San Fernando: la Justicia sostiene que los tr"
+  ],
+  [
+   1,
+   6,
+   "La Provincia de Buenos Aires rechazó el planteo de Edelap y la obliga "
+  ],
+  [
+   0,
+   6,
+   "Cuti Romero volvió al gol y Franco Mastantuono celebró desde el banco "
+  ],
+  [
+   1,
+   5,
+   "Tres de cada 10 trabajadores tiene más de un empleo: más de la mitad l"
+  ],
+  [
+   1,
+   5,
+   "Así fue el momento en el que asesinaron a puñaladas a un entrenador de"
+  ],
+  [
+   1,
+   5,
+   "Jorge Sampaoli anunció que “iniciará acciones legales” contra L’equipe"
+  ],
+  [
+   1,
+   5,
+   "Conmoción por la muerte de la fisicoculturista Amélie Trisson a los 30"
+  ],
+  [
+   0,
+   5,
+   "Cristiano Ronaldo, envuelto en una polémica por una supuesta burla a u"
+  ],
+  [
+   0,
+   5,
+   "Franco Colapinto, el “maestro de la salvada”: el video de Fórmula 1 qu"
+  ],
+  [
+   0,
+   5,
+   "La ANMAT prohibió un shampoo anticaída en todo el país: cuál es la mar"
+  ],
+  [
+   0,
+   5,
+   "Se sumó otra denuncia y ya son cuatro las “acompañantes VIP” abusadas "
+  ],
+  [
+   1,
+   4,
+   "Un emocionante rescate: una cría de elefante cayó en una grieta y el l"
+  ],
+  [
+   1,
+   4,
+   "Los precios mayoristas cayeron en noviembre, por primera vez en un año"
+  ]
+ ],
+ "ej_achicados": [
+  [
+   2,
+   6,
+   "Kudelka renunció como entrenador de Newell's y explicó el motivo en un"
+  ],
+  [
+   2,
+   6,
+   "PSG, otra vez en la cima: venció a Mamelodi Sundowns y se consagró bic"
+  ],
+  [
+   2,
+   6,
+   "Investigaban a una banda narco y encontraron pruebas contra un funcion"
+  ],
+  [
+   4,
+   7,
+   "Vacaciones en Brasil: cuánto gastan por día los argentinos y por qué c"
+  ],
+  [
+   4,
+   7,
+   "El ranking inmobiliario de América Latina: las dos ciudades argentinas"
+  ],
+  [
+   3,
+   6,
+   "Caso propofol: Boveri y Lanusse deberán donar $1 millón y realizar tar"
+  ],
+  [
+   2,
+   5,
+   "Tragedia en Córdoba: un alumno de 17 años ingresó armado a una escuela"
+  ],
+  [
+   3,
+   5,
+   "Fecha límite: hasta qué día me pueden pagar el aguinaldo en diciembre "
+  ],
+  [
+   2,
+   4,
+   "Explosión en una planta química de Comodoro Rivadavia: la Justicia ord"
+  ],
+  [
+   2,
+   4,
+   "El blooper en la Copa de Portugal: un arquero le erró a la pelota y le"
+  ],
+  [
+   3,
+   5,
+   "La celebración"
+  ],
+  [
+   2,
+   4,
+   "La Provincia desplegó cinco drones para controlar las rutas a la Costa"
+  ],
+  [
+   4,
+   6,
+   "Miguel Ángel Pichetto estalló contra Ficha Limpia y la eliminación de "
+  ],
+  [
+   2,
+   4,
+   "El imperio de Luis Enrique: PSG volvió a coronarse campeón del mundo y"
+  ],
+  [
+   4,
+   6,
+   "León XIV alertó sobre el uso de la IA en conflictos bélicos"
+  ]
+ ],
+ "otros_motivos": [
+  [
+   "sin_coincidencias",
+   832
+  ],
+  [
+   "seccion:deportes",
+   131
+  ],
+  [
+   "futbol_exterior",
+   122
+  ],
+  [
+   "seccion:cultura",
+   62
+  ],
+  [
+   "seccion:opinion",
+   58
+  ],
+  [
+   "seccion:seguridad",
+   35
+  ],
+  [
+   "seccion:policiales",
+   35
+  ],
+  [
+   "seccion:tecnologia",
+   33
+  ]
+ ]
+}
