@@ -1,0 +1,15 @@
+{
+ "procesado": "2026-12-26T11:06:54+00:00",
+ "recoleccion_inicio": "2026-12-26T11:03:08+00:00",
+ "recoleccion_fin": "2026-12-26T11:04:08+00:00",
+ "informado_commit": "953c20b3c46364272f6abd7049e1d4c57d039dcc",
+ "recolector_commit": "e309dff543e5864ffa54426610e68e840eaf3dfe",
+ "procesamiento_commit": "fa7d19214a9a99401733cf3f2791758c614a0874",
+ "estadisticas": {
+  "notas_semana": 2726,
+  "grupos": 1557,
+  "temas": 182,
+  "historias": 182
+ },
+ "disparo": "aviso"
+}
