@@ -1,14 +1,14 @@
 {
- "verificado": "2026-12-28T01:48:00+00:00",
- "recoleccion_fin": "2026-12-28T01:44:16+00:00",
- "informado_commit": "43326b5",
- "procesamiento_commit": "078148b",
+ "verificado": "2026-12-28T02:17:57+00:00",
+ "recoleccion_fin": "2026-12-28T02:14:29+00:00",
+ "informado_commit": "043eb34",
+ "procesamiento_commit": "69a317f",
  "estado": "identico",
  "ventana": {
   "desde": "2026-12-20",
   "hasta": "2026-12-27",
-  "notas": 8589,
-  "iguales": 8589,
+  "notas": 8596,
+  "iguales": 8596,
   "distintas": 0,
   "descartadas": 0
  },
