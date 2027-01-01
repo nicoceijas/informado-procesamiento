@@ -1,8 +1,8 @@
 {
- "verificado": "2027-01-01T07:46:15+00:00",
- "recoleccion_fin": "2027-01-01T07:41:23+00:00",
- "informado_commit": "450376c",
- "procesamiento_commit": "beb4040",
+ "verificado": "2027-01-01T07:51:56+00:00",
+ "recoleccion_fin": "2027-01-01T07:49:34+00:00",
+ "informado_commit": "59c6779",
+ "procesamiento_commit": "72287a7",
  "estado": "identico",
  "ventana": {
   "desde": "2026-12-25",
